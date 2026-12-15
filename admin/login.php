@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin/style.css">
+  <link rel="stylesheet" href="style.css">
 
 </head>
 <body>
@@ -55,7 +55,7 @@
     // ===== PENGATURAN BACK END =====
     // Isi dengan endpoint login kamu, contoh: "/api/login"
     // Kalau masih kosong, halaman berjalan dalam mode demo.
-    const LOGIN_URL = "";
+    const LOGIN_URL = "proses_login.php";
 
     const form = document.getElementById("loginForm");
     const button = document.getElementById("btnLogin");
