@@ -1,0 +1,156 @@
+/* ===== 1. Variabel warna & font ===== */
+    :root {
+      --maroon: #932E2E;
+      --maroon-soft: #C48181;
+      --pink-border: #FF559E;
+      --pink-button: #F288B6;
+      --pink-button-border: #FF7F92;
+      --pink-flower: #FFB9B9;
+      --placeholder: #B2B1B1;
+      --input-bg: rgba(255, 244, 244, 0.53);
+      --font-title: "Poltawski Nowy", Georgia, serif;
+      --font-body: "Poppins", Arial, sans-serif;
+    }
+
+    /* ===== 2. Dasar halaman ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      padding: 16px;
+      font-family: var(--font-body);
+      font-weight: 500;
+      background: linear-gradient(135deg, #FECAE1 0%, #FFF1F7 100%);
+    }
+
+    /* ===== 3. Kartu login ===== */
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      margin: auto; /* posisi tengah */
+      padding: 28px 36px 20px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 4px rgba(0, 0, 0, 0.20);
+    }
+
+    .login-header {
+      text-align: center;
+    }
+
+    .logo {
+      display: block;
+      width: 36px;
+      height: 36px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      margin-top: 12px;
+      color: var(--maroon);
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .title {
+      margin-top: 0;
+      color: var(--maroon);
+      font-family: var(--font-title);
+      font-weight: 500;
+      font-size: 26px;
+      line-height: 34px;
+    }
+
+    .subtitle {
+      margin: 6px -8px 0;
+      color: var(--maroon-soft);
+      font-size: 12.5px;
+      line-height: 20px;
+    }
+
+    /* ===== 4. Form ===== */
+    .login-form {
+      margin-top: 20px;
+    }
+
+    .field + .field {
+      margin-top: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--maroon);
+      font-size: 14px;
+      line-height: 21px;
+    }
+
+    .field input {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--maroon);
+      background: var(--input-bg);
+      border: 1px solid var(--pink-border);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .field input::placeholder {
+      color: var(--placeholder);
+    }
+
+    .field input:focus {
+      box-shadow: 0 0 0 3px rgba(255, 85, 158, 0.25);
+    }
+
+    .btn-login {
+      width: 100%;
+      height: 40px;
+      margin-top: 20px;
+      font: inherit;
+      font-size: 14px;
+      color: #fff;
+      background: var(--pink-button);
+      border: 1px solid var(--pink-button-border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+
+    .btn-login:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-login:focus-visible {
+      outline: 3px solid var(--maroon);
+      outline-offset: 2px;
+    }
+
+    .btn-login:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .message {
+      margin-top: 8px;
+      min-height: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--maroon);
+    }
+
+    /* ===== 5. Tampilan HP ===== */
+    @media (max-width: 480px) {
+      body { padding: 16px; }
+      .login-card { padding: 24px 24px 16px; }
+    }
