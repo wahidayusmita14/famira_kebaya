@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cara Sewa | Famira Kebaya</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Carattere&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --primary: #8f4f6f;
+        --rose: #c48181;
+        --rose-dark: #a65d5d;
+        --blush: #ffc6c6;
+        --soft: #fff2f2;
+        --wine: #932e2e;
+        --text-rose: #b76b6b;
+        --font-main: "Poppins", sans-serif;
+        --font-serif: "Cardo", serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: var(--font-main);
+        background: linear-gradient(180deg, #fff 2%, #fff3f3 35%);
+        background-color: #fff3f3;
+        color: #4f3b14;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* TOPBAR - SUDAH LOGIN */
+
+      .topbar {
+        height: 41px;
+        background: var(--primary);
+        color: white;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 47px;
+      }
+
+      .topbar__left {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .topbar__left span {
+        font-size: 12px;
+      }
+
+      .topbar__right {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .topbar__right a {
+        font-size: 12px;
+      }
+
+      .topbar__social {
+        display: flex;
+        gap: 12px;
+      }
+
+      .topbar__social span {
+        width: 19px;
+        height: 19px;
+        display: grid;
+        place-items: center;
+        background: #251923;
+        border-radius: 4px;
+        font-size: 11px;
+      }
+
+      /* NAVBAR - SUDAH LOGIN */
+
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: 89px;
+        background: var(--soft);
+        border-bottom: 1px solid var(--blush);
+        box-shadow: 0 4px 4px #f1cfd4;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 47px;
+      }
+
+      .logo {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 700;
+        font-size: 34px;
+        color: var(--wine);
+        letter-spacing: 0.5px;
+        text-shadow: 0 4px 4px #ffb9b9;
+        white-space: nowrap;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border: 1px solid var(--primary);
+        border-radius: 30px;
+      }
+
+      .nav a {
+        font-size: 15px;
+        padding: 7px 17px;
+        border-radius: 30px;
+        color: #4f3b14;
+        transition: 0.25s;
+        white-space: nowrap;
+      }
+
+      .nav a:hover {
+        color: var(--primary);
+      }
+
+      .nav a.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 1px 1px rgba(163, 42, 42, 0.25);
+      }
+
+      .profile {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #ffe0e0;
+        color: var(--wine);
+        border: 1px solid var(--blush);
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+        transition: 0.3s;
+      }
+
+      .profile:hover {
+        background: var(--primary);
+        color: white;
+      }
+
+      /* HALAMAN */
+
+      .wrap {
+        max-width: 1315px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      .intro {
+        text-align: center;
+        padding-top: 32px;
+      }
+
+      .crumb {
+        text-align: left;
+        font-size: 14px;
+        color: var(--text-rose);
+      }
+
+      .crumb a:hover {
+        text-decoration: underline;
+      }
+
+      .intro__eyebrow {
+        margin-top: 20px;
+        font-size: 14px;
+        color: var(--text-rose);
+        letter-spacing: 0.3px;
+      }
+
+      .intro__title {
+        margin-top: 4px;
+        font:
+          400 56px/1.2 "Carattere",
+          cursive;
+        color: var(--wine);
+        text-shadow: 0 4px 4px #ffc6c6;
+      }
+
+      .intro__text {
+        margin-top: 10px;
+        font: 400 24px/1.4 var(--font-serif);
+        color: var(--primary);
+      }
+
+      /* LAYOUT */
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 499px) minmax(0, 1fr);
+        gap: 44px;
+        align-items: start;
+        margin: 78px auto 147px;
+      }
+
+      /* KILAP CARD */
+
+      .shine {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      .shine::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        transform: translateX(-130%);
+        background: linear-gradient(
+          110deg,
+          transparent 35%,
+          rgba(255, 196, 206, 0.55) 48%,
+          rgba(255, 255, 255, 0.85) 50%,
+          rgba(255, 196, 206, 0.55) 52%,
+          transparent 65%
+        );
+      }
+
+      .shine:hover::after {
+        transform: translateX(130%);
+        transition: transform 1.1s cubic-bezier(0.3, 0.6, 0.2, 1);
+      }
+
+      /* KOLOM KIRI */
+
+      .steps__eyebrow {
+        margin-top: 21px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-rose);
+      }
+
+      .steps__title {
+        margin-top: 14px;
+        font: 400 32px/1.2 var(--font-serif);
+        color: var(--primary);
+      }
+
+      .steps__lead {
+        margin: 14px 0 20px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text-rose);
+      }
+
+      .steps {
+        list-style: none;
+        display: grid;
+        gap: 14px;
+      }
+
+      .step {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+        padding: 12px 18px;
+        min-height: 88px;
+        background: #fff;
+        border: 1px solid var(--blush);
+        border-radius: 10px;
+        transition: 0.35s ease;
+      }
+
+      .step:hover {
+        transform: translateY(-4px);
+        border-color: #ff9fb0;
+        box-shadow: 0 12px 24px rgba(255, 127, 146, 0.25);
+      }
+
+      .step__no {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #ffe9e9;
+        color: var(--wine);
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.35s;
+      }
+
+      .step:hover .step__no {
+        background: var(--wine);
+        color: white;
+        transform: scale(1.1) rotate(-6deg);
+      }
+
+      .step__title {
+        margin-top: 1px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #900;
+      }
+
+      .step__text {
+        margin-top: 6px;
+        font-size: 11px;
+        line-height: 1.55;
+        color: var(--rose);
+      }
+
+      /* KOLOM KANAN */
+
+      .chart {
+        padding: 36px 15px 25px;
+        background: white;
+        border: 1px solid var(--blush);
+        border-radius: 10px;
+        transition:
+          box-shadow 0.4s,
+          transform 0.4s;
+      }
+
+      .chart:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(255, 127, 146, 0.22);
+      }
+
+      .chart__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 0 10px;
+      }
+
+      .chart__eyebrow {
+        font-size: 12px;
+        color: var(--rose);
+      }
+
+      .chart__title {
+        font: 400 24px/1.3 var(--font-serif);
+        color: #900;
+      }
+
+      .chart__badge {
+        margin-top: 9px;
+        padding: 10px 20px;
+        background: #f1ebeb;
+        border-radius: 15px;
+        font-size: 11px;
+        color: #575757;
+        white-space: nowrap;
+      }
+
+      .table-wrap {
+        margin-top: 30px;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 640px;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      th,
+      td {
+        padding: 0 0 0 16px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      th {
+        height: 62px;
+        color: var(--wine);
+        border-bottom: 1px solid #ffb9b9;
+        vertical-align: middle;
+      }
+
+      td {
+        height: 65px;
+        color: #a6a6a6;
+        border-bottom: 1px solid #ffb9b9;
+        transition:
+          color 0.25s,
+          background 0.25s;
+      }
+
+      td:first-child {
+        color: var(--wine);
+      }
+
+      th:nth-child(1) {
+        width: 15%;
+      }
+      th:nth-child(2) {
+        width: 21%;
+      }
+      th:nth-child(3) {
+        width: 25%;
+      }
+      th:nth-child(4) {
+        width: 22%;
+      }
+
+      tbody tr {
+        transition: background 0.3s;
+      }
+
+      tbody tr:hover {
+        background: linear-gradient(90deg, #fff0f0, #fff8f8);
+      }
+
+      tbody tr:hover td {
+        color: var(--primary);
+      }
+
+      tbody tr:hover td:first-child {
+        color: var(--wine);
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 var(--wine);
+      }
+
+      /* CTA */
+
+      .cta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 42px 1px 0;
+        padding: 13px 27px;
+        min-height: 105px;
+        border: 1px solid var(--blush);
+        border-radius: 15px;
+        background:
+          radial-gradient(circle at 15% 90%, #ffdcdc 0, transparent 30%),
+          radial-gradient(circle at 70% 10%, #ffe3e3 0, transparent 30%),
+          var(--soft);
+        transition: 0.35s;
+      }
+
+      .cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(255, 127, 146, 0.22);
+      }
+
+      .cta__title {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--wine);
+      }
+
+      .cta__text {
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--primary);
+      }
+
+      .btn-pill {
+        position: relative;
+        z-index: 3;
+        flex: none;
+        display: inline-block;
+        padding: 13px 30px;
+        background: #fff;
+        border: 1px solid #ffb9b9;
+        border-radius: 30px;
+        box-shadow: 0 2px 2px #ffa3a3;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--wine);
+        transition: 0.3s;
+      }
+
+      .btn-pill:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 18px rgba(255, 127, 146, 0.4);
+      }
+
+      /* FOOTER */
+
+      .footer {
+        background: var(--primary);
+        color: white;
+        padding: 80px 84px 70px;
+      }
+
+      .footer__inner {
+        max-width: 1272px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1.1fr 1.3fr;
+        gap: 32px;
+      }
+
+      .footer .logo {
+        color: white;
+        font-size: 36px;
+      }
+
+      .footer__tag {
+        margin-top: 22px;
+        font-family: "Cardo", serif;
+        font-style: italic;
+        font-size: 20px;
+        line-height: 1.5;
+        padding-left: 25px;
+      }
+
+      .footer__social {
+        display: flex;
+        gap: 15px;
+        margin: 22px 0 0 65px;
+      }
+
+      .footer__social a {
+        font-size: 21px;
+        color: white;
+      }
+
+      .footer h3 {
+        font-size: 19px;
+        font-weight: 600;
+        margin-bottom: 18px;
+      }
+
+      .footer ul {
+        list-style: none;
+      }
+
+      .footer li {
+        font-size: 14px;
+        font-weight: 300;
+        margin-bottom: 12px;
+      }
+
+      .footer li a {
+        transition: padding-left 0.25s;
+      }
+
+      .footer li a:hover {
+        padding-left: 6px;
+      }
+
+      .contact li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* RESPONSIVE */
+
+      @media (max-width: 1100px) {
+        .nav {
+          gap: 0;
+        }
+
+        .nav a {
+          padding: 7px 10px;
+          font-size: 13px;
+        }
+
+        .layout {
+          grid-template-columns: 1fr;
+          margin-top: 56px;
+        }
+
+        .footer__inner {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .topbar {
+          padding: 0 16px;
+        }
+
+        .topbar__left span {
+          font-size: 10px;
+        }
+
+        .topbar__right {
+          gap: 10px;
+        }
+
+        .header {
+          height: auto;
+          min-height: 75px;
+          padding: 12px 16px;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+
+        .logo {
+          font-size: 25px;
+        }
+
+        .nav {
+          order: 4;
+          width: 100%;
+          justify-content: center;
+          flex-wrap: wrap;
+          padding: 5px;
+        }
+
+        .nav a {
+          font-size: 11px;
+          padding: 7px 9px;
+        }
+
+        .wrap {
+          padding: 0 16px;
+        }
+
+        .intro {
+          padding-top: 25px;
+        }
+
+        .intro__title {
+          font-size: 40px;
+        }
+
+        .intro__text {
+          font-size: 18px;
+        }
+
+        .steps__title {
+          font-size: 26px;
+        }
+
+        .chart {
+          padding: 25px 12px;
+        }
+
+        .chart__head {
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .cta {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .footer {
+          padding: 56px 24px;
+        }
+
+        .footer__inner {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- TOPBAR SUDAH LOGIN -->
+    <div class="topbar">
+      <div class="topbar__left">
+        <span>▣</span>
+        <span>Free Konsultasi dan styling untuk semua penyewaan</span>
+      </div>
+
+      <div class="topbar__right">
+        <a href="kontak.html">Bantuan</a>
+
+        <div class="topbar__social">
+          <span>♪</span>
+          <span>◎</span>
+          <span>▶</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVBAR SUDAH LOGIN -->
+    <header class="header">
+      <a class="logo" href="beranda.html"> FAMIRA_KEBAYA </a>
+
+      <nav class="nav">
+        <a href="beranda.html">Beranda</a>
+        <a href="koleksi.html">Koleksi</a>
+        <a href="riwayat.html">Riwayat</a>
+        <a href="cara-sewa.html" class="active">Cara Sewa</a>
+        <a href="kontak.html">Kontak</a>
+      </nav>
+
+      <a href="profil.html" class="profile" title="Profil Saya"> ♟ </a>
+    </header>
+
+    <!-- KONTEN -->
+    <main class="wrap">
+      <section class="intro">
+        <div class="crumb">
+          <a href="beranda.html">Cara Sewa</a> / Panduan Ukuran
+        </div>
+
+        <p class="intro__eyebrow">A PERFECT FIT, JUST FOR YOU</p>
+
+        <h1 class="intro__title">Panduan Ukuran Kebaya</h1>
+
+        <p class="intro__text">
+          Temukan ukuran yang nyaman dan pas untuk menemani hari istimewamu
+        </p>
+      </section>
+
+      <div class="layout">
+        <!-- LANGKAH PENYEWAAN -->
+        <section>
+          <p class="steps__eyebrow">PROSES MUDAH</p>
+
+          <h2 class="steps__title">Cara Menyewa di FAMIRA</h2>
+
+          <p class="steps__lead">
+            Sistem penyewaan transparan tanpa khawatir ukuran tidak pas di hari
+            spesialmu.
+          </p>
+
+          <ol class="steps">
+            <li class="step shine">
+              <span class="step__no">01</span>
+              <div>
+                <h3 class="step__title">Pilih Model, Warna & Ukuran</h3>
+                <p class="step__text">
+                  Cek ketersediaan stok warna dan ukuran favoritmu langsung
+                  melalui katalog.
+                </p>
+              </div>
+            </li>
+
+            <li class="step shine">
+              <span class="step__no">02</span>
+              <div>
+                <h3 class="step__title">Tentukan Tenggat Acara</h3>
+                <p class="step__text">
+                  Durasi sewa standar adalah 3 hari (H-1 pengambilan, hari H
+                  acara, H+1 pengembalian).
+                </p>
+              </div>
+            </li>
+
+            <li class="step shine">
+              <span class="step__no">03</span>
+              <div>
+                <h3 class="step__title">Fitting & Pengambilan</h3>
+                <p class="step__text">
+                  Konsultasikan ukuran dan lakukan fitting. Penyesuaian jahitan
+                  sementara dapat dibicarakan dengan tim kami.
+                </p>
+              </div>
+            </li>
+
+            <li class="step shine">
+              <span class="step__no">04</span>
+              <div>
+                <h3 class="step__title">Pembayaran</h3>
+                <p class="step__text">
+                  Lakukan pembayaran sesuai total biaya penyewaan. Pesanan
+                  diproses setelah pembayaran dikonfirmasi.
+                </p>
+              </div>
+            </li>
+
+            <li class="step shine">
+              <span class="step__no">05</span>
+              <div>
+                <h3 class="step__title">Pengembalian</h3>
+                <p class="step__text">
+                  Kembalikan kebaya sesuai jadwal yang telah disepakati dalam
+                  kondisi baik dan lengkap.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- TABEL UKURAN -->
+        <section class="chart shine">
+          <div class="chart__head">
+            <div>
+              <p class="chart__eyebrow">SIZE CHART STANDAR</p>
+
+              <h2 class="chart__title">Ukuran Kebaya</h2>
+            </div>
+
+            <span class="chart__badge"> Toleransi Jahitan 2-3 cm </span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ukuran</th>
+                  <th>Lingkar Dada</th>
+                  <th>Lingkar Pinggang</th>
+                  <th>Lingkar Pinggul</th>
+                  <th>Panjang Baju</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr>
+                  <td>S</td>
+                  <td>84-88 cm</td>
+                  <td>68-72 cm</td>
+                  <td>90-94 cm</td>
+                  <td>65 cm</td>
+                </tr>
+
+                <tr>
+                  <td>M</td>
+                  <td>90-94 cm</td>
+                  <td>74-78 cm</td>
+                  <td>96-100 cm</td>
+                  <td>67 cm</td>
+                </tr>
+
+                <tr>
+                  <td>L</td>
+                  <td>96-100 cm</td>
+                  <td>80-84 cm</td>
+                  <td>102-106 cm</td>
+                  <td>68 cm</td>
+                </tr>
+
+                <tr>
+                  <td>XL</td>
+                  <td>102-106 cm</td>
+                  <td>86-90 cm</td>
+                  <td>108-112 cm</td>
+                  <td>70 cm</td>
+                </tr>
+
+                <tr>
+                  <td>XXL</td>
+                  <td>108-114 cm</td>
+                  <td>92-98 cm</td>
+                  <td>114-120 cm</td>
+                  <td>72 cm</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- KONSULTASI -->
+          <div class="cta shine">
+            <div>
+              <p class="cta__title">Bingung menentukan ukuran?</p>
+
+              <p class="cta__text">
+                Konsultasikan lingkar badanmu dengan stylist kami sebelum
+                booking.
+              </p>
+            </div>
+
+            <a href="koleksi.html" class="btn-pill"> Lihat Koleksi</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer__inner">
+        <div>
+          <div class="logo">FAMIRA_KEBAYA</div>
+
+          <p class="footer__tag">
+            Tradisi dalam setiap langkah,<br />
+            Elegansi dalam penampilan.
+          </p>
+
+          <div class="footer__social">
+            <a href="#">◎</a>
+            <a href="#">♪</a>
+            <a href="#">◉</a>
+          </div>
+        </div>
+
+        <div>
+          <h3>Navigasi</h3>
+          <ul>
+            <li><a href="beranda.html">Beranda</a></li>
+            <li><a href="koleksi.html">Koleksi</a></li>
+            <li><a href="riwayat.html">Riwayat</a></li>
+            <li><a href="cara-sewa.html">Cara Sewa</a></li>
+            <li><a href="kontak.html">Kontak</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Layanan Kami</h3>
+          <ul>
+            <li>Koleksi terawat</li>
+            <li>Ukuran lengkap</li>
+            <li>Proses mudah</li>
+            <li>Pelayanan ramah</li>
+          </ul>
+        </div>
+
+        <div class="contact">
+          <h3>Hubungi Kami</h3>
+          <ul>
+            <li>
+              <span>☎</span>
+              <a href="tel:+6285701676234">+62 857-0167-6234</a>
+            </li>
+
+            <li>
+              <span>✉</span>
+              <a href="mailto:famirakebaya@gmail.com">famirakebaya@gmail.com</a>
+            </li>
+
+            <li>
+              <span>⌖</span>
+              <span>Jl. Raya Pekalongan</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

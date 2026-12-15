@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kontak - Famira Kebaya</title>
 
-    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,16 +12,12 @@
       rel="stylesheet"
     />
 
-    <!-- Font Awesome untuk Ikon -->
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
 
     <style>
-      /* ========================================== */
-      /* 1. DESIGN TOKENS & RESET CSS               */
-      /* ========================================== */
       :root {
         --plum: #8e4968;
         --plum-dark: #753853;
@@ -37,9 +32,7 @@
         --font-sans: "Plus Jakarta Sans", sans-serif;
       }
 
-      *,
-      *::before,
-      *::after {
+      * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
@@ -50,14 +43,13 @@
       }
 
       body {
-        background-color: #ffffff;
+        background: #fff;
         font-family: var(--font-sans);
         color: var(--ink);
         line-height: 1.5;
+        min-height: 100vh;
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
-        -webkit-font-smoothing: antialiased;
       }
 
       a {
@@ -69,105 +61,88 @@
         list-style: none;
       }
 
+      /* UKURAN UTAMA */
       .container {
-        max-width: 1024px;
         width: 100%;
+        max-width: 1315px;
         margin: 0 auto;
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: 40px;
+        padding-right: 40px;
       }
 
-      @media (min-width: 768px) {
-        .container {
-          padding-left: 40px;
-          padding-right: 40px;
-        }
-      }
-
-      /* ========================================== */
-      /* 2. TOP ANNOUNCEMENT BAR                    */
-      /* ========================================== */
+      /* TOP BAR */
       .top-bar {
-        background-color: var(--plum);
-        color: #ffffff;
-        font-size: 11px;
-        padding: 8px 0;
+        height: 36px;
+        background: var(--plum);
+        color: white;
+        font-size: 12px;
+        padding: 0;
+        display: flex;
+        align-items: center;
       }
 
       .top-bar-inner {
+        height: 36px;
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 15px;
       }
 
       .top-slogan {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         font-weight: 500;
-        letter-spacing: 0.02em;
       }
 
       .top-slogan-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 16px;
-        height: 16px;
-        border-radius: 3px;
-        background-color: rgba(255, 255, 255, 0.15);
-        font-size: 10px;
-      }
-
-      .top-socials {
-        display: none;
-        align-items: center;
-        gap: 10px;
-        color: rgba(255, 255, 255, 0.9);
-      }
-
-      @media (min-width: 640px) {
-        .top-socials {
-          display: flex;
-        }
-      }
-
-      .top-socials span {
-        color: rgba(255, 255, 255, 0.8);
-      }
-
-      .top-social-link {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background-color: #000000;
-        color: #ffffff;
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.15);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 9px;
-        transition: transform 0.2s ease;
+        font-size: 12px;
+      }
+
+      .top-socials {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+
+      .top-social-link {
+        width: 19px;
+        height: 19px;
+        background: #171017;
+        color: white;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        transition: 0.2s;
       }
 
       .top-social-link:hover {
-        transform: scale(1.12);
+        transform: translateY(-3px);
+        background: var(--blush-300);
+        color: var(--plum-dark);
       }
 
-      /* ========================================== */
-      /* 3. HEADER & NAVIGATION BAR (CSS ONLY)      */
-      /* ========================================== */
+      /* HEADER NAVBAR */
       .site-header {
-        background-color: rgba(252, 236, 239, 0.96);
-        border-bottom: 1px solid rgba(235, 183, 195, 0.5);
+        background: #fff2f2;
+        border-bottom: 1px solid rgba(235, 183, 195, 0.6);
         position: sticky;
         top: 0;
-        z-index: 40;
+        z-index: 100;
       }
 
       .header-inner {
-        height: 64px;
+        height: 89px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -178,163 +153,82 @@
         font-family: var(--font-serif);
         font-style: italic;
         font-weight: 700;
-        font-size: 18px;
-        letter-spacing: 0.05em;
-        color: var(--plum);
-        transition: opacity 0.2s ease;
+        font-size: 34px;
+        letter-spacing: 0.02em;
+        color: #932e2e;
+        white-space: nowrap;
+        text-shadow: 0 3px 4px rgba(255, 185, 185, 0.8);
       }
 
-      @media (min-width: 768px) {
-        .brand-logo {
-          font-size: 20px;
-        }
-      }
-
-      .brand-logo:hover {
-        opacity: 0.85;
-      }
-
-      /* Desktop Pill Menu */
       .desktop-nav {
-        display: none;
+        display: flex;
         align-items: center;
-        background-color: rgba(255, 255, 255, 0.85);
-        border: 1px solid var(--blush-border);
-        border-radius: 9999px;
-        padding: 4px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-      }
-
-      @media (min-width: 768px) {
-        .desktop-nav {
-          display: flex;
-        }
+        background: rgba(255, 255, 255, 0.35);
+        border: 1px solid var(--plum);
+        border-radius: 999px;
+        padding: 4px 12px;
+        gap: 0;
       }
 
       .nav-link {
-        padding: 6px 16px;
-        border-radius: 9999px;
-        font-size: 12px;
+        padding: 7px 17px;
+        border-radius: 999px;
+        font-size: 15px;
         font-weight: 500;
         color: var(--ink);
-        transition:
-          color 0.2s ease,
-          background-color 0.2s ease;
+        transition: 0.2s;
+        white-space: nowrap;
       }
 
       .nav-link:hover {
         color: var(--plum);
-        background-color: rgba(252, 236, 239, 0.6);
+        background: var(--blush-100);
       }
 
       .nav-link.active {
-        padding: 6px 20px;
+        background: var(--plum);
+        color: white;
         font-weight: 600;
-        background-color: var(--plum);
-        color: #ffffff;
-        box-shadow: 0 1px 3px rgba(142, 73, 104, 0.25);
+        box-shadow: 0 2px 5px rgba(142, 73, 104, 0.2);
       }
 
       .header-actions {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
       }
 
       .user-btn {
-        width: 32px;
-        height: 32px;
+        width: 39px;
+        height: 39px;
         border-radius: 50%;
+        background: #ffe4e4;
+        border: 1px solid var(--blush-300);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #111827;
-        font-size: 14px;
-        transition: background-color 0.2s ease;
+        font-size: 16px;
+        color: var(--plum);
+        transition: 0.2s;
       }
 
       .user-btn:hover {
-        background-color: var(--blush-200);
+        background: var(--plum);
+        color: white;
       }
 
-      /* Mobile Menu Murni CSS dengan <details> */
       .mobile-nav-details {
-        display: block;
-      }
-
-      @media (min-width: 768px) {
-        .mobile-nav-details {
-          display: none;
-        }
-      }
-
-      .mobile-nav-summary {
-        list-style: none;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--plum);
-        font-size: 16px;
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-      }
-
-      .mobile-nav-summary::-webkit-details-marker {
         display: none;
       }
 
-      .mobile-nav-summary:hover {
-        background-color: var(--blush-200);
-      }
-
-      .mobile-dropdown {
-        position: absolute;
-        top: 64px;
-        left: 0;
-        right: 0;
-        background-color: var(--blush-50);
-        border-top: 1px solid var(--blush-border);
-        border-bottom: 1px solid var(--blush-border);
-        padding: 12px 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        box-shadow: 0 10px 25px -5px rgba(142, 73, 104, 0.12);
-      }
-
-      .mobile-link {
-        display: block;
-        padding: 8px 16px;
-        border-radius: 12px;
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--ink);
-        transition: background-color 0.2s ease;
-      }
-
-      .mobile-link:hover {
-        background-color: var(--blush-100);
-      }
-
-      .mobile-link.active {
-        font-weight: 600;
-        background-color: var(--plum);
-        color: #ffffff;
-      }
-
-      /* ========================================== */
-      /* 4. BREADCRUMB                              */
-      /* ========================================== */
+      /* BREADCRUMB */
       .breadcrumb-wrap {
-        padding-top: 12px;
-        padding-bottom: 8px;
+        padding-top: 20px;
+        padding-bottom: 15px;
       }
 
       .breadcrumb {
-        font-size: 11px;
+        font-size: 13px;
         color: var(--ink-muted);
         font-weight: 500;
       }
@@ -343,186 +237,121 @@
         color: var(--plum);
       }
 
-      .breadcrumb span.sep {
-        margin: 0 4px;
+      .breadcrumb .sep {
+        margin: 0 8px;
       }
 
-      .breadcrumb span.current {
+      .breadcrumb .current {
         color: var(--plum);
-        font-weight: 600;
+        font-weight: 700;
       }
 
-      /* ========================================== */
-      /* 5. MAIN CONTENT & FLORAL CARD              */
-      /* ========================================== */
+      /* MAIN */
       .main-content {
         flex-grow: 1;
-        padding-top: 8px;
-        padding-bottom: 56px;
+        padding-top: 10px;
+        padding-bottom: 65px;
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: 30px;
       }
 
+      /* KARTU KONTAK */
       .floral-card {
         background-color: var(--blush-100);
-        background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D896A9' stroke-width='1.2' opacity='0.35'%3E%3Cpath d='M35 160 C38 135, 32 115, 42 92'/%3E%3Cpath d='M36 135 C25 130, 22 122, 28 118 C33 122, 35 128, 36 135 Z' fill='%23D896A9'/%3E%3Cpath d='M37 120 C48 115, 51 107, 45 103 C40 107, 38 113, 37 120 Z' fill='%23D896A9'/%3E%3Ccircle cx='42' cy='88' r='4' fill='%23D896A9'/%3E%3Ccircle cx='36' cy='84' r='3.5' fill='%23E5B0C0'/%3E%3Ccircle cx='48' cy='84' r='3.5' fill='%23E5B0C0'/%3E%3Ccircle cx='42' cy='79' r='3.5' fill='%23E5B0C0'/%3E%3Cpath d='M145 95 C140 73, 148 53, 138 33'/%3E%3Cpath d='M143 70 C154 65, 156 57, 150 53 C145 57, 144 63, 143 70 Z' fill='%23D896A9'/%3E%3Cpath d='M142 55 C131 50, 129 42, 135 38 C140 42, 141 48, 142 55 Z' fill='%23D896A9'/%3E%3Ccircle cx='138' cy='29' r='4' fill='%23D896A9'/%3E%3Ccircle cx='132' cy='25' r='3.5' fill='%23E5B0C0'/%3E%3Ccircle cx='144' cy='25' r='3.5' fill='%23E5B0C0'/%3E%3Ccircle cx='138' cy='20' r='3.5' fill='%23E5B0C0'/%3E%3C/g%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D896A9' stroke-width='1.2' opacity='0.35'%3E%3Cpath d='M35 160 C38 135, 32 115, 42 92'/%3E%3Cpath d='M36 135 C25 130, 22 122, 28 118 C33 122, 35 128, 36 135 Z' fill='%23D896A9'/%3E%3Cpath d='M37 120 C48 115, 51 107, 45 103 C40 107, 38 113, 37 120 Z' fill='%23D896A9'/%3E%3Ccircle cx='42' cy='88' r='4' fill='%23D896A9'/%3E%3Ccircle cx='36' cy='84' r='3.5' fill='%23E5B0C0'/%3E%3Ccircle cx='48' cy='84' r='3.5' fill='%23E5B0C0'/%3E%3Ccircle cx='42' cy='79' r='3.5' fill='%23E5B0C0'/%3E%3C/g%3E%3C/svg%3E");
         border: 1px solid var(--blush-border);
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 1px 3px rgba(142, 73, 104, 0.05);
-      }
-
-      @media (min-width: 640px) {
-        .floral-card {
-          padding: 32px;
-        }
-      }
-
-      @media (min-width: 768px) {
-        .floral-card {
-          padding: 40px;
-        }
+        border-radius: 18px;
+        padding: 45px;
+        box-shadow: 0 3px 12px rgba(142, 73, 104, 0.06);
       }
 
       .section-heading {
         font-family: var(--font-serif);
         font-weight: 600;
-        font-size: 20px;
+        font-size: 30px;
         color: var(--plum);
-        margin-bottom: 24px;
-      }
-
-      @media (min-width: 640px) {
-        .section-heading {
-          font-size: 24px;
-        }
+        margin-bottom: 30px;
       }
 
       .contact-list {
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 20px;
       }
 
       .contact-item-card {
-        background-color: rgba(255, 255, 255, 0.85);
+        background: rgba(255, 255, 255, 0.9);
         border: 1px solid rgba(235, 183, 195, 0.85);
-        border-radius: 12px;
-        padding: 16px;
+        border-radius: 14px;
+        padding: 23px;
         display: flex;
-        flex-direction: column;
+        align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-
-      @media (min-width: 640px) {
-        .contact-item-card {
-          padding: 20px;
-          flex-direction: row;
-          align-items: center;
-        }
+        gap: 20px;
+        transition: 0.25s;
       }
 
       .contact-item-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px -6px rgba(142, 73, 104, 0.14);
-        background-color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 9px 22px rgba(142, 73, 104, 0.12);
+        background: white;
       }
 
       .contact-item-main {
         display: flex;
-        align-items: flex-start;
-        gap: 16px;
+        align-items: center;
+        gap: 20px;
         flex-grow: 1;
       }
 
-      @media (min-width: 640px) {
-        .contact-item-main {
-          align-items: center;
-        }
-      }
-
       .contact-icon-box {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background-color: rgba(250, 217, 224, 0.9);
-        border: 1px solid rgba(246, 194, 205, 0.6);
+        width: 65px;
+        height: 65px;
+        border-radius: 14px;
+        background: var(--blush-200);
+        border: 1px solid var(--blush-300);
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
         color: var(--plum);
-        font-size: 18px;
-        transition:
-          background-color 0.2s ease,
-          color 0.2s ease;
-      }
-
-      @media (min-width: 640px) {
-        .contact-icon-box {
-          width: 56px;
-          height: 56px;
-          font-size: 20px;
-        }
+        font-size: 24px;
+        transition: 0.2s;
       }
 
       .contact-item-card:hover .contact-icon-box {
-        background-color: var(--plum);
-        color: #ffffff;
+        background: var(--plum);
+        color: white;
       }
 
       .contact-label {
-        font-size: 11px;
+        font-size: 14px;
         color: var(--ink-muted);
         font-weight: 500;
       }
 
-      @media (min-width: 640px) {
-        .contact-label {
-          font-size: 12px;
-        }
-      }
-
       .contact-value {
-        font-size: 14px;
+        font-size: 19px;
         font-weight: 700;
         color: var(--plum);
-        margin-top: 2px;
+        margin-top: 3px;
         word-break: break-word;
       }
 
-      @media (min-width: 640px) {
-        .contact-value {
-          font-size: 16px;
-        }
-      }
-
-      .contact-item-main:hover .contact-value {
-        text-decoration: underline;
-      }
-
       .contact-subtext {
-        font-size: 11px;
+        font-size: 13px;
         color: #e05a75;
         font-weight: 500;
-        margin-top: 2px;
+        margin-top: 4px;
       }
 
       .contact-address {
-        font-size: 12px;
+        font-size: 16px;
         font-weight: 700;
         color: var(--plum);
-        line-height: 1.6;
-        margin-top: 2px;
-      }
-
-      @media (min-width: 640px) {
-        .contact-address {
-          font-size: 14px;
-        }
+        line-height: 1.7;
+        margin-top: 4px;
       }
 
       .contact-address span {
@@ -532,54 +361,45 @@
       .contact-action-wrap {
         display: flex;
         align-items: center;
-        align-self: flex-end;
-      }
-
-      @media (min-width: 640px) {
-        .contact-action-wrap {
-          align-self: center;
-        }
       }
 
       .btn-wa {
-        padding: 7px 14px;
-        border-radius: 8px;
-        background-color: var(--plum);
-        color: #ffffff;
-        font-size: 12px;
+        padding: 11px 20px;
+        border-radius: 9px;
+        background: var(--plum);
+        color: white;
+        font-size: 14px;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-        transition: background-color 0.2s ease;
+        gap: 8px;
+        transition: 0.2s;
       }
 
       .btn-wa:hover {
-        background-color: var(--plum-dark);
+        background: var(--plum-dark);
+        transform: translateY(-2px);
       }
 
-      /* Clipboard / Salin Email (Pure CSS) */
+      /* EMAIL POPOVER */
       .clipboard-details {
         position: relative;
       }
 
       .clipboard-summary {
         list-style: none;
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        background-color: rgba(142, 73, 104, 0.08);
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: rgba(142, 73, 104, 0.08);
         color: var(--plum);
         border: 1px solid rgba(142, 73, 104, 0.2);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        font-size: 16px;
         cursor: pointer;
-        transition:
-          background-color 0.2s ease,
-          color 0.2s ease;
+        transition: 0.2s;
       }
 
       .clipboard-summary::-webkit-details-marker {
@@ -588,125 +408,102 @@
 
       .clipboard-summary:hover,
       .clipboard-details[open] .clipboard-summary {
-        background-color: var(--plum);
-        color: #ffffff;
+        background: var(--plum);
+        color: white;
       }
 
       .clipboard-popover {
         position: absolute;
         right: 0;
-        bottom: calc(100% + 8px);
-        background-color: #ffffff;
+        bottom: calc(100% + 10px);
+        background: white;
         border: 1px solid var(--blush-border);
         border-radius: 10px;
-        padding: 8px 12px;
-        box-shadow: 0 8px 20px -4px rgba(142, 73, 104, 0.18);
+        padding: 12px;
+        box-shadow: 0 8px 20px rgba(142, 73, 104, 0.18);
         z-index: 20;
-        min-width: 195px;
+        min-width: 230px;
       }
 
       .clipboard-hint {
         display: block;
-        font-size: 10px;
+        font-size: 11px;
         color: var(--ink-muted);
-        margin-bottom: 4px;
+        margin-bottom: 6px;
       }
 
       .clipboard-input {
         width: 100%;
         border: 1px solid var(--blush-border);
-        background-color: var(--blush-50);
+        background: var(--blush-50);
         color: var(--plum);
         font-family: var(--font-sans);
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
-        padding: 4px 8px;
+        padding: 7px;
         border-radius: 6px;
         outline: none;
         user-select: all;
       }
 
-      /* Sosmed Section di dalam Kartu */
+      /* SOSIAL MEDIA */
       .sosmed-section {
-        margin-top: 32px;
+        margin-top: 38px;
       }
 
       .sosmed-heading {
         font-family: var(--font-serif);
         font-weight: 600;
-        font-size: 16px;
+        font-size: 23px;
         color: var(--plum);
-        margin-bottom: 14px;
-      }
-
-      @media (min-width: 640px) {
-        .sosmed-heading {
-          font-size: 18px;
-        }
+        margin-bottom: 18px;
       }
 
       .sosmed-list {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 15px;
       }
 
       .sosmed-box {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background-color: var(--blush-200);
-        border: 1px solid rgba(246, 194, 205, 0.7);
+        width: 55px;
+        height: 55px;
+        border-radius: 13px;
+        background: var(--blush-200);
+        border: 1px solid var(--blush-300);
         display: flex;
         align-items: center;
         justify-content: center;
-        transition:
-          transform 0.2s ease,
-          background-color 0.2s ease;
-      }
-
-      @media (min-width: 640px) {
-        .sosmed-box {
-          width: 48px;
-          height: 48px;
-        }
+        transition: 0.2s;
       }
 
       .sosmed-box:hover {
-        background-color: var(--blush-300);
-        transform: translateY(-2px);
+        background: var(--blush-300);
+        transform: translateY(-4px);
       }
 
       .sosmed-inner-badge {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
-        background-color: #000000;
-        color: #ffffff;
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: #000;
+        color: white;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
+        font-size: 15px;
       }
 
-      /* ========================================== */
-      /* 6. KARTU PETA / GOOGLE MAPS                */
-      /* ========================================== */
+      /* GOOGLE MAPS */
       .map-section {
         position: relative;
         width: 100%;
-        height: 300px;
-        border-radius: 16px;
+        height: 430px;
+        border-radius: 18px;
         overflow: hidden;
         border: 1px solid var(--blush-border);
-        background-color: #e5e3df;
-        box-shadow: 0 1px 3px rgba(142, 73, 104, 0.05);
-      }
-
-      @media (min-width: 640px) {
-        .map-section {
-          height: 340px;
-        }
+        background: #e5e3df;
+        box-shadow: 0 3px 12px rgba(142, 73, 104, 0.06);
       }
 
       .map-iframe {
@@ -718,142 +515,125 @@
 
       .map-info-card {
         position: absolute;
-        top: 14px;
-        left: 14px;
-        background-color: rgba(255, 255, 255, 0.96);
-        border-radius: 8px;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.97);
+        border-radius: 10px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-        border: 1px solid rgba(229, 231, 235, 0.85);
-        padding: 14px;
-        max-width: 215px;
+        border: 1px solid #e5e7eb;
+        padding: 17px;
+        max-width: 280px;
         z-index: 10;
       }
 
       .map-info-text {
-        font-size: 11px;
+        font-size: 13px;
         color: #374151;
-        line-height: 1.55;
+        line-height: 1.6;
         font-weight: 500;
       }
 
       .map-info-actions {
-        margin-top: 10px;
+        margin-top: 13px;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
       }
 
       .btn-open-maps {
         flex: 1;
         text-align: center;
-        background-color: #7ba7f7;
-        color: #ffffff;
-        font-size: 10px;
+        background: #7ba7f7;
+        color: white;
+        font-size: 12px;
         font-weight: 600;
-        padding: 6px 12px;
-        border-radius: 9999px;
-        transition: background-color 0.2s ease;
+        padding: 9px 14px;
+        border-radius: 999px;
+        transition: 0.2s;
       }
 
       .btn-open-maps:hover {
-        background-color: #5d91f5;
+        background: #5d91f5;
       }
 
       .btn-directions-icon {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
+        width: 34px;
+        height: 34px;
+        border-radius: 7px;
         border: 1px solid #e5e7eb;
         color: #6b7280;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 10px;
-        transition: background-color 0.2s ease;
+        font-size: 13px;
       }
 
       .btn-directions-icon:hover {
-        background-color: #f3f4f6;
+        background: #f3f4f6;
       }
 
       .btn-buka-gmaps {
         position: absolute;
-        bottom: 16px;
-        right: 16px;
+        bottom: 20px;
+        right: 20px;
         z-index: 10;
-        background-color: #ffffff;
+        background: white;
         color: var(--plum);
         font-weight: 700;
-        font-size: 12px;
-        padding: 10px 20px;
-        border-radius: 9999px;
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.12);
-        border: 1px solid rgba(235, 183, 195, 0.7);
-        transition:
-          transform 0.2s ease,
-          background-color 0.2s ease;
+        font-size: 14px;
+        padding: 13px 23px;
+        border-radius: 999px;
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.12);
+        border: 1px solid var(--blush-border);
+        transition: 0.2s;
       }
 
       .btn-buka-gmaps:hover {
-        background-color: var(--blush-50);
+        background: var(--blush-50);
         transform: scale(1.04);
       }
 
-      /* ========================================== */
-      /* 7. FOOTER SECTION (Persis seperti di foto) */
-      /* ========================================== */
+      /* FOOTER */
       .site-footer {
-        background-color: var(--plum);
-        color: #ffffff;
-        padding: 48px 0;
+        background: var(--plum);
+        color: white;
+        padding: 55px 0;
         margin-top: auto;
       }
 
       .footer-grid {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: 32px;
-      }
-
-      @media (min-width: 640px) {
-        .footer-grid {
-          grid-template-columns: repeat(2, 1fr);
-        }
-      }
-
-      @media (min-width: 1024px) {
-        .footer-grid {
-          grid-template-columns: repeat(4, 1fr);
-        }
+        grid-template-columns: 1.3fr 1fr 1fr 1.3fr;
+        gap: 45px;
       }
 
       .footer-brand {
         font-family: var(--font-serif);
         font-style: italic;
         font-weight: 700;
-        font-size: 20px;
+        font-size: 25px;
         letter-spacing: 0.05em;
-        color: #ffffff;
+        color: white;
         display: inline-block;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
       }
 
       .footer-tagline {
         font-family: var(--font-serif);
         font-style: italic;
-        font-size: 12px;
+        font-size: 14px;
         color: rgba(252, 236, 239, 0.9);
-        line-height: 1.6;
-        margin-bottom: 16px;
-        max-width: 200px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        max-width: 240px;
       }
 
       .footer-socials {
         display: flex;
         align-items: center;
-        gap: 12px;
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 14px;
+        gap: 17px;
+        color: white;
+        font-size: 18px;
       }
 
       .footer-socials a:hover {
@@ -861,29 +641,30 @@
       }
 
       .footer-title {
-        font-weight: 600;
-        font-size: 12px;
-        margin-bottom: 14px;
-        color: #ffffff;
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 18px;
+        color: white;
       }
 
       .footer-links {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        font-size: 12px;
-        color: rgba(252, 236, 239, 0.85);
+        gap: 11px;
+        font-size: 14px;
+        color: rgba(252, 236, 239, 0.9);
       }
 
       .footer-links a:hover {
-        color: #ffffff;
+        color: white;
+        text-decoration: underline;
       }
 
       .footer-contact-list {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        font-size: 12px;
+        gap: 13px;
+        font-size: 13px;
         color: rgba(252, 236, 239, 0.9);
       }
 
@@ -894,57 +675,306 @@
       }
 
       .footer-contact-link:hover {
-        color: #ffffff;
+        color: white;
       }
 
       .footer-contact-link i {
-        width: 14px;
-        margin-top: 3px;
-        color: rgba(255, 255, 255, 0.85);
+        width: 16px;
+        margin-top: 4px;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 900px) {
+        .container {
+          padding-left: 25px;
+          padding-right: 25px;
+        }
+
+        .header-inner {
+          height: 75px;
+        }
+
+        .brand-logo {
+          font-size: 21px;
+        }
+
+        .desktop-nav {
+          gap: 0;
+        }
+
+        .nav-link {
+          padding: 9px 11px;
+          font-size: 12px;
+        }
+
+        .footer-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 700px) {
+        .container {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .top-bar {
+          font-size: 11px;
+        }
+
+        .top-socials {
+          display: none;
+        }
+
+        .header-inner {
+          height: 70px;
+        }
+
+        .brand-logo {
+          font-size: 19px;
+        }
+
+        .desktop-nav {
+          display: none;
+        }
+
+        .mobile-nav-details {
+          display: block;
+          position: relative;
+        }
+
+        .mobile-nav-summary {
+          list-style: none;
+          width: 38px;
+          height: 38px;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--plum);
+          font-size: 19px;
+          cursor: pointer;
+        }
+
+        .mobile-nav-summary::-webkit-details-marker {
+          display: none;
+        }
+
+        .mobile-dropdown {
+          position: absolute;
+          top: 48px;
+          right: 0;
+          width: 210px;
+          background: var(--blush-50);
+          border: 1px solid var(--blush-border);
+          border-radius: 12px;
+          padding: 12px;
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          box-shadow: 0 10px 25px rgba(142, 73, 104, 0.15);
+        }
+
+        .mobile-link {
+          padding: 10px 13px;
+          border-radius: 8px;
+          font-size: 13px;
+          font-weight: 500;
+        }
+
+        .mobile-link:hover {
+          background: var(--blush-100);
+        }
+
+        .mobile-link.active {
+          background: var(--plum);
+          color: white;
+        }
+
+        .floral-card {
+          padding: 25px 18px;
+        }
+
+        .section-heading {
+          font-size: 25px;
+        }
+
+        .contact-item-card {
+          padding: 17px;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .contact-item-main {
+          gap: 13px;
+        }
+
+        .contact-icon-box {
+          width: 50px;
+          height: 50px;
+          font-size: 19px;
+        }
+
+        .contact-value {
+          font-size: 15px;
+        }
+
+        .contact-address {
+          font-size: 13px;
+        }
+
+        .contact-action-wrap {
+          align-self: flex-end;
+        }
+
+        .map-section {
+          height: 350px;
+        }
+
+        .map-info-card {
+          max-width: 220px;
+          padding: 12px;
+          top: 10px;
+          left: 10px;
+        }
+
+        .map-info-text {
+          font-size: 11px;
+        }
+
+        .btn-buka-gmaps {
+          bottom: 12px;
+          right: 12px;
+          font-size: 11px;
+          padding: 10px 15px;
+        }
+
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 30px 20px;
+        }
+
+        .footer-brand {
+          font-size: 20px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .contact-item-main {
+          align-items: flex-start;
+        }
+      }
+
+      /* NAVBAR DISAMAKAN DENGAN HALAMAN CARA SEWA */
+      @media (min-width: 901px) {
+        .site-header .header-inner {
+          width: 100%;
+          max-width: none;
+          height: 89px;
+          padding: 0 47px;
+          margin: 0;
+        }
+
+        .brand-logo {
+          font-size: 34px;
+        }
+
+        .desktop-nav {
+          border: 1px solid var(--plum);
+          border-radius: 30px;
+          padding: 4px 12px;
+          gap: 0;
+        }
+
+        .nav-link {
+          font-size: 15px;
+          padding: 7px 17px;
+        }
+
+        .user-btn {
+          width: 38px;
+          height: 38px;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .site-header .header-inner {
+          padding-left: 25px;
+          padding-right: 25px;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .site-header .header-inner {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .top-bar {
+          height: auto;
+          min-height: 36px;
+          padding: 8px 0;
+        }
+
+        .top-bar-inner {
+          height: auto;
+        }
+
+        .top-slogan {
+          font-size: 10px;
+        }
       }
     </style>
   </head>
+
   <body>
-    <!-- ========================================== -->
-    <!-- 1. TOP ANNOUNCEMENT BAR                    -->
-    <!-- ========================================== -->
+    <!-- TOP BAR -->
     <div class="top-bar">
       <div class="container top-bar-inner">
-        <!-- Slogan Kiri -->
         <div class="top-slogan">
           <span class="top-slogan-icon">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <i class="fa-regular fa-square"></i>
           </span>
-          <span>Tampil memukau di hari spesial dengan kebaya pilihan!</span>
+          <span>Free Konsultasi dan styling untuk semua penyewaan</span>
         </div>
 
-        <!-- Sosmed Kanan -->
         <div class="top-socials">
-          <span>Ikuti kami:</span>
           <a
-            href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&sender_device=pc"
+            href="kontak.html"
+            style="background: transparent; width: auto; font-size: 12px"
+            >Bantuan</a
+          >
+
+          <a
+            href="https://www.tiktok.com/@famira_tech"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="TikTok Famira Kebaya"
             class="top-social-link"
+            aria-label="TikTok"
           >
             <i class="fa-brands fa-tiktok"></i>
           </a>
+
           <a
-            href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
+            href="https://www.instagram.com/famira_tech"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram Famira Kebaya"
             class="top-social-link"
+            aria-label="Instagram"
           >
             <i class="fa-brands fa-instagram"></i>
           </a>
+
           <a
             href="https://www.youtube.com/@FAMIRA-tech"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="YouTube Famira Kebaya"
             class="top-social-link"
+            aria-label="YouTube"
           >
             <i class="fa-brands fa-youtube"></i>
           </a>
@@ -952,69 +982,59 @@
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 2. HEADER & NAVIGATION BAR                 -->
-    <!-- ========================================== -->
+    <!-- NAVBAR -->
     <header class="site-header">
       <div class="container header-inner">
-        <!-- Brand Logo -->
-        <a href="#beranda" class="brand-logo"> FAMIRA~KEBAYA </a>
+        <a href="beranda.html" class="brand-logo">FAMIRA_KEBAYA</a>
 
-        <!-- Desktop Pill Menu -->
-        <nav aria-label="Navigasi Utama" class="desktop-nav">
-          <a href="#beranda" class="nav-link">Beranda</a>
-          <a href="#koleksi" class="nav-link">Koleksi</a>
-          <a href="#riwayat" class="nav-link">Riwayat</a>
-          <a href="#cara-sewa" class="nav-link">Cara Sewa</a>
-          <a href="#kontak" aria-current="page" class="nav-link active"
+        <nav class="desktop-nav" aria-label="Navigasi Utama">
+          <a href="beranda.html" class="nav-link">Beranda</a>
+          <a href="koleksi.html" class="nav-link">Koleksi</a>
+          <a href="riwayat.html" class="nav-link">Riwayat</a>
+          <a href="cara-sewa.html" class="nav-link">Cara Sewa</a>
+          <a href="kontak.html" class="nav-link active" aria-current="page"
             >Kontak</a
           >
         </nav>
 
-        <!-- User Icon & Mobile Menu (CSS Only) -->
         <div class="header-actions">
-          <a href="#profil" aria-label="Profil Pengguna" class="user-btn">
+          <a href="profil.html" aria-label="Profil Pengguna" class="user-btn">
             <i class="fa-solid fa-user"></i>
           </a>
 
           <details class="mobile-nav-details">
-            <summary aria-label="Buka Menu" class="mobile-nav-summary">
+            <summary class="mobile-nav-summary" aria-label="Buka Menu">
               <i class="fa-solid fa-bars"></i>
             </summary>
-            <nav aria-label="Menu Mobile" class="mobile-dropdown">
-              <a href="#beranda" class="mobile-link">Beranda</a>
-              <a href="#koleksi" class="mobile-link">Koleksi</a>
-              <a href="#riwayat" class="mobile-link">Riwayat</a>
-              <a href="#cara-sewa" class="mobile-link">Cara Sewa</a>
-              <a href="#kontak" class="mobile-link active">Kontak</a>
+
+            <nav class="mobile-dropdown" aria-label="Menu Mobile">
+              <a href="beranda.html" class="mobile-link">Beranda</a>
+              <a href="koleksi.html" class="mobile-link">Koleksi</a>
+              <a href="riwayat.html" class="mobile-link">Riwayat</a>
+              <a href="cara-sewa.html" class="mobile-link">Cara Sewa</a>
+              <a href="kontak.html" class="mobile-link active">Kontak</a>
             </nav>
           </details>
         </div>
       </div>
     </header>
 
-    <!-- ========================================== -->
-    <!-- 3. BREADCRUMB                              -->
-    <!-- ========================================== -->
+    <!-- BREADCRUMB -->
     <div class="container breadcrumb-wrap">
-      <nav aria-label="Breadcrumb" class="breadcrumb">
-        <a href="#beranda">Beranda</a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="beranda.html">Beranda</a>
         <span class="sep">/</span>
         <span class="current">Kontak</span>
       </nav>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 4. MAIN CONTENT                            -->
-    <!-- ========================================== -->
+    <!-- MAIN CONTENT -->
     <main id="kontak" class="container main-content">
-      <!-- KARTU INFORMASI KONTAK (Motif Bunga) -->
-      <section aria-labelledby="heading-kontak" class="floral-card">
-        <h1 id="heading-kontak" class="section-heading">Informasi Kontak</h1>
+      <section class="floral-card" aria-labelledby="heading-kontak">
+        <h1 class="section-heading" id="heading-kontak">Informasi Kontak</h1>
 
-        <!-- Daftar Item Kontak -->
         <div class="contact-list">
-          <!-- Item 1: Telepon & WhatsApp Admin -->
+          <!-- WHATSAPP -->
           <div class="contact-item-card">
             <a
               href="https://wa.me/6285700751234?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
@@ -1025,6 +1045,7 @@
               <div class="contact-icon-box">
                 <i class="fa-solid fa-phone"></i>
               </div>
+
               <div>
                 <p class="contact-label">Telepon &amp; WhatsApp Admin</p>
                 <p class="contact-value">+62 857-0075-1234</p>
@@ -1039,12 +1060,13 @@
                 rel="noopener noreferrer"
                 class="btn-wa"
               >
-                <i class="fa-brands fa-whatsapp"></i>Chat WA
+                <i class="fa-brands fa-whatsapp"></i>
+                Chat WA
               </a>
             </div>
           </div>
 
-          <!-- Item 2: Email Resmi (Dengan Ikon Clipboard) -->
+          <!-- EMAIL -->
           <div class="contact-item-card">
             <a
               href="mailto:famiraa213@gmail.com?subject=Tanya%20Sewa%20Kebaya%20-%20Famira%20Kebaya"
@@ -1053,6 +1075,7 @@
               <div class="contact-icon-box">
                 <i class="fa-regular fa-envelope"></i>
               </div>
+
               <div>
                 <p class="contact-label">Email Resmi</p>
                 <p class="contact-value">famiraa213@gmail.com</p>
@@ -1062,27 +1085,28 @@
             <div class="contact-action-wrap">
               <details class="clipboard-details">
                 <summary
+                  class="clipboard-summary"
                   title="Salin alamat email"
                   aria-label="Salin alamat email"
-                  class="clipboard-summary"
                 >
                   <i class="fa-regular fa-clipboard"></i>
                 </summary>
+
                 <div class="clipboard-popover">
                   <span class="clipboard-hint">Tekan Ctrl+C untuk salin:</span>
                   <input
+                    class="clipboard-input"
                     type="text"
                     readonly
                     value="famiraa213@gmail.com"
                     aria-label="Alamat email Famira Kebaya"
-                    class="clipboard-input"
                   />
                 </div>
               </details>
             </div>
           </div>
 
-          <!-- Item 3: Lokasi Penyewaan -->
+          <!-- LOKASI -->
           <a
             href="https://www.google.com/maps/search/?api=1&query=Jl.+Raya+Kandeman+No.+KM.+04+Kallongkek+Kandeman+Kabupaten+Batang+Jawa+Tengah+51261"
             target="_blank"
@@ -1093,6 +1117,7 @@
               <div class="contact-icon-box">
                 <i class="fa-solid fa-location-dot"></i>
               </div>
+
               <div>
                 <p class="contact-label">Lokasi Penyewaan</p>
                 <p class="contact-address">
@@ -1105,11 +1130,11 @@
           </a>
         </div>
 
-        <!-- Bagian Ikuti Sosmed Kami -->
+        <!-- SOSIAL MEDIA -->
         <div class="sosmed-section">
           <h2 class="sosmed-heading">Ikuti Sosmed Kami</h2>
+
           <div class="sosmed-list">
-            <!-- Tombol TikTok -->
             <a
               href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&sender_device=pc"
               target="_blank"
@@ -1122,7 +1147,6 @@
               </span>
             </a>
 
-            <!-- Tombol Instagram -->
             <a
               href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
               target="_blank"
@@ -1135,7 +1159,6 @@
               </span>
             </a>
 
-            <!-- Tombol YouTube -->
             <a
               href="https://www.youtube.com/@FAMIRA-tech"
               target="_blank"
@@ -1151,24 +1174,22 @@
         </div>
       </section>
 
-      <!-- KARTU PETA / GOOGLE MAPS -->
-      <section aria-label="Peta Lokasi Famira Kebaya" class="map-section">
-        <!-- Google Maps Embed Interaktif -->
+      <!-- GOOGLE MAPS -->
+      <section class="map-section" aria-label="Peta Lokasi Famira Kebaya">
         <iframe
           title="Peta Lokasi Famira Kebaya Batang"
           src="https://maps.google.com/maps?q=Jl.%20Basuki%20Rahmat%20No.%203,%20Karanganyar,%20Batang,%20Jawa%20Tengah&t=&z=15&ie=UTF8&iwloc=&output=embed"
           class="map-iframe"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
-        >
-        </iframe>
+        ></iframe>
 
-        <!-- Kartu Info Melayang di Kiri Atas -->
         <div class="map-info-card">
           <p class="map-info-text">
             Jl. Basuki Rahmat No. 3, Kelurahan Karanganyar, Kecamatan Batang,
             Kabupaten Batang, Jawa Tengah.
           </p>
+
           <div class="map-info-actions">
             <a
               href="https://www.google.com/maps/search/?api=1&query=Jl.+Basuki+Rahmat+No.+3,+Karanganyar,+Batang,+Jawa+Tengah"
@@ -1178,6 +1199,7 @@
             >
               Open in Maps
             </a>
+
             <a
               href="https://www.google.com/maps/dir/?api=1&destination=Jl.+Basuki+Rahmat+No.+3,+Karanganyar,+Batang,+Jawa+Tengah"
               target="_blank"
@@ -1191,7 +1213,6 @@
           </div>
         </div>
 
-        <!-- Tombol Buka Google Maps di Kanan Bawah -->
         <a
           href="https://www.google.com/maps/search/?api=1&query=Jl.+Basuki+Rahmat+No.+3,+Karanganyar,+Batang,+Jawa+Tengah"
           target="_blank"
@@ -1203,18 +1224,16 @@
       </section>
     </main>
 
-    <!-- ========================================== -->
-    <!-- 5. FOOTER SECTION (Persis seperti di foto) -->
-    <!-- ========================================== -->
+    <!-- FOOTER -->
     <footer class="site-footer">
       <div class="container footer-grid">
-        <!-- Kolom 1: Brand & Slogan -->
         <div>
-          <a href="#beranda" class="footer-brand"> FAMIRA~KEBAYA </a>
+          <a href="beranda.html" class="footer-brand">FAMIRA~KEBAYA</a>
+
           <p class="footer-tagline">
             Hadir dalam setiap langkah anggun dan bersejarah.
           </p>
-          <!-- Ikon Sosmed Footer -->
+
           <div class="footer-socials">
             <a
               href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
@@ -1224,6 +1243,7 @@
             >
               <i class="fa-brands fa-instagram"></i>
             </a>
+
             <a
               href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&sender_device=pc"
               target="_blank"
@@ -1232,6 +1252,7 @@
             >
               <i class="fa-brands fa-tiktok"></i>
             </a>
+
             <a
               href="https://wa.me/6285700751234"
               target="_blank"
@@ -1243,19 +1264,17 @@
           </div>
         </div>
 
-        <!-- Kolom 2: Navigasi -->
         <div>
           <h3 class="footer-title">Navigasi</h3>
           <ul class="footer-links">
-            <li><a href="#beranda">Beranda</a></li>
-            <li><a href="#koleksi">Koleksi</a></li>
-            <li><a href="#riwayat">Riwayat</a></li>
-            <li><a href="#cara-sewa">Cara Sewa</a></li>
-            <li><a href="#kontak">Kontak</a></li>
+            <li><a href="beranda.html">Beranda</a></li>
+            <li><a href="koleksi.html">Koleksi</a></li>
+            <li><a href="riwayat.html">Riwayat</a></li>
+            <li><a href="cara-sewa.html">Cara Sewa</a></li>
+            <li><a href="kontak.html">Kontak</a></li>
           </ul>
         </div>
 
-        <!-- Kolom 3: Layanan Kami -->
         <div>
           <h3 class="footer-title">Layanan Kami</h3>
           <ul class="footer-links">
@@ -1266,9 +1285,9 @@
           </ul>
         </div>
 
-        <!-- Kolom 4: Hubungi Kami -->
         <div>
           <h3 class="footer-title">Hubungi Kami</h3>
+
           <ul class="footer-contact-list">
             <li>
               <a
@@ -1281,12 +1300,14 @@
                 <span>+62 857-0075-1234</span>
               </a>
             </li>
+
             <li>
               <a href="mailto:famiraa213@gmail.com" class="footer-contact-link">
                 <i class="fa-solid fa-envelope"></i>
                 <span>famiraa213@gmail.com</span>
               </a>
             </li>
+
             <li>
               <a
                 href="https://www.google.com/maps/search/?api=1&query=Jl.+Basuki+Rahmat+No.+3+Batang"
