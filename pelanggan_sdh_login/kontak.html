@@ -559,25 +559,71 @@
         background-color: var(--plum-dark);
       }
 
-      .btn-email {
-        padding: 7px 14px;
+      /* Clipboard / Salin Email (Pure CSS) */
+      .clipboard-details {
+        position: relative;
+      }
+
+      .clipboard-summary {
+        list-style: none;
+        width: 34px;
+        height: 34px;
         border-radius: 8px;
-        background-color: rgba(142, 73, 104, 0.1);
+        background-color: rgba(142, 73, 104, 0.08);
         color: var(--plum);
         border: 1px solid rgba(142, 73, 104, 0.2);
-        font-size: 12px;
-        font-weight: 600;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        justify-content: center;
+        font-size: 13px;
+        cursor: pointer;
         transition:
           background-color 0.2s ease,
           color 0.2s ease;
       }
 
-      .btn-email:hover {
+      .clipboard-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .clipboard-summary:hover,
+      .clipboard-details[open] .clipboard-summary {
         background-color: var(--plum);
         color: #ffffff;
+      }
+
+      .clipboard-popover {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 8px);
+        background-color: #ffffff;
+        border: 1px solid var(--blush-border);
+        border-radius: 10px;
+        padding: 8px 12px;
+        box-shadow: 0 8px 20px -4px rgba(142, 73, 104, 0.18);
+        z-index: 20;
+        min-width: 195px;
+      }
+
+      .clipboard-hint {
+        display: block;
+        font-size: 10px;
+        color: var(--ink-muted);
+        margin-bottom: 4px;
+      }
+
+      .clipboard-input {
+        width: 100%;
+        border: 1px solid var(--blush-border);
+        background-color: var(--blush-50);
+        color: var(--plum);
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 6px;
+        outline: none;
+        user-select: all;
       }
 
       /* Sosmed Section di dalam Kartu */
@@ -885,7 +931,7 @@
             <i class="fa-brands fa-tiktok"></i>
           </a>
           <a
-            href="instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
+            href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram Famira Kebaya"
@@ -998,7 +1044,7 @@
             </div>
           </div>
 
-          <!-- Item 2: Email Resmi -->
+          <!-- Item 2: Email Resmi (Dengan Ikon Clipboard) -->
           <div class="contact-item-card">
             <a
               href="mailto:famiraa213@gmail.com?subject=Tanya%20Sewa%20Kebaya%20-%20Famira%20Kebaya"
@@ -1014,12 +1060,25 @@
             </a>
 
             <div class="contact-action-wrap">
-              <a
-                href="mailto:famiraa213@gmail.com?subject=Tanya%20Sewa%20Kebaya%20-%20Famira%20Kebaya"
-                class="btn-email"
-              >
-                Kirim Email
-              </a>
+              <details class="clipboard-details">
+                <summary
+                  title="Salin alamat email"
+                  aria-label="Salin alamat email"
+                  class="clipboard-summary"
+                >
+                  <i class="fa-regular fa-clipboard"></i>
+                </summary>
+                <div class="clipboard-popover">
+                  <span class="clipboard-hint">Tekan Ctrl+C untuk salin:</span>
+                  <input
+                    type="text"
+                    readonly
+                    value="famiraa213@gmail.com"
+                    aria-label="Alamat email Famira Kebaya"
+                    class="clipboard-input"
+                  />
+                </div>
+              </details>
             </div>
           </div>
 
@@ -1052,7 +1111,7 @@
           <div class="sosmed-list">
             <!-- Tombol TikTok -->
             <a
-              href="https://www.tiktok.com"
+              href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&sender_device=pc"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="TikTok Famira Kebaya"
@@ -1065,7 +1124,7 @@
 
             <!-- Tombol Instagram -->
             <a
-              href="https://www.instagram.com"
+              href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram Famira Kebaya"
@@ -1078,7 +1137,7 @@
 
             <!-- Tombol YouTube -->
             <a
-              href="https://www.youtube.com"
+              href="https://www.youtube.com/@FAMIRA-tech"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube Famira Kebaya"
@@ -1143,5 +1202,105 @@
         </a>
       </section>
     </main>
+
+    <!-- ========================================== -->
+    <!-- 5. FOOTER SECTION (Persis seperti di foto) -->
+    <!-- ========================================== -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <!-- Kolom 1: Brand & Slogan -->
+        <div>
+          <a href="#beranda" class="footer-brand"> FAMIRA~KEBAYA </a>
+          <p class="footer-tagline">
+            Hadir dalam setiap langkah anggun dan bersejarah.
+          </p>
+          <!-- Ikon Sosmed Footer -->
+          <div class="footer-socials">
+            <a
+              href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+            >
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a
+              href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&sender_device=pc"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok"
+            >
+              <i class="fa-brands fa-tiktok"></i>
+            </a>
+            <a
+              href="https://wa.me/6285700751234"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+            >
+              <i class="fa-brands fa-whatsapp"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kolom 2: Navigasi -->
+        <div>
+          <h3 class="footer-title">Navigasi</h3>
+          <ul class="footer-links">
+            <li><a href="#beranda">Beranda</a></li>
+            <li><a href="#koleksi">Koleksi</a></li>
+            <li><a href="#riwayat">Riwayat</a></li>
+            <li><a href="#cara-sewa">Cara Sewa</a></li>
+            <li><a href="#kontak">Kontak</a></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 3: Layanan Kami -->
+        <div>
+          <h3 class="footer-title">Layanan Kami</h3>
+          <ul class="footer-links">
+            <li>Koleksi Terawat</li>
+            <li>Ukuran Lengkap</li>
+            <li>Proses Mudah</li>
+            <li>Pelayanan Ramah</li>
+          </ul>
+        </div>
+
+        <!-- Kolom 4: Hubungi Kami -->
+        <div>
+          <h3 class="footer-title">Hubungi Kami</h3>
+          <ul class="footer-contact-list">
+            <li>
+              <a
+                href="https://wa.me/6285700751234"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-contact-link"
+              >
+                <i class="fa-solid fa-phone"></i>
+                <span>+62 857-0075-1234</span>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:famiraa213@gmail.com" class="footer-contact-link">
+                <i class="fa-solid fa-envelope"></i>
+                <span>famiraa213@gmail.com</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Jl.+Basuki+Rahmat+No.+3+Batang"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-contact-link"
+              >
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Jl. Basuki Rahmat 03</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>
