@@ -13,7 +13,7 @@ function ikon($n) {
 }
 
 $menu = [
-    ["dashboard.php", "home", "Beranda"], ["kelola_transaksi.php", "nota", "Kelola Transaksi"],
+    ["dashboard.php", "home", "Beranda"], ["kelola_transaksi.html", "nota", "Kelola Transaksi"],
     ["kelola_kebaya.php", "baju", "Kelola Kebaya"], ["cetak_laporan.php", "cetak", "Cetak Laporan"],
     ["kelola_user.php", "user", "Kelola User"],
 ];

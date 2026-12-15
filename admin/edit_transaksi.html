@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Transaksi | Famira Kebaya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="kelola_transaksi.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 16-5 16 0"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-kalender" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.01"/></symbol>
+  <symbol id="i-rumah" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-dompet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7l2-3h11M16 14h3"/></symbol>
+  <symbol id="i-mata" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-lonceng" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1112 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-pensil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="currentColor"/></symbol>
+  <symbol id="i-panah" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-kiri" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-simpan" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H5zM8 3v6h8V3M8 21v-7h8v7"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></symbol>
+  <symbol id="i-papan" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></symbol>
+  <symbol id="i-bunga" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="10" r="4"/><circle cx="16" cy="17" r="4"/><circle cx="8" cy="17" r="4"/><circle cx="6" cy="10" r="4"/><circle cx="12" cy="12" r="4"/></g></symbol>
+  <symbol id="i-baju" viewBox="0 0 24 24"><path d="M8 2l4 3 4-3v8l3 12H5L8 10z" fill="currentColor"/></symbol>
+</svg>
+
+<aside class="sidebar">
+  <div class="merek">
+    <svg class="ikon" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="6" r="5"/><circle cx="18" cy="10" r="5"/><circle cx="16" cy="17" r="5"/><circle cx="8" cy="17" r="5"/><circle cx="6" cy="10" r="5"/><circle cx="12" cy="12" r="5"/></g><circle cx="12" cy="12" r="3" fill="#fff" stroke="none"/></svg>
+    <p class="serif"><i>FAMIRA⌢KEBAYA</i></p>
+    <span>Sewa Kebaya</span>
+  </div>
+  <nav>
+    <a href="dashboard.php"><svg class="ikon" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>Beranda</a>
+    <a href="kelola_transaksi.html" class="aktif"><svg class="ikon" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 14l2 2 5-4"/></svg>Kelola Transaksi</a>
+    <a href="kelola_kebaya.php"><svg class="ikon" viewBox="0 0 24 24"><path d="M8 2l4 3 4-3v8l3 12H5L8 10z" fill="currentColor"/></svg>Kelola Kebaya</a>
+    <a href="cetak_laporan.php"><svg class="ikon" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H3V9h18v8h-4M7 14h10v7H7z"/></svg>Cetak Laporan</a>
+    <a href="kelola_user.php"><svg class="ikon" viewBox="0 0 24 24"><path d="M12 4a4 4 0 110 8 4 4 0 010-8zM4 21c0-8 16-8 16 0z" fill="currentColor"/></svg>Kelola User</a>
+  </nav>
+  <div class="bawah">
+    <a class="profil" href="profil.php"><b class="avatar">A</b>Administrator</a>
+    <a href="logout.php">↪ Keluar</a>
+  </div>
+</aside>
+
+<main class="halaman-transaksi">
+  <header class="kepala-trx">
+    <div><h1>Edit Transaksi</h1></div>
+    <div class="kanan-kepala">
+      <button class="lonceng" type="button" aria-label="Notifikasi"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lonceng"/></svg></button>
+      <a class="akun" href="profil.php"><b class="avatar">A</b><div>Admin<small>Administrator</small></div><svg class="ikon chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+    </div>
+  </header>
+
+  <form action="#" method="post">
+    <section class="kartu-info">
+      <div>
+        <h2>Informasi Transaksi</h2>
+        <div class="baris-info">
+          <div class="medan"><label for="id">ID Transaksi</label><div class="masukan"><input id="id" type="text" value="T001" readonly style="width:162px"></div></div>
+          <div class="medan"><label for="tgl">Tanggal Transaksi</label><div class="masukan berikon hanya-baca"><input id="tgl" type="text" value="23 Nov 2026" readonly style="width:196px"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kalender"/></svg></div></div>
+          <div class="medan"><label for="metode">Metode Pembayaran</label><div class="masukan berikon hanya-baca"><input id="metode" type="text" value="Transfer" readonly style="width:204px"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dompet"/></svg></div></div>
+        </div>
+      </div>
+      <div class="kotak-status">
+        <label for="status">Status Transaksi *</label>
+        <select id="status" name="status"><option selected>Belum Bayar</option><option>DP 50%</option><option>Lunas</option></select>
+      </div>
+    </section>
+
+    <div class="kolom-form" style="margin-top:20px">
+      <section class="kotak-form">
+        <h3><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg> Data Penyewa</h3>
+        <div class="medan kecil"><label for="nama">Nama Penyewa</label><div class="masukan berikon"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg><input id="nama" name="nama" type="text" value="Whidayus"></div></div>
+        <div class="medan kecil"><label for="hp">Nomor Telepon</label><div class="masukan berikon"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><input id="hp" name="hp" type="tel" inputmode="tel" value="086700989990"></div></div>
+        <div class="medan kecil"><label for="email">Email</label><div class="masukan berikon"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg><input id="email" name="email" type="email" value="agustina@gmail.com"></div></div>
+        <div class="medan kecil"><label for="alamat">Alamat</label><div class="masukan berikon"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rumah"/></svg><input id="alamat" name="alamat" type="text" value="Jl. Melati No, 10, Kandeman"></div></div>
+      </section>
+
+      <div class="tumpuk-kanan">
+        <section class="kotak-form bayangan">
+          <h3>Tanggal Penyewaan</h3>
+          <div class="dua-isi">
+            <div class="medan"><label for="mulai">Tanggal Mulai</label><div class="masukan berikon"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kalender"/></svg><input id="mulai" name="tgl_mulai" type="date" value="2026-11-23"></div></div>
+            <div class="medan"><label for="kembali">Tanggal Kembali</label><div class="masukan berikon"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kalender"/></svg><input id="kembali" name="tgl_kembali" type="date" value="2026-11-26"></div></div>
+          </div>
+        </section>
+        <section class="kotak-form">
+          <h3>Pembayaran</h3>
+          <div class="dua-isi">
+            <div class="medan kecil"><label for="dp">Uang Muka(DP)</label><div class="awalan"><span>Rp</span><input id="dp" name="dp" type="text" inputmode="numeric" value="75.000"></div></div>
+            <div class="medan kecil isian-pink"><label for="sisa">Sisa Pembayaran</label><input id="sisa" type="text" value="Rp 75.000" readonly></div>
+          </div>
+          <p class="catatan-dp"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg> DP sebesar 50% dari total harga (Rp 150.000).</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="kotak-detail" style="margin-top:26px">
+      <div class="kepala-detail">
+        <h2><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pensil"/></svg> Edit Detail Kebaya</h2>
+        <button class="btn-bulat" type="button" title="Periksa detail kebaya" aria-label="Periksa detail kebaya"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-papan"/></svg></button>
+      </div>
+      <div class="item-kebaya">
+        <span class="nomor-item">1</span>
+        <span class="foto-item"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-baju"/></svg></span>
+        <div class="isi-item">
+          <div class="medan"><label for="nama1">Nama Kebaya</label><input id="nama1" name="nama_kebaya[]" type="text" value="Kebaya Kutubaru"></div>
+          <div class="medan"><label for="warna1">Warna</label><div class="pilih-warna"><i class="titik" style="background:#ffffff"></i><select id="warna1" name="warna[]"><option>Hitam</option><option selected>Putih</option><option>Kuning</option><option>Navy</option><option>Merah</option><option>Pink</option></select></div></div>
+          <div class="medan"><label for="ukuran1">Ukuran</label><select id="ukuran1" name="ukuran[]"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <div class="medan"><label for="jumlah1">Jumlah</label><input id="jumlah1" name="jumlah[]" type="number" min="1" value="2"></div>
+          <div class="medan subtotal"><label for="sub1">Subtotal</label><input id="sub1" name="subtotal[]" type="text" value="Rp 150.000"></div>
+        </div>
+      </div>
+      <div class="item-kebaya">
+        <span class="nomor-item">2</span>
+        <span class="foto-item"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-baju"/></svg></span>
+        <div class="isi-item">
+          <div class="medan"><label for="nama2">Nama Kebaya</label><input id="nama2" name="nama_kebaya[]" type="text" value="Kebaya Kutubaru"></div>
+          <div class="medan"><label for="warna2">Warna</label><div class="pilih-warna"><i class="titik" style="background:#f6ee7a"></i><select id="warna2" name="warna[]"><option>Hitam</option><option>Putih</option><option selected>Kuning</option><option>Navy</option><option>Merah</option><option>Pink</option></select></div></div>
+          <div class="medan"><label for="ukuran2">Ukuran</label><select id="ukuran2" name="ukuran[]"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <div class="medan"><label for="jumlah2">Jumlah</label><input id="jumlah2" name="jumlah[]" type="number" min="1" value="2"></div>
+          <div class="medan subtotal"><label for="sub2">Subtotal</label><input id="sub2" name="subtotal[]" type="text" value="Rp 150.000"></div>
+        </div>
+      </div>
+      <div class="total-edit"><b>Total Harga :</b><strong>Rp 300.000</strong></div>
+    </section>
+
+    <div class="aksi-bawah">
+      <a class="btn btn-garis" href="kelola_transaksi.html"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kiri"/></svg> Batal</a>
+      <button class="btn btn-simpan" type="submit"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-simpan"/></svg> Simpan Perubahan</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>
