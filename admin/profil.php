@@ -109,9 +109,16 @@ unset($_SESSION["pesan"], $_SESSION["sukses"]);
     <section>
       <div class="banner">
         <h2>Selamat Datang di<br>FAMIRA KEBAYA</h2>
-        <img src="../assets/img/banner_profil.png" alt="Selamat datang di Famira Kebaya" onerror="this.remove()">
+        <img src="banner.png" alt="Selamat datang di Famira Kebaya" onerror="this.remove()">
       </div>
-      <div class="ket">ⓘ Keterangan<p>Akun administrator dan terdaftar di sistem FAMIRA KEBAYA.</p></div>
+      <div class="ket" style="display:flex; align-items:center; gap:18px;">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" style="flex:none;">
+            <circle cx="16" cy="16" r="16" fill="#FF5DA3"/>
+            <circle cx="16" cy="9.5" r="2.2" fill="#fff"/>
+            <rect x="14" y="14" width="4" height="10" rx="2" fill="#fff"/>
+        </svg>
+        <div>Keterangan<p>Akun administrator dan terdaftar di sistem FAMIRA KEBAYA.</p></div>
+    </div>
     </section>
   </div>
 
