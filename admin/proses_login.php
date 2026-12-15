@@ -1,0 +1,42 @@
+<?php
+header("Content-Type: application/json");
+
+function balas($status, $data)
+{
+    http_response_code($status);
+    echo json_encode($data);
+    exit;
+}
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    balas(405, ["success" => false, "message" => "Metode tidak diizinkan."]);
+}
+
+// Ambil data yang dikirim login.html
+$input    = json_decode(file_get_contents("php://input"), true);
+$username = trim($input["username"] ?? "");
+$password = $input["password"] ?? "";
+
+if ($username === "" || $password === "") {
+    balas(400, ["success" => false, "message" => "Username dan password wajib diisi."]);
+}
+
+try {
+    require_once __DIR__ . "/../config.php"; // koneksi + session
+
+    $stmt = $conn->prepare("SELECT username, password FROM admin WHERE username = ? LIMIT 1");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $admin = $stmt->get_result()->fetch_assoc();
+} catch (mysqli_sql_exception $e) {
+    balas(500, ["success" => false, "message" => "Database bermasalah."]);
+}
+
+if (!$admin || !password_verify($password, $admin["password"])) {
+    balas(401, ["success" => false, "message" => "Username atau password salah."]);
+}
+
+session_regenerate_id(true);
+$_SESSION["admin"] = $admin["username"];
+
+balas(200, ["success" => true, "redirect" => "dashboard.php"]);
