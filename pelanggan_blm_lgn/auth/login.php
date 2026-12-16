@@ -1,4 +1,3 @@
-
 <?php
 declare(strict_types=1);
 
@@ -11,7 +10,7 @@ require_method('POST');
 // Mengambil data JSON dari halaman login
 $data = json_body();
 
-$email = strtolower(str_field($data, 'identifier'));
+$email = mb_strtolower(str_field($data, 'identifier'));
 $password = raw_field($data, 'password');
 
 // Validasi input

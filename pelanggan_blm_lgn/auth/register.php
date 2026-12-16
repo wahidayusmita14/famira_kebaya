@@ -1,4 +1,3 @@
-
 <?php
 declare(strict_types=1);
 
@@ -43,15 +42,15 @@ if ($nama === '') {
 // Validasi alamat
 if ($alamat === '') {
     $errors['alamat'] = 'Alamat wajib diisi.';
-} elseif (mb_strlen($alamat) < 5 || mb_strlen($alamat) > 255) {
-    $errors['alamat'] = 'Alamat harus 5–255 karakter.';
+} elseif (mb_strlen($alamat) < 5 || mb_strlen($alamat) > 150) {
+    $errors['alamat'] = 'Alamat harus 5–150 karakter.';
 }
 
 // Validasi email
 if ($email === '') {
     $errors['email'] = 'Email wajib diisi.';
-} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
-    $errors['email'] = 'Format email tidak valid.';
+} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 50) {
+    $errors['email'] = 'Format email tidak valid atau maksimal 50 karakter.';
 }
 
 // Validasi nomor HP
