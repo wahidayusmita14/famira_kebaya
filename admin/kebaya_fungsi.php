@@ -19,6 +19,7 @@ const MAKS_FOTO    = 5 * 1024 * 1024;        // 5 MB
 const FOTO_DIR     = __DIR__ . "/../assets/img/kebaya/";
 const FOTO_URL     = "../assets/img/kebaya/";
 const DAFTAR_UKURAN = ["S", "M", "L", "XL", "XXL"];
+const MAKS_NAMA_WARNA = 25;                  // panjang maksimal nama warna yang diketik admin
 
 function e($v) { return htmlspecialchars((string) $v, ENT_QUOTES); }
 function kode($id) { return sprintf("T%03d", $id); }
@@ -41,11 +42,53 @@ function tokenValid() {
     return is_string($t) && hash_equals($_SESSION["token"], $t);
 }
 
-/* ===== Warna ===== */
-function warnaAman($hex) {
-    return preg_match('/^#[0-9a-fA-F]{6}$/', (string) $hex) ? strtoupper($hex) : "#CCCCCC";
+/* ===== Warna =====
+ * Kolom varian_produk.warna menyimpan "<nama warna>|<#HEX>", contoh: "Putih|#FFFFFF".
+ * Nama warna diketik sendiri oleh admin; kode HEX hanya dipakai untuk bulatan contoh warna.
+ * Data lama yang isinya hanya "#HEX" tetap terbaca (namanya ditebak dari kode warnanya).
+ */
+function gabungWarna($nama, $hex) { return $nama . "|" . strtoupper($hex); }
+function rapikanNama($nama) {
+    $r = preg_replace('/\s+/u', " ", trim((string) $nama));
+    return $r === null ? trim((string) $nama) : $r;
 }
-function namaWarna($hex) {
+function kunciWarna($nama) { return mb_strtolower(rapikanNama($nama)); }
+
+/** Mengembalikan [nama warna, kode hex] dari isi kolom warna. */
+function pecahWarna($tersimpan) {
+    $s = trim((string) $tersimpan);
+    if (preg_match('/^#[0-9a-fA-F]{6}$/', $s)) return [namaWarnaTerdekat($s), strtoupper($s)];
+    if (preg_match('/^(.+)\|(#[0-9a-fA-F]{6})$/su', $s, $m) && trim($m[1]) !== "") return [trim($m[1]), strtoupper($m[2])];
+    return [$s !== "" ? $s : namaWarnaTerdekat("#CCCCCC"), "#CCCCCC"];
+}
+function warnaAman($tersimpan) { return pecahWarna($tersimpan)[1]; }   // kode hex untuk bulatan warna
+function namaWarna($tersimpan) { return pecahWarna($tersimpan)[0]; }   // nama warna untuk ditampilkan
+
+/** Pesan galat bila nama/kode warna dari form tidak valid; string kosong bila valid. */
+function galatWarna($nama, $hex) {
+    if ($nama === "" || !mb_check_encoding($nama, "UTF-8") || mb_strlen($nama) > MAKS_NAMA_WARNA)
+        return "Nama warna wajib diisi, maksimal " . MAKS_NAMA_WARNA . " karakter.";
+    if (strpos($nama, "|") !== false || preg_match('/[\x00-\x1F\x7F]/', $nama))
+        return "Nama warna tidak boleh mengandung tanda |.";
+    if (!preg_match('/^#[0-9A-F]{6}$/', $hex))
+        return "Contoh warna tidak valid. Pilih warna dengan color picker.";
+    return "";
+}
+/** Jumlah karakter yang muat di kolom varian_produk.warna (0 bila tidak dapat dibaca). */
+function batasKolomWarna($conn) {
+    try {
+        $r = $conn->query("SELECT CHARACTER_MAXIMUM_LENGTH AS p FROM INFORMATION_SCHEMA.COLUMNS
+                           WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'varian_produk' AND COLUMN_NAME = 'warna' LIMIT 1");
+        $b = $r ? $r->fetch_assoc() : null;
+        return $b && $b["p"] !== null ? (int) $b["p"] : 0;
+    } catch (Throwable $ex) { error_log($ex->getMessage()); return 0; }
+}
+function pesanKolomWarna($batas) {
+    return "Kolom warna di database hanya muat $batas karakter. Jalankan sekali di phpMyAdmin: "
+         . "ALTER TABLE varian_produk MODIFY warna VARCHAR(40);";
+}
+/** Tebakan nama warna terdekat dari kode hex (hanya untuk data lama yang belum punya nama). */
+function namaWarnaTerdekat($hex) {
     $daftar = [
         "Hitam" => "#000000", "Putih" => "#FFFFFF", "Abu-abu" => "#808080", "Merah" => "#E53935",
         "Maroon" => "#800000", "Merah Muda" => "#FF8FB8", "Pink" => "#FF4D94", "Fuchsia" => "#C2185B",
@@ -54,7 +97,7 @@ function namaWarna($hex) {
         "Tosca" => "#00A8A0", "Biru" => "#1E66F5", "Biru Muda" => "#90C3FE", "Navy" => "#0D1B4C",
         "Ungu" => "#7B1FA2", "Lavender" => "#C9A8F0", "Peach" => "#FFCBA4", "Salem" => "#FA8072",
     ];
-    $hex = warnaAman($hex);
+    if (!preg_match('/^#[0-9a-fA-F]{6}$/', (string) $hex)) $hex = "#CCCCCC";
     [$r, $g, $b] = sscanf($hex, "#%02x%02x%02x");
     $terbaik = "Hitam"; $jarak = PHP_INT_MAX;
     foreach ($daftar as $nama => $h) {
@@ -125,12 +168,15 @@ function daftarSewa($conn, $idVarian) {
     $q->execute();
     return $q->get_result()->fetch_all(MYSQLI_ASSOC);
 }
-function varianKembar($conn, $idProduk, $warna, $ukuran, $kecuali = 0) {
-    $q = $conn->prepare("SELECT id_varian FROM varian_produk
-                         WHERE id_produk = ? AND UPPER(warna) = ? AND ukuran = ? AND id_varian <> ? LIMIT 1");
-    $q->bind_param("issi", $idProduk, $warna, $ukuran, $kecuali);
+function varianKembar($conn, $idProduk, $namaWarna, $ukuran, $kecuali = 0) {
+    $q = $conn->prepare("SELECT warna FROM varian_produk WHERE id_produk = ? AND ukuran = ? AND id_varian <> ?");
+    $q->bind_param("isi", $idProduk, $ukuran, $kecuali);
     $q->execute();
-    return (bool) $q->get_result()->fetch_assoc();
+    $cari = kunciWarna($namaWarna);
+    foreach ($q->get_result() as $baris) {
+        if (kunciWarna(namaWarna($baris["warna"])) === $cari) return true;
+    }
+    return false;
 }
 function namaVarian($v) {
     return $v["nama_produk"] . " - " . namaWarna($v["warna"]) . " (" . $v["ukuran"] . ")";
@@ -173,17 +219,20 @@ function kepalaHtml($judul) { ?>
   <title><?= e($judul) ?> | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="dashboard.css">
-  <link rel="stylesheet" href="kebaya.css">
+  <link rel="stylesheet" href="kebaya.css?v=<?= (int) @filemtime(__DIR__ . "/kebaya.css") ?>">
 </head>
 <body>
 <?php }
 
 /* ===== Isi form tambah & edit ===== */
 function formKebaya($nilai, $fotoSaatIni, $labelStok, $teksSimpan) {
-$warna = warnaAman($nilai["warna"]);
+$hex = warnaAman($nilai["hex"]);
 $daftarUkuran = DAFTAR_UKURAN;
 if ($nilai["ukuran"] !== "" && !in_array($nilai["ukuran"], $daftarUkuran, true)) $daftarUkuran[] = $nilai["ukuran"];
-$presetWarna = ["#000000","#FFFFFF","#E53935","#800000","#FF4D94","#FF8FB8","#FDD835","#D4AF37","#43A047","#1E66F5","#0D1B4C","#7B1FA2","#6D4C41","#F5E6C8"];
+$presetWarna = ["Hitam" => "#000000", "Putih" => "#FFFFFF", "Merah" => "#E53935", "Maroon" => "#800000",
+                "Pink" => "#FF4D94", "Merah muda" => "#FF8FB8", "Kuning" => "#FDD835", "Emas" => "#D4AF37",
+                "Hijau" => "#43A047", "Biru" => "#1E66F5", "Navy" => "#0D1B4C", "Ungu" => "#7B1FA2",
+                "Coklat" => "#6D4C41", "Krem" => "#F5E6C8"];
 ?>
 <h2 class="judul-form">Informasi Kebaya</h2>
 <div class="baris-dua">
@@ -213,23 +262,21 @@ $presetWarna = ["#000000","#FFFFFF","#E53935","#800000","#FF4D94","#FF8FB8","#FD
 <h2 class="judul-form">Varian Kebaya</h2>
 <div class="baris-varian">
   <div class="isian">
-    <span class="label-teks">Warna</span>
-    <div class="cp" data-nilai="<?= e($warna) ?>">
-      <input type="hidden" name="warna" value="<?= e($warna) ?>" class="cp-nilai">
-      <button type="button" class="cp-trigger" aria-haspopup="dialog" aria-expanded="false" aria-label="Pilih warna kebaya">
-        <span class="cp-contoh" style="background:<?= e($warna) ?>"></span>
-        <span class="cp-teks"><?= e($warna) ?></span>
-        <?= ikonK("bawah") ?>
-      </button>
-      <div class="cp-pop" role="dialog" aria-label="Pilih warna" hidden>
+    <label class="label-teks" for="warnaNama">Warna</label>
+    <div class="cp" data-nilai="<?= e($hex) ?>">
+      <input type="hidden" name="hex" value="<?= e($hex) ?>" class="cp-nilai">
+      <div class="cp-baris">
+        <button type="button" class="cp-trigger" aria-haspopup="dialog" aria-expanded="false" aria-label="Pilih contoh tampilan warna">
+          <span class="cp-contoh" style="background:<?= e($hex) ?>"></span>
+          <?= ikonK("bawah") ?>
+        </button>
+        <input type="text" id="warnaNama" name="warna" class="cp-nama" value="<?= e($nilai["warna"]) ?>" placeholder="Warna" maxlength="<?= MAKS_NAMA_WARNA ?>" autocomplete="off" required>
+      </div>
+      <div class="cp-pop" role="dialog" aria-label="Pilih contoh warna" hidden>
         <div class="cp-sv" tabindex="0" aria-label="Pilih kecerahan dan saturasi warna (gunakan tombol panah)"><i class="cp-sv-titik"></i></div>
         <input type="range" class="cp-hue" min="0" max="360" step="1" value="0" aria-label="Pilih jenis warna">
-        <div class="cp-bawah">
-          <span class="cp-contoh cp-besar" style="background:<?= e($warna) ?>"></span>
-          <input type="text" class="cp-hex" value="<?= e($warna) ?>" maxlength="7" spellcheck="false" aria-label="Kode warna hex">
-        </div>
         <div class="cp-preset" role="group" aria-label="Warna cepat">
-          <?php foreach ($presetWarna as $p): ?><button type="button" data-warna="<?= $p ?>" style="background:<?= $p ?>" aria-label="Warna <?= $p ?>"></button><?php endforeach ?>
+          <?php foreach ($presetWarna as $namaP => $kodeP): ?><button type="button" data-warna="<?= e($kodeP) ?>" style="background:<?= e($kodeP) ?>" title="<?= e($namaP) ?>" aria-label="Warna <?= e($namaP) ?>"></button><?php endforeach ?>
         </div>
       </div>
     </div>
@@ -382,15 +429,15 @@ function skripKebaya() {
     var nilai = cp.querySelector(".cp-nilai"), trigger = cp.querySelector(".cp-trigger"),
         pop = cp.querySelector(".cp-pop"), sv = cp.querySelector(".cp-sv"),
         titik = cp.querySelector(".cp-sv-titik"), hue = cp.querySelector(".cp-hue"),
-        kode = cp.querySelector(".cp-hex"), contoh = cp.querySelectorAll(".cp-contoh"),
-        teks = cp.querySelector(".cp-teks");
+        contoh = cp.querySelectorAll(".cp-contoh");
     var hsv = rgbKeHsv.apply(null, bacaHex(nilai.value) || [204, 204, 204]);
 
-    function tampil(dariKode) {
-      var h = hex(hsvKeRgb(hsv[0], hsv[1], hsv[2]));
-      nilai.value = h; teks.textContent = h;
-      if (!dariKode) { kode.value = h; kode.classList.remove("salah"); }
-      contoh.forEach(function (c) { c.style.background = h; });
+    function tampil(awal) {
+      if (!awal) {   // render pertama tidak menimpa nilai dari server
+        var h = hex(hsvKeRgb(hsv[0], hsv[1], hsv[2]));
+        nilai.value = h;
+        contoh.forEach(function (c) { c.style.background = h; });
+      }
       sv.style.setProperty("--h", hsv[0]);
       hue.value = Math.round(hsv[0]);
       titik.style.left = hsv[1] * 100 + "%";
@@ -428,26 +475,21 @@ function skripKebaya() {
       if (ada) { ev.preventDefault(); tampil(); }
     });
     hue.addEventListener("input", function () { hsv[0] = +hue.value; tampil(); });
-    kode.addEventListener("input", function () {
-      if (atur(kode.value)) { kode.classList.remove("salah"); tampil(true); }
-      else kode.classList.add("salah");
-    });
-    kode.addEventListener("blur", function () { kode.value = nilai.value; kode.classList.remove("salah"); });
-    kode.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); kode.blur(); } });
     cp.querySelectorAll(".cp-preset button").forEach(function (b) {
       b.addEventListener("click", function () { atur(b.dataset.warna); tampil(); });
     });
 
+    /* Pop-up warna selalu membuka ke ATAS. */
     function buka(ya) {
       pop.hidden = !ya;
       trigger.setAttribute("aria-expanded", ya ? "true" : "false");
-      if (ya) sv.focus();
+      if (ya) sv.focus({ preventScroll: true });
     }
     trigger.addEventListener("click", function () { buka(pop.hidden); });
     document.addEventListener("pointerdown", function (ev) { if (!pop.hidden && !cp.contains(ev.target)) buka(false); });
     cp.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !pop.hidden) { buka(false); trigger.focus(); } });
 
-    tampil();
+    tampil(true);
   });
 })();
 JS
