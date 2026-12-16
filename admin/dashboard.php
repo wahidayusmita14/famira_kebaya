@@ -68,17 +68,40 @@ try {
 }
 $maksUntung = max(1, ceil(max($untung) / 1000000)) * 1000000;
 
-/* ===== MASIH DATA CONTOH: menunggu struktur tabel varian_produk ===== */
-$terlaris = ["Kutubaru"=>[35,"#F84651"], "Jagan"=>[35,"#FCDF7E"], "Modern"=>[55,"#76FF73"],
-             "Payet"=>[50,"#90C3FE"], "Encim"=>[45,"#FDCFD7"], "Bali"=>[29,"#FF89E5"]];
-$stok = ["Kutubaru"=>61, "Modern"=>68, "Payet"=>43, "Encim"=>81, "Queen"=>43, "Jagan"=>95];
-
-// Pilihan bulan untuk tombol < >
+/* ===== DIAGRAM: KEBAYA TERLARIS & STOK ===== */
 $daftarBulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-$b = (((int) ($_GET["bulan"] ?? 0)) % 12 + 12) % 12;
+// Bulan yang dipilih lewat tombol < >; awalnya bulan berjalan
+$b = (((int) ($_GET["bulan"] ?? (date("n") - 1))) % 12 + 12) % 12;
+$tahunGrafik = (int) date("Y");
 function navBulan($b) {
     return '<span class="nav-bulan"><a href="?bulan=' . (($b + 11) % 12) . '#grafik">‹</a><a href="?bulan=' . (($b + 1) % 12) . '#grafik">›</a></span>';
 }
+
+$palet = ["#F84651","#FCDF7E","#76FF73","#90C3FE","#FDCFD7","#FF89E5","#B79CFF","#FFB26B"];
+$terlaris = [];   // nama produk => [jumlah disewa, warna]
+$stok = [];       // nama produk => total stok
+try {
+    $q = $conn->prepare("
+        SELECT p.nama_produk, SUM(d.jumlah) AS qty
+        FROM detail_pemesanan d
+        JOIN pemesanan o     ON o.id_pemesanan = d.id_pemesanan
+        JOIN varian_produk v ON v.id_varian = d.id_varian
+        JOIN produk p        ON p.id_produk = v.id_produk
+        WHERE YEAR(o.tgl_pemesanan) = ? AND MONTH(o.tgl_pemesanan) = ?
+          AND o.status_pemesanan <> 'Belum Bayar'
+        GROUP BY p.id_produk, p.nama_produk
+        ORDER BY qty DESC LIMIT 8");
+    $bulanSql = $b + 1;
+    $q->bind_param("ii", $tahunGrafik, $bulanSql);
+    $q->execute();
+    foreach ($q->get_result() as $n => $r) $terlaris[$r["nama_produk"]] = [(int) $r["qty"], $palet[$n]];
+
+    $hasil = $conn->query("SELECT p.nama_produk, COALESCE(SUM(v.stok_total), 0) AS total
+                           FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
+                           GROUP BY p.id_produk, p.nama_produk ORDER BY p.id_produk");
+    foreach ($hasil as $r) $stok[$r["nama_produk"]] = (int) $r["total"];
+} catch (mysqli_sql_exception $ex) { error_log($ex->getMessage()); $galat = true; }
+$maksStok = max(20, ceil(max($stok ?: [0]) / 20) * 20);
 
 // Susun warna donat
 $totalSewa = array_sum(array_column($terlaris, 0));
@@ -88,6 +111,7 @@ foreach ($terlaris as [$n, $warna]) {
     $irisan[] = "$warna {$awal}deg {$akhir}deg";
     $awal = $akhir;
 }
+if (!$irisan) $irisan = ["#F3D5E0 0deg 360deg"];
 
 function grafik($data, $maks) {
     echo '<div class="grafik"><div class="sumbu">';
@@ -157,18 +181,19 @@ function grafik($data, $maks) {
   <section class="dua" id="grafik">
     <div>
       <h3 class="tengah">Kebaya Terlaris</h3>
-      <div class="judul"><h4><?= $daftarBulan[$b] ?></h4><?= navBulan($b) ?></div>
+      <div class="judul"><h4><?= $daftarBulan[$b] . " " . $tahunGrafik ?></h4><?= navBulan($b) ?></div>
       <ul class="legenda">
         <?php foreach ($terlaris as $jenis => [$n, $warna]): ?>
           <li><i style="background:<?= $warna ?>"></i><?= e($jenis) ?> (<?= $n ?>)</li>
         <?php endforeach ?>
       </ul>
+      <?php if (!$terlaris): ?><p style="text-align:center">Belum ada penyewaan di bulan ini.</p><?php endif ?>
       <div class="donat" style="background:conic-gradient(from 90deg, <?= implode(",", $irisan) ?>)"></div>
     </div>
     <div>
       <div class="judul"><h3>Stok Kebaya</h3><a class="tombol" href="kelola_kebaya.php">Lihat Detail</a></div>
-      <div class="judul"><h4><?= $daftarBulan[$b] ?></h4><?= navBulan($b) ?></div>
-      <?php grafik($stok, 100) ?>
+      <div class="judul"><h4>Stok saat ini</h4></div>
+      <?php grafik($stok, $maksStok) ?>
     </div>
   </section>
 
