@@ -1,35 +1,106 @@
 <?php
 require_once __DIR__ . "/../config.php";
 header("Cache-Control: no-store");
-if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
 
-function e($v) { return htmlspecialchars((string) $v); }
-function hitung($conn, $tabel) {   // hanya dipanggil dengan nama tabel tetap
-    try { return mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM $tabel"))[0]; }
-    catch (mysqli_sql_exception $ex) { return "-"; }
+if (empty($_SESSION["admin"])) {
+    header("Location: login.php");
+    exit;
+}
+$nama = $_SESSION["admin"];
+
+
+/* =====================================================================
+   1. FUNGSI BANTU
+   ===================================================================== */
+
+const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const BULAN_PENUH  = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const LABEL_UNTUNG = ["Jan", "Feb", "Mar", "Apr", "Mei", "Juni", "Juli", "Agust", "Sept", "Okt", "Nov", "Des"];
+const PALET        = ["#F84651", "#FCDF7E", "#76FF73", "#90C3FE", "#FDCFD7", "#FF89E5", "#B79CFF", "#FFB26B"];
+
+function e($v): string
+{
+    return htmlspecialchars((string) $v, ENT_QUOTES, "UTF-8");
 }
 
-$nama = $_SESSION["admin"];
+function tanggal(string $t): string
+{
+    $w = strtotime($t);
+    return date("j", $w) . " " . BULAN_PENDEK[date("n", $w) - 1] . " " . date("Y", $w);
+}
+
+// Hitung baris tabel. Nama tabel dibatasi daftar putih, status lewat prepared statement.
+function hitung(mysqli $conn, string $tabel, ?string $status = null)
+{
+    if (!in_array($tabel, ["produk", "pemesanan", "pelanggan"], true)) {
+        return "-";
+    }
+    try {
+        if ($status === null) {
+            return $conn->query("SELECT COUNT(*) FROM $tabel")->fetch_row()[0];
+        }
+        $q = $conn->prepare("SELECT COUNT(*) FROM $tabel WHERE status_pemesanan = ?");
+        $q->bind_param("s", $status);
+        $q->execute();
+        return $q->get_result()->fetch_row()[0];
+    } catch (mysqli_sql_exception $ex) {
+        error_log($ex->getMessage());
+        return "-";
+    }
+}
+
+// Batas atas sumbu Y, dibulatkan ke atas ke kelipatan tertentu.
+function skala(array $data, int $kelipatan, int $minimum): int
+{
+    return max($minimum, (int) ceil(($data ? max($data) : 0) / $kelipatan) * $kelipatan);
+}
+
+function navBulan(int $b): string
+{
+    return '<span class="nav-bulan">'
+         . '<a href="?bulan=' . (($b + 11) % 12) . '#grafik">‹</a>'
+         . '<a href="?bulan=' . (($b + 1) % 12) . '#grafik">›</a></span>';
+}
+
+function grafik(array $data, int $maks): void
+{
+    echo '<div class="grafik"><div class="sumbu">';
+    for ($i = 4; $i >= 0; $i--) {
+        echo '<span>' . ($maks / 4 * $i) . '</span>';
+    }
+    echo '</div><div class="batang">';
+    foreach ($data as $label => $v) {
+        echo '<div><i style="height:' . min(100, $v / $maks * 100) . '%" title="' . e($v) . '"></i>'
+           . '<small>' . e($label) . '</small></div>';
+    }
+    echo '</div></div>';
+}
+
+
+/* =====================================================================
+   2. AMBIL DATA DARI DATABASE
+   ===================================================================== */
+
+$galat     = false;
+$transaksi = [];
+$untung    = array_fill_keys(LABEL_UNTUNG, 0);   // bulan => uang masuk
+$terlaris  = [];                                  // produk => jumlah disewa
+$stok      = [];                                  // produk => total stok
+
+$bulan = (((int) ($_GET["bulan"] ?? (date("n") - 1))) % 12 + 12) % 12;   // 0-11
+$tahun = (int) date("Y");
+
+// Kartu ringkasan
 $kartu = [
-    ["baju", "Total Kebaya",       hitung($conn, "produk"),    "Koleksi tersedia"],
-    ["nota", "Total Transaksi",    hitung($conn, "pemesanan"), "Seluruh pemesanan"],
-    ["nota", "Verifikasi Pesanan", hitung($conn, "pemesanan WHERE status_pemesanan = 'Belum Bayar'"), "Menunggu verifikasi"],
-    ["user", "Pelanggan",          hitung($conn, "pelanggan"), "Pelanggan terdaftar"],
+    ["baju", "Total Kebaya",       hitung($conn, "produk"),                    "Koleksi tersedia"],
+    ["nota", "Total Transaksi",    hitung($conn, "pemesanan"),                 "Seluruh pemesanan"],
+    ["nota", "Verifikasi Pesanan", hitung($conn, "pemesanan", "Belum Bayar"),  "Menunggu verifikasi"],
+    ["user", "Pelanggan",          hitung($conn, "pelanggan"),                 "Pelanggan terdaftar"],
 ];
 
-/* ===== DATA DARI DATABASE ===== */
-function tanggal($t) {
-    $bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
-    $w = strtotime($t);
-    return date("j", $w) . " " . $bln[date("n", $w) - 1] . " " . date("Y", $w);
-}
-
-$transaksi = [];
-$untung = array_fill_keys(["Jan","Feb","Mar","Apr","Mei","Juni","Juli","Agust","Sept","Okt","Nov","Des"], 0);
-$galat = false;
 try {
     // 6 transaksi terbaru
-    $hasil = mysqli_query($conn, "
+    $hasil = $conn->query("
         SELECT p.id_pemesanan, pl.nama_lengkap, p.total_harga, p.tgl_mulai_sewa,
                p.tgl_pengembalian, p.status_pemesanan,
                (SELECT SUM(d.jumlah) FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan) AS jumlah,
@@ -52,35 +123,20 @@ try {
         ];
     }
 
-    // Uang masuk per bulan di tahun ini: Lunas = total harga, DP = nilai DP
-    $hasil = mysqli_query($conn, "
+    // Uang masuk per bulan tahun ini: Lunas = total harga, DP 50% = nilai DP
+    $hasil = $conn->query("
         SELECT MONTH(tgl_pemesanan) AS bulan,
-               SUM(CASE status_pemesanan WHEN 'Lunas' THEN total_harga
+               SUM(CASE status_pemesanan WHEN 'Lunas'  THEN total_harga
                                          WHEN 'DP 50%' THEN total_dp ELSE 0 END) AS total
         FROM pemesanan
         WHERE YEAR(tgl_pemesanan) = YEAR(CURDATE())
         GROUP BY MONTH(tgl_pemesanan)");
-    $label = array_keys($untung);
-    foreach ($hasil as $r) $untung[$label[$r["bulan"] - 1]] = (int) $r["total"];
-} catch (mysqli_sql_exception $ex) {
-    error_log($ex->getMessage());
-    $galat = true;
-}
-$maksUntung = max(1, ceil(max($untung) / 1000000)) * 1000000;
+    foreach ($hasil as $r) {
+        $untung[LABEL_UNTUNG[$r["bulan"] - 1]] = (int) $r["total"];
+    }
 
-/* ===== DIAGRAM: KEBAYA TERLARIS & STOK ===== */
-$daftarBulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-// Bulan yang dipilih lewat tombol < >; awalnya bulan berjalan
-$b = (((int) ($_GET["bulan"] ?? (date("n") - 1))) % 12 + 12) % 12;
-$tahunGrafik = (int) date("Y");
-function navBulan($b) {
-    return '<span class="nav-bulan"><a href="?bulan=' . (($b + 11) % 12) . '#grafik">‹</a><a href="?bulan=' . (($b + 1) % 12) . '#grafik">›</a></span>';
-}
-
-$palet = ["#F84651","#FCDF7E","#76FF73","#90C3FE","#FDCFD7","#FF89E5","#B79CFF","#FFB26B"];
-$terlaris = [];   // nama produk => [jumlah disewa, warna]
-$stok = [];       // nama produk => total stok
-try {
+    // Kebaya terlaris pada bulan yang dipilih
+    $bulanSql = $bulan + 1;
     $q = $conn->prepare("
         SELECT p.nama_produk, SUM(d.jumlah) AS qty
         FROM detail_pemesanan d
@@ -91,37 +147,50 @@ try {
           AND o.status_pemesanan <> 'Belum Bayar'
         GROUP BY p.id_produk, p.nama_produk
         ORDER BY qty DESC LIMIT 8");
-    $bulanSql = $b + 1;
-    $q->bind_param("ii", $tahunGrafik, $bulanSql);
+    $q->bind_param("ii", $tahun, $bulanSql);
     $q->execute();
-    foreach ($q->get_result() as $n => $r) $terlaris[$r["nama_produk"]] = [(int) $r["qty"], $palet[$n]];
-
-    $hasil = $conn->query("SELECT p.nama_produk, COALESCE(SUM(v.stok_total), 0) AS total
-                           FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
-                           GROUP BY p.id_produk, p.nama_produk ORDER BY p.id_produk");
-    foreach ($hasil as $r) $stok[$r["nama_produk"]] = (int) $r["total"];
-} catch (mysqli_sql_exception $ex) { error_log($ex->getMessage()); $galat = true; }
-$maksStok = max(20, ceil(max($stok ?: [0]) / 20) * 20);
-
-// Susun warna donat
-$totalSewa = array_sum(array_column($terlaris, 0));
-$awal = 0; $irisan = [];
-foreach ($terlaris as [$n, $warna]) {
-    $akhir = $awal + $n / $totalSewa * 360;
-    $irisan[] = "$warna {$awal}deg {$akhir}deg";
-    $awal = $akhir;
-}
-if (!$irisan) $irisan = ["#F3D5E0 0deg 360deg"];
-
-function grafik($data, $maks) {
-    echo '<div class="grafik"><div class="sumbu">';
-    for ($i = 4; $i >= 0; $i--) echo '<span>' . ($maks / 4 * $i) . '</span>';
-    echo '</div><div class="batang">';
-    foreach ($data as $label => $v) {
-        echo '<div><i style="height:' . min(100, $v / $maks * 100) . '%" title="' . e($v) . '"></i><small>' . e($label) . '</small></div>';
+    foreach ($q->get_result() as $r) {
+        $terlaris[$r["nama_produk"]] = (int) $r["qty"];
     }
-    echo '</div></div>';
+
+    // Stok per produk
+    $hasil = $conn->query("
+        SELECT p.nama_produk, COALESCE(SUM(v.stok_total), 0) AS total
+        FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
+        GROUP BY p.id_produk, p.nama_produk ORDER BY p.id_produk");
+    foreach ($hasil as $r) {
+        $stok[$r["nama_produk"]] = (int) $r["total"];
+    }
+} catch (mysqli_sql_exception $ex) {
+    error_log($ex->getMessage());
+    $galat = true;
 }
+
+
+/* =====================================================================
+   3. SIAPKAN BAHAN GRAFIK
+   ===================================================================== */
+
+$maksUntung = skala($untung, 1000000, 1000000);
+$maksStok   = skala($stok, 20, 20);
+
+// Legenda + warna irisan donat
+$legenda = [];
+$irisan  = [];
+$awal    = 0.0;
+$total   = array_sum($terlaris);
+$n       = 0;
+foreach ($terlaris as $produk => $jumlah) {
+    $warna     = PALET[$n++ % count(PALET)];
+    $akhir     = $awal + $jumlah / $total * 360;
+    $legenda[] = [$produk, $jumlah, $warna];
+    $irisan[]  = "$warna {$awal}deg {$akhir}deg";
+    $awal      = $akhir;
+}
+if (!$irisan) {
+    $irisan = ["#F3D5E0 0deg 360deg"];
+}
+$donat = "conic-gradient(from 90deg, " . implode(",", $irisan) . ")";
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -142,24 +211,38 @@ function grafik($data, $maks) {
     <a class="akun" href="profil.php"><b class="avatar">A</b><div><?= e($nama) ?><small>Administrator</small></div></a>
   </header>
 
+  <!-- Sambutan -->
   <section class="sambutan">
-    <div><h2>Selamat datang, Administrator!</h2><p>Kelola penyewaan kebaya dengan mudah dan efisien.</p></div>
+    <div>
+      <h2>Selamat datang, Administrator!</h2>
+      <p>Kelola penyewaan kebaya dengan mudah dan efisien.</p>
+    </div>
     <?= ikon("bunga") ?>
   </section>
 
+  <!-- Kartu ringkasan -->
   <section class="ringkasan">
     <?php foreach ($kartu as [$ik, $judul, $angka, $ket]): ?>
-      <article><span class="bulat"><?= ikon($ik) ?></span><div><?= $judul ?><strong><?= e($angka) ?></strong><?= $ket ?></div></article>
+      <article>
+        <span class="bulat"><?= ikon($ik) ?></span>
+        <div><?= e($judul) ?><strong><?= e($angka) ?></strong><?= e($ket) ?></div>
+      </article>
     <?php endforeach ?>
   </section>
 
+  <!-- Transaksi terbaru -->
   <section class="panel">
     <div class="judul">
       <div><h3>Transaksi Terbaru</h3><p>Ringkasan pemesanan yang baru masuk</p></div>
       <a class="tombol" href="kelola_transaksi.php">Lihat Selengkapnya</a>
     </div>
-    <?php if ($galat): ?><p>Sebagian data gagal dimuat. Cek log error PHP.</p>
-    <?php elseif (!$transaksi): ?><p>Belum ada transaksi.</p><?php endif ?>
+
+    <?php if ($galat): ?>
+      <p>Sebagian data gagal dimuat. Cek log error PHP.</p>
+    <?php elseif (!$transaksi): ?>
+      <p>Belum ada transaksi.</p>
+    <?php endif ?>
+
     <div class="daftar">
       <?php foreach ($transaksi as $no => $t): ?>
         <article class="transaksi">
@@ -172,24 +255,33 @@ function grafik($data, $maks) {
             <dt>Tgl mulai</dt><dd><?= e($t["mulai"]) ?></dd>
             <dt>Tgl kembali</dt><dd><?= e($t["kembali"]) ?></dd>
           </dl>
-          <div class="label"><span><?= e($t["status"]) ?></span><span><?= e($t["metode"]) ?></span><a href="kelola_transaksi.php">Lihat Detail</a></div>
+          <div class="label">
+            <span><?= e($t["status"]) ?></span>
+            <span><?= e($t["metode"]) ?></span>
+            <a href="kelola_transaksi.php">Lihat Detail</a>
+          </div>
         </article>
       <?php endforeach ?>
     </div>
   </section>
 
+  <!-- Kebaya terlaris & stok -->
   <section class="dua" id="grafik">
     <div>
       <h3 class="tengah">Kebaya Terlaris</h3>
-      <div class="judul"><h4><?= $daftarBulan[$b] . " " . $tahunGrafik ?></h4><?= navBulan($b) ?></div>
+      <div class="judul">
+        <h4><?= e(BULAN_PENUH[$bulan] . " " . $tahun) ?></h4>
+        <?= navBulan($bulan) ?>
+      </div>
       <ul class="legenda">
-        <?php foreach ($terlaris as $jenis => [$n, $warna]): ?>
-          <li><i style="background:<?= $warna ?>"></i><?= e($jenis) ?> (<?= $n ?>)</li>
+        <?php foreach ($legenda as [$jenis, $jumlah, $warna]): ?>
+          <li><i style="background:<?= e($warna) ?>"></i><?= e($jenis) ?> (<?= (int) $jumlah ?>)</li>
         <?php endforeach ?>
       </ul>
       <?php if (!$terlaris): ?><p style="text-align:center">Belum ada penyewaan di bulan ini.</p><?php endif ?>
-      <div class="donat" style="background:conic-gradient(from 90deg, <?= implode(",", $irisan) ?>)"></div>
+      <div class="donat" style="background:<?= e($donat) ?>"></div>
     </div>
+
     <div>
       <div class="judul"><h3>Stok Kebaya</h3><a class="tombol" href="kelola_kebaya.php">Lihat Detail</a></div>
       <div class="judul"><h4>Stok saat ini</h4></div>
@@ -197,6 +289,7 @@ function grafik($data, $maks) {
     </div>
   </section>
 
+  <!-- Keuntungan per bulan -->
   <section>
     <div class="judul"><h3>Keuntungan Perbulan</h3><a class="tombol" href="cetak_laporan.php">Cetak Laporan →</a></div>
     <?php grafik($untung, $maksUntung) ?>
