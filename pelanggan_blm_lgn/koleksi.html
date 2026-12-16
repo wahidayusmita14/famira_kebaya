@@ -112,6 +112,79 @@ svg{display:block}
 .contact li{display:flex;align-items:center;gap:12px;font-weight:300}
 .contact svg{width:18px;height:18px;flex:none}
 
+
+/* ===== Animasi tombol dan popup Famira ===== */
+button,.btn-guide,.btn-login{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible{outline:3px solid #8F4F6F;outline-offset:3px}
+.btn-guide,.btn-login,.btn-choose,.modal__action,.qty button,.modal__close,.guide__close{
+  position:relative;overflow:hidden;isolation:isolate;
+}
+.btn-guide::after,.btn-login::after,.btn-choose::after,.modal__action::after{
+  content:"";position:absolute;inset:-40% auto -40% -70%;width:45%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);
+  transform:skewX(-20deg);transition:left .65s ease;z-index:-1;pointer-events:none;
+}
+.btn-guide:hover::after,.btn-login:hover::after,.btn-choose:hover::after,.modal__action:hover::after{left:130%}
+.btn-guide:active,.btn-login:active,.btn-choose:active,.modal__action:active{transform:translateY(1px) scale(.985)}
+.card{animation:cardRise .65s both;animation-delay:calc(var(--card-index,0) * 70ms)}
+@keyframes cardRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(45,25,32,.48);backdrop-filter:blur(5px);display:grid;place-items:center;padding:22px;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+.modal-backdrop.is-open{opacity:1;visibility:visible}
+.modal-panel{width:min(1014px,100%);max-height:min(92vh,900px);overflow:auto;background:#fff;border-radius:15px;box-shadow:0 24px 70px rgba(65,25,40,.28);transform:translateY(24px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.modal-backdrop.is-open .modal-panel{transform:translateY(0) scale(1)}
+.modal__header{min-height:84px;padding:20px 34px;display:flex;align-items:center;justify-content:space-between;background:#fff}
+.modal__heading{font-size:25px;color:var(--rose);font-weight:600}
+.modal__close,.guide__close{width:38px;height:38px;border:0;border-radius:50%;background:#fff0f0;color:#8f3434;font-size:27px;line-height:1;transition:background .2s,transform .2s}
+.modal__close:hover,.guide__close:hover{background:#ffdada;transform:rotate(90deg)}
+.modal__content{background:#fff5f5;padding:34px 36px 48px;display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);gap:7%;align-items:start}
+.modal__photo-wrap{height:410px;border-radius:24px;overflow:hidden;background:#eadfda}
+.modal__photo{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s,transform .5s}
+.modal__photo-wrap:hover .modal__photo{transform:scale(1.035)}
+.modal__info{min-width:0;color:#e66f8c}
+.modal__stock{display:inline-flex;align-items:center;gap:10px;padding:6px 18px;border-radius:30px;background:#a9e8cb;color:#287e58;font-size:14px;font-weight:600}
+.modal__title{font:700 34px/1.2 var(--font-serif);color:#8e3434;margin:20px 0 12px}
+.modal__price{font:700 30px var(--font-serif);color:#ee6687;margin-bottom:12px}
+.modal__price small{font-size:15px;font-weight:400;color:#c77b8b}
+.modal__description{font-size:16px;line-height:1.65;color:#df7890;margin-bottom:22px}
+.modal__label{font-size:16px;font-weight:600;color:#e66f8c;margin:18px 0 10px}
+.modal__colors{display:flex;flex-wrap:wrap;gap:9px}
+.modal__color{min-width:145px;display:flex;align-items:center;gap:10px;justify-content:center;padding:8px 14px;border:1px solid #efb1bd;border-radius:28px;background:#fff;color:#d98b9b;box-shadow:0 3px 4px rgba(180,100,115,.13);transition:all .22s}
+.modal__color:hover{transform:translateY(-2px);box-shadow:0 6px 12px rgba(180,100,115,.2)}
+.modal__color[aria-pressed=true]{border-color:#c77b8b;background:#fff0f2;color:#9c4b5b;box-shadow:0 0 0 2px rgba(199,123,139,.12)}
+.modal__dot{width:30px;height:30px;flex:none;border:1px solid #ddd;border-radius:50%}
+.modal__size-row{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
+.modal__sizes{display:flex;gap:8px;flex-wrap:wrap}
+.modal__size{width:40px;height:41px;border:1px solid #eaa3b1;border-radius:10px;background:#fff;color:#df6f88;font-weight:600;font-size:16px;transition:all .2s}
+.modal__size:hover{transform:translateY(-3px);box-shadow:0 5px 10px #f4cbd2}
+.modal__size[aria-pressed=true]{background:#ee6687;color:#fff;border-color:#ee6687;box-shadow:0 4px 9px #edb4c0}
+.modal__recommended{text-align:center;color:#d87b8e;font-size:13px}
+.modal__recommended strong{display:block;margin:7px auto 0;width:40px;height:40px;border-radius:10px;background:#ee6687;color:#fff;font-size:18px;line-height:40px}
+.modal__guide-link{border:0;background:transparent;padding:0;color:#b47b80;font:600 16px var(--font-main);text-decoration:none;cursor:pointer;transition:color .2s}.modal__guide-link:hover{color:#8e3434;text-decoration:underline}.modal__bottom{margin-top:54px;border-bottom:1px solid #9c7777;padding:0 2px 10px;display:flex;justify-content:space-between;align-items:center;color:#b47b80;font-weight:600}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{border:0;background:transparent;color:#d96f87;font-size:24px;width:24px;height:28px;line-height:1}
+.qty output{min-width:30px;text-align:center;background:#fff;border-radius:50%;padding:5px;color:#c77b8b;font-weight:500}
+.modal__actions{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:14px}
+.modal__action{min-width:120px;padding:10px 24px;border:0;border-radius:28px;background:#c77b80;color:white;font-weight:600;font-size:16px;box-shadow:0 4px 0 #a96269,0 7px 13px rgba(130,65,75,.15);transition:all .2s}
+.modal__action:hover{background:#a95763;transform:translateY(-3px);box-shadow:0 6px 0 #85434d,0 12px 18px rgba(130,65,75,.24)}
+.modal__cart{width:44px;height:42px;min-width:44px;padding:0;font-size:20px}
+.guide-panel{width:min(751px,100%);background:#fff;border:1px solid #f3cbd1;border-radius:13px;padding:24px 38px 32px;box-shadow:0 24px 70px rgba(65,25,40,.28);transform:translateY(20px) scale(.98);transition:transform .3s}
+.modal-backdrop.is-open .guide-panel{transform:translateY(0) scale(1)}
+.guide__top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.guide__eyebrow{font-size:11px;letter-spacing:.4px;color:#b9878d}
+.guide__title{font:400 26px var(--font-serif);color:#8e3434;margin-top:3px}
+.guide__tolerance{background:#f4eeee;border-radius:24px;padding:10px 17px;color:#777;font-size:12px;white-space:nowrap}
+.guide__table-wrap{overflow-x:auto;margin-top:20px}
+.guide__table{width:100%;border-collapse:collapse;min-width:570px;font-size:13px}
+.guide__table th{padding:15px 9px;text-align:left;color:#8e3434;font-weight:500;border-bottom:1px solid #f1cbd1;white-space:nowrap}
+.guide__table td{padding:20px 9px;color:#999;border-bottom:1px solid #f1cbd1;white-space:nowrap}
+.guide__table td:first-child{color:#8e3434;font-weight:600}
+.guide__note{margin-top:38px;padding:16px 24px;border:1px solid #f0cbd0;border-radius:14px;background:linear-gradient(110deg,#fff0ef,#fff7f5);color:#98616a}
+.guide__note strong{display:block;color:#8e3434;margin-bottom:5px;font-size:15px}
+.guide__note p{font-size:13px;line-height:1.6}
+body.modal-lock{overflow:hidden}
+@media(max-width:760px){.modal-backdrop{padding:10px}.modal__header{min-height:66px;padding:14px 18px}.modal__heading{font-size:20px}.modal__content{grid-template-columns:1fr;gap:22px;padding:20px}.modal__photo-wrap{height:min(58vw,360px);max-width:100%}.modal__title{font-size:28px;margin-top:14px}.modal__price{font-size:25px}.modal__bottom{margin-top:32px}.guide-panel{padding:20px 16px}.guide__title{font-size:23px}.guide__tolerance{font-size:10px;padding:8px 10px}.guide__note{margin-top:24px;padding:14px}}
+@media(max-width:420px){.modal__color{min-width:calc(50% - 6px);flex:1}.modal__size-row{align-items:start}.modal__recommended{font-size:11px}.modal__actions{gap:10px}.modal__action{min-width:105px}.guide__tolerance{max-width:125px;white-space:normal;text-align:center}}
+
 /* ===== Responsive ===== */
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer__inner{grid-template-columns:1fr 1fr}.nav{display:none}}
 @media(max-width:680px){
@@ -143,7 +216,7 @@ svg{display:block}
   <a class="logo" href="beranda.html">FAMIRA_KEBAYA</a>
   <nav class="nav" aria-label="Navigasi utama">
     <a href="beranda.html">Beranda</a>
-    <a href="#" class="is-active" aria-current="page">Koleksi</a>
+    <a href="koleksi.html" class="is-active" aria-current="page">Koleksi</a>
     <a href="ukuran.html">Cara Sewa</a>
     <a href="#">Kontak</a>
   </nav>
@@ -155,7 +228,7 @@ svg{display:block}
   <p class="hero__eyebrow">FAMIRA KEBAYA RENTAL</p>
   <h1 class="hero__title">Koleksi Sewa Kebaya &amp; Pilihan Warna</h1>
   <p class="hero__text">Temukan siluet, warna pastel, dan ukuran yang paling pas untuk menemani momen istimewamu.</p>
-  <a class="btn-guide" href="ukuran.html">Panduan Ukuran</a>
+  <button class="btn-guide" id="openGuideFromHero" type="button">Panduan Ukuran</button>
 </section>
 
 <main class="catalog">
@@ -183,7 +256,42 @@ svg{display:block}
   </div>
 </footer>
 
-<div class="toast" id="toast" role="status"></div>
+
+<!-- Popup detail produk -->
+<div class="modal-backdrop" id="productModal" aria-hidden="true">
+  <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal__header"><h2 class="modal__heading" id="modalHeading">Detail Kebaya</h2><button class="modal__close" type="button" data-close-product aria-label="Tutup">&times;</button></header>
+    <div class="modal__content">
+      <div class="modal__photo-wrap"><img class="modal__photo" id="modalPhoto" alt="Foto kebaya"></div>
+      <div class="modal__info">
+        <span class="modal__stock" id="modalStock">● Tersedia</span>
+        <h2 class="modal__title" id="modalTitle">Nama Kebaya</h2>
+        <p class="modal__price" id="modalPrice"></p>
+        <p class="modal__description" id="modalDescription">Kebaya elegan dengan detail bordir yang anggun untuk menemani momen istimewamu.</p>
+        <p class="modal__label">PILIH WARNA:</p><div class="modal__colors" id="modalColors"></div>
+        <div class="modal__size-row"><div><p class="modal__label">PILIH UKURAN TERSEDIA:</p><div class="modal__sizes" id="modalSizes"></div></div><div class="modal__recommended">Ukuran yang disarankan<strong id="recommendedSize">M</strong></div></div>
+        <div class="modal__bottom"><button type="button" class="modal__guide-link" id="openGuideFromProduct">Panduan ukuran :</button><div class="qty"><button type="button" id="qtyMinus" aria-label="Kurangi jumlah">−</button><output id="qtyValue">1</output><button type="button" id="qtyPlus" aria-label="Tambah jumlah">+</button></div></div>
+        <div class="modal__actions"><button class="modal__action modal__cart" type="button" id="cartButton" aria-label="Masuk melalui keranjang" title="Keranjang">🛒</button><button class="modal__action" type="button" id="submitButton">Submit</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+<!-- Popup panduan ukuran -->
+<div class="modal-backdrop" id="guideModal" aria-hidden="true">
+  <section class="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide__top"><div><p class="guide__eyebrow">SIZE CHART STANDAR</p><h2 class="guide__title" id="guideTitle">Ukuran Kebaya</h2></div><div style="display:flex;align-items:center;gap:10px"><span class="guide__tolerance">Toleransi Jahitan 2–3 cm</span><button class="guide__close" type="button" data-close-guide aria-label="Tutup">&times;</button></div></div>
+    <div class="guide__table-wrap"><table class="guide__table"><thead><tr><th>Ukuran</th><th>Lingkar Dada</th><th>Lingkar Pinggang</th><th>Lingkar Pinggul</th><th>Panjang Baju</th></tr></thead><tbody>
+      <tr><td>S</td><td>84–88 cm</td><td>68–72 cm</td><td>90–94 cm</td><td>65 cm</td></tr>
+      <tr><td>M</td><td>90–94 cm</td><td>74–78 cm</td><td>96–100 cm</td><td>67 cm</td></tr>
+      <tr><td>L</td><td>96–100 cm</td><td>80–84 cm</td><td>102–106 cm</td><td>68 cm</td></tr>
+      <tr><td>XL</td><td>102–106 cm</td><td>86–90 cm</td><td>108–112 cm</td><td>70 cm</td></tr>
+      <tr><td>XXL</td><td>108–114 cm</td><td>92–98 cm</td><td>114–120 cm</td><td>72 cm</td></tr>
+    </tbody></table></div>
+    <div class="guide__note"><strong>Bingung menentukan ukuran?</strong><p>Konsultasikan lingkar badanmu dengan stylis kami sebelum booking.</p></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -220,80 +328,111 @@ function swapImage(img, src) {
   next.src = src;
 }
 
-function renderCard(p) {
+
+let activeProduct = null;
+let activeColor = 0;
+let activeSize = null;
+let activeQty = 1;
+const productModal = document.getElementById('productModal');
+const guideModal = document.getElementById('guideModal');
+const modalPhoto = document.getElementById('modalPhoto');
+const modalColors = document.getElementById('modalColors');
+const modalSizes = document.getElementById('modalSizes');
+const loginUrl = 'login.html'; // Sesuaikan jika nama file login berbeda.
+
+function openModal(modal) {
+  modal.classList.add('is-open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-lock');
+}
+function closeModal(modal) {
+  modal.classList.remove('is-open');
+  modal.setAttribute('aria-hidden', 'true');
+  if (![productModal, guideModal].some(m => m.classList.contains('is-open'))) document.body.classList.remove('modal-lock');
+}
+function openGuide() { closeModal(productModal); openModal(guideModal); }
+document.getElementById('openGuideFromHero').addEventListener('click', openGuide);
+document.getElementById('openGuideFromProduct').addEventListener('click', openGuide);
+document.querySelectorAll('[data-close-product]').forEach(b => b.addEventListener('click', () => closeModal(productModal)));
+document.querySelectorAll('[data-close-guide]').forEach(b => b.addEventListener('click', () => closeModal(guideModal)));
+[productModal, guideModal].forEach(modal => modal.addEventListener('click', e => { if (e.target === modal) closeModal(modal); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (guideModal.classList.contains('is-open')) closeModal(guideModal); else if (productModal.classList.contains('is-open')) closeModal(productModal); } });
+
+function updateModalPhoto() {
+  if (!activeProduct) return;
+  const selected = activeProduct.colors[activeColor];
+  modalPhoto.style.opacity = '0.35';
+  const next = new Image();
+  next.onload = () => { modalPhoto.src = selected.img; modalPhoto.alt = `${activeProduct.name} warna ${selected.name}`; modalPhoto.style.opacity = '1'; };
+  next.onerror = () => { modalPhoto.src = selected.img; modalPhoto.style.opacity = '1'; };
+  next.src = selected.img;
+}
+function renderModalColors() {
+  modalColors.replaceChildren();
+  activeProduct.colors.forEach((color, index) => {
+    const button = el('button', 'modal__color'); button.type = 'button';
+    button.setAttribute('aria-pressed', String(index === activeColor));
+    const dot = el('span', 'modal__dot'); dot.style.background = color.hex;
+    button.append(dot, el('span', '', color.name));
+    button.addEventListener('click', () => { activeColor = index; renderModalColors(); updateModalPhoto(); });
+    modalColors.append(button);
+  });
+}
+function renderModalSizes() {
+  modalSizes.replaceChildren();
+  SIZES.forEach(size => {
+    const button = el('button', 'modal__size', size); button.type = 'button';
+    button.setAttribute('aria-pressed', String(activeSize === size));
+    button.addEventListener('click', () => { activeSize = size; renderModalSizes(); });
+    modalSizes.append(button);
+  });
+}
+function openProduct(p) {
+  activeProduct = p; activeColor = p.base; activeSize = null; activeQty = 1;
+  document.getElementById('modalHeading').textContent = p.name;
+  document.getElementById('modalTitle').textContent = p.name;
+  document.getElementById('modalStock').textContent = `● Tersedia ${p.stock} pcs`;
+  document.getElementById('modalPrice').innerHTML = '';
+  const price = el('span', '', rupiah(p.price));
+  const small = el('small', '', ` / ${p.days} hari sewa (set lengkap)`);
+  document.getElementById('modalPrice').append(price, small);
+  document.getElementById('qtyValue').textContent = activeQty;
+  document.getElementById('recommendedSize').textContent = 'M';
+  renderModalColors(); renderModalSizes(); updateModalPhoto(); openModal(productModal);
+}
+document.getElementById('qtyMinus').addEventListener('click', () => { activeQty = Math.max(1, activeQty - 1); document.getElementById('qtyValue').textContent = activeQty; });
+document.getElementById('qtyPlus').addEventListener('click', () => { if (!activeProduct) return; if (activeQty < activeProduct.stock) activeQty++; else showToast('Jumlah melebihi stok yang tersedia.'); document.getElementById('qtyValue').textContent = activeQty; });
+function goToLogin() {
+  if (!activeProduct) return;
+  if (!activeSize) { showToast('Silakan pilih ukuran kebaya terlebih dahulu.'); return; }
+  const selection = { id: activeProduct.id, name: activeProduct.name, color: activeProduct.colors[activeColor].name, size: activeSize, quantity: activeQty };
+  // Pilihan disimpan sementara agar dapat dibaca kembali setelah pelanggan login.
+  try { sessionStorage.setItem('famira_selected_kebaya', JSON.stringify(selection)); } catch (error) { console.warn('Pilihan tidak dapat disimpan di browser ini.', error); }
+  window.location.href = loginUrl;
+}
+document.getElementById('submitButton').addEventListener('click', goToLogin);
+document.getElementById('cartButton').addEventListener('click', goToLogin);
+
+function renderCard(p, index) {
   state[p.id] = { color: p.base, size: null };
-
-  const card = el('article', 'card');
+  const card = el('article', 'card'); card.style.setProperty('--card-index', index);
   const media = el('div', 'card__media');
-  const img = el('img', 'card__img');
-  img.src = p.colors[p.base].img;
-  img.alt = `${p.name} warna ${p.colors[p.base].name}`;
-  img.loading = 'lazy';
-  media.append(img);
-
-  const body = el('div', 'card__body');
-  body.append(el('h2', 'card__name', p.name));
-
-  const price = el('p', 'card__price');
-  price.innerHTML = `<b></b> <span>/</span> ${p.days} hari`;
-  price.querySelector('b').textContent = rupiah(p.price);
-
-  const rowColor = el('div', 'row row--colors');
-  rowColor.append(el('span', '', 'warna :'), el('span', '', `${p.stock} stok`));
-
-  const swatches = el('div', 'swatches');
-  swatches.setAttribute('role', 'radiogroup');
-  swatches.setAttribute('aria-label', `Pilihan warna ${p.name}`);
-  p.colors.forEach((c, i) => {
-    const b = el('button', 'swatch');
-    b.type = 'button';
-    b.style.background = c.hex;
-    b.title = c.name;
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-label', c.name);
-    b.setAttribute('aria-checked', String(i === p.base));
-    b.addEventListener('click', () => {
-      state[p.id].color = i;
-      swatches.querySelectorAll('.swatch').forEach((s, k) => s.setAttribute('aria-checked', String(k === i)));
-      img.alt = `${p.name} warna ${c.name}`;
-      swapImage(img, c.img);
-    });
-    swatches.append(b);
-  });
-
-  const rowSize = el('div', 'row row--sizes');
-  const sizes = el('div', 'sizes');
-  SIZES.forEach((s) => {
-    const b = el('button', 'size', s);
-    b.type = 'button';
-    b.dataset.size = s;
-    b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => {
-      state[p.id].size = state[p.id].size === s ? null : s;
-      sizes.querySelectorAll('.size').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.size === state[p.id].size)));
-    });
-    sizes.append(b);
-  });
+  const img = el('img', 'card__img'); img.src = p.colors[p.base].img; img.alt = `${p.name} warna ${p.colors[p.base].name}`; img.loading = 'lazy'; media.append(img);
+  const body = el('div', 'card__body'); body.append(el('h2', 'card__name', p.name));
+  const price = el('p', 'card__price'); price.innerHTML = `<b></b> <span>/</span> ${p.days} hari`; price.querySelector('b').textContent = rupiah(p.price);
+  const rowColor = el('div', 'row row--colors'); rowColor.append(el('span', '', 'warna :'), el('span', '', `${p.stock} stok`));
+  const swatches = el('div', 'swatches'); swatches.setAttribute('role', 'radiogroup'); swatches.setAttribute('aria-label', `Pilihan warna ${p.name}`);
+  p.colors.forEach((c, i) => { const b = el('button', 'swatch'); b.type = 'button'; b.style.background = c.hex; b.title = c.name; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', c.name); b.setAttribute('aria-checked', String(i === p.base)); b.addEventListener('click', () => { state[p.id].color = i; swatches.querySelectorAll('.swatch').forEach((s,k) => s.setAttribute('aria-checked', String(k === i))); img.alt = `${p.name} warna ${c.name}`; swapImage(img,c.img); }); swatches.append(b); });
+  const rowSize = el('div', 'row row--sizes'); const sizes = el('div', 'sizes');
+  SIZES.forEach(size => { const b = el('button', 'size', size); b.type = 'button'; b.dataset.size = size; b.setAttribute('aria-pressed','false'); b.addEventListener('click', () => { state[p.id].size = state[p.id].size === size ? null : size; sizes.querySelectorAll('.size').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.size === state[p.id].size))); }); sizes.append(b); });
   rowSize.append(el('span', '', 'ukuran :'), sizes);
-
-  const btn = el('button', 'btn-choose', 'Pilih Kebaya');
-  btn.type = 'button';
-  btn.addEventListener('click', () => {
-    const { color, size } = state[p.id];
-    if (!size) { showToast('Pilih ukuran terlebih dahulu.'); return; }
-    const selection = { id: p.id, name: p.name, color: p.colors[color].name, size };
-    /* BACKEND: kirim `selection` ke API pemesanan, mis.
-       fetch('/api/pesanan', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(selection) }) */
-    console.log('Kebaya dipilih:', selection);
-    showToast(`${p.name} (${selection.color}, ${size}) dipilih.`);
-  });
-
-  body.append(price, rowColor, swatches, el('div', 'divider'), rowSize, btn);
-  card.append(media, body);
-  return card;
+  const btn = el('button', 'btn-choose', 'Pilih Kebaya'); btn.type = 'button'; btn.addEventListener('click', () => openProduct(p));
+  body.append(price,rowColor,swatches,el('div','divider'),rowSize,btn); card.append(media,body); return card;
 }
 
-grid.append(...PRODUCTS.map(renderCard));
+
+grid.append(...PRODUCTS.map((product, index) => renderCard(product, index)));
+
 </script>
 </body>
 </html>
