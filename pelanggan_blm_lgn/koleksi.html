@@ -271,11 +271,26 @@ body.modal-lock{overflow:hidden}
         <p class="modal__label">PILIH WARNA:</p><div class="modal__colors" id="modalColors"></div>
         <div class="modal__size-row"><div><p class="modal__label">PILIH UKURAN TERSEDIA:</p><div class="modal__sizes" id="modalSizes"></div></div><div class="modal__recommended">Ukuran yang disarankan<strong id="recommendedSize">M</strong></div></div>
         <div class="modal__bottom"><button type="button" class="modal__guide-link" id="openGuideFromProduct">Panduan ukuran :</button><div class="qty"><button type="button" id="qtyMinus" aria-label="Kurangi jumlah">−</button><output id="qtyValue">1</output><button type="button" id="qtyPlus" aria-label="Tambah jumlah">+</button></div></div>
-        <div class="modal__actions"><button class="modal__action modal__cart" type="button" id="cartButton" aria-label="Masuk melalui keranjang" title="Keranjang">🛒</button><button class="modal__action" type="button" id="submitButton">Submit</button></div>
-      </div>
-    </div>
-  </section>
-</div>
+        <div class="modal__actions"><!-- Tombol Keranjang -->
+          <button
+              class="modal__cart"
+              type="button"
+              id="cartButton"
+              title="Keranjang">
+              🛒
+          </button>
+
+          <!-- Tombol Submit -->
+          <button
+              class="modal__action"
+              type="button"
+              id="submitButton">
+              Submit
+          </button></div>
+                </div>
+              </div>
+            </section>
+        </div>
 <!-- Popup panduan ukuran -->
 <div class="modal-backdrop" id="guideModal" aria-hidden="true">
   <section class="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
@@ -432,6 +447,15 @@ function renderCard(p, index) {
 
 
 grid.append(...PRODUCTS.map((product, index) => renderCard(product, index)));
+  // Tombol Keranjang
+  document.getElementById('cartButton').addEventListener('click', function() {
+      window.location.href = 'login.html';
+  });
+
+  // Tombol Submit
+  document.getElementById('submitButton').addEventListener('click', function() {
+      window.location.href = 'login.html';
+  });
 
 </script>
 </body>
