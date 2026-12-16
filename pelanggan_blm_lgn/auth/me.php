@@ -1,29 +1,36 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../bootstrap.php';
+require __DIR__ . '/../api/bootstrap.php';
 
 require_method('GET');
 
-$uid = $_SESSION['user_id'] ?? null;
-if (!$uid) {
+$userId = $_SESSION['user_id'] ?? null;
+if (!$userId) {
     respond(['authenticated' => false], 401);
 }
 
 $stmt = db()->prepare(
-    'SELECT username, nama_lengkap, alamat, email, no_hp, tinggi_badan, berat_badan, role
-     FROM users WHERE id = :id'
+    'SELECT id_pelanggan, nama_lengkap, alamat, email, no_hp,
+            tinggi_badan, berat_badan, rekomendasi_ukuran
+     FROM pelanggan
+     WHERE id_pelanggan = :id
+     LIMIT 1'
 );
-$stmt->execute([':id' => $uid]);
+$stmt->execute([':id' => (int) $userId]);
 $user = $stmt->fetch();
 
-if (!$user) {            // akun sudah dihapus tapi session masih ada
+if (!$user) {
     $_SESSION = [];
     session_destroy();
     respond(['authenticated' => false], 401);
 }
 
-$user['tinggi_badan'] = (float) $user['tinggi_badan'];
-$user['berat_badan']  = (float) $user['berat_badan'];
+$user['id_pelanggan'] = (int) $user['id_pelanggan'];
+$user['tinggi_badan'] = $user['tinggi_badan'] !== null ? (float) $user['tinggi_badan'] : null;
+$user['berat_badan'] = $user['berat_badan'] !== null ? (float) $user['berat_badan'] : null;
 
-respond(['authenticated' => true, 'user' => $user]);
+respond([
+    'authenticated' => true,
+    'user' => $user
+]);

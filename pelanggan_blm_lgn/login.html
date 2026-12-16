@@ -239,16 +239,16 @@ body::after {
       <p class="card__subtitle">Masuk ke akunmu untuk melanjutkan pemesanan kebaya.</p>
 
       <!-- BACKEND: sesuaikan action & method -->
-      <form id="loginForm" action="/login" method="post" novalidate>
+      <form id="loginForm" action="auth/login.php" method="post" novalidate>
 
         <div class="field">
-          <label class="field__label" for="identifier">Email / Username</label>
+          <label class="field__label" for="identifier">Email</label>
           <div class="field__box">
             <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
               <rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/>
             </svg>
             <input class="field__input" type="text" id="identifier" name="identifier"
-                   placeholder="Masukkan email atau username" autocomplete="username" required>
+                   placeholder="Masukkan email" autocomplete="username" required>
           </div>
           <p class="field__error" id="identifierError" role="alert"></p>
         </div>
@@ -315,7 +315,7 @@ body::after {
     let valid = true;
 
     if (!identifier.value.trim()) {
-      setError(identifier, 'Email atau username wajib diisi.');
+      setError(identifier, 'Email wajib diisi.');
       valid = false;
     } else {
       setError(identifier, '');
@@ -361,10 +361,10 @@ body::after {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.message || 'Email/username atau password salah.');
+        throw new Error(data.message || 'Email atau password salah.');
       }
 
-      window.location.href = data.redirect || '/dashboard';
+      window.location.href = data.redirect || '../beranda.html';
     } catch (error) {
       formMessage.textContent = error.message || 'Terjadi kesalahan. Coba lagi.';
     } finally {
