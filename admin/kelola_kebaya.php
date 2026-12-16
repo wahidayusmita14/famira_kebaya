@@ -59,12 +59,12 @@ $totalKoleksi = 0; $totalStok = 0;
 
 try {
     $totalKoleksi = (int) $conn->query("SELECT COUNT(*) FROM produk")->fetch_row()[0];
-    $totalStok    = (int) $conn->query("SELECT COALESCE(SUM(stok), 0) FROM varian_produk")->fetch_row()[0];
+    $totalStok    = (int) $conn->query("SELECT COALESCE(SUM(stok_total), 0) FROM varian_produk")->fetch_row()[0];
     $totalVarian  = (int) $conn->query("SELECT COUNT(*) FROM varian_produk")->fetch_row()[0];
     $maksHal = max(1, (int) ceil($totalVarian / $perHal));
     $hal = min($hal, $maksHal);
     $offset = ($hal - 1) * $perHal;
-    $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, v.stok, p.nama_produk, p.harga_sewa, p.foto
+    $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, v.stok_total AS stok, p.nama_produk, p.harga_sewa, p.gambar AS foto
                            FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk
                            ORDER BY v.id_varian LIMIT $perHal OFFSET $offset")->fetch_all(MYSQLI_ASSOC);
 } catch (Throwable $ex) {
