@@ -132,7 +132,7 @@ function grafik($data, $maks) {
   <section class="panel">
     <div class="judul">
       <div><h3>Transaksi Terbaru</h3><p>Ringkasan pemesanan yang baru masuk</p></div>
-      <a class="tombol" href="kelola_transaksi.php">Lihat Selengkapnya</a>
+      <a class="tombol" href="kelola_transaksi.html">Lihat Selengkapnya</a>
     </div>
     <?php if ($galat): ?><p>Sebagian data gagal dimuat. Cek log error PHP.</p>
     <?php elseif (!$transaksi): ?><p>Belum ada transaksi.</p><?php endif ?>
