@@ -29,15 +29,17 @@ if ($v && $_SERVER["REQUEST_METHOD"] === "POST") {
     $disewa = jumlahDisewa($conn)[$id] ?? 0;
 
     if (!tokenValid())                                               $galat = "Sesi form tidak valid atau file terlalu besar. Coba lagi.";
-    elseif ($nilai["nama"] === "" || mb_strlen($nilai["nama"]) > 100) $galat = "Nama kebaya wajib diisi, maksimal 100 karakter.";
+    elseif ($nilai["nama"] === "" || mb_strlen($nilai["nama"]) > 50)  $galat = "Nama kebaya wajib diisi, maksimal 50 karakter.";
     elseif ($harga < 1 || $harga > 99999999)                         $galat = "Harga sewa harus berupa angka lebih dari 0.";
     elseif (mb_strlen($nilai["deskripsi"]) > 2000)                   $galat = "Deskripsi maksimal 2000 karakter.";
     elseif (($galatW = galatWarna($nilai["warna"], $nilai["hex"])) !== "") $galat = $galatW;
     elseif (!in_array($nilai["ukuran"], DAFTAR_UKURAN, true) && $nilai["ukuran"] !== $v["ukuran"]) $galat = "Pilih ukuran kebaya.";
     elseif (!ctype_digit($nilai["stok"]) || (int) $nilai["stok"] > 9999) $galat = "Stok harus angka 0 sampai 9999.";
     elseif ((int) $nilai["stok"] < $disewa)                          $galat = "Stok tidak boleh kurang dari jumlah yang sedang disewa ($disewa).";
+    elseif ((int) $v["stok_tersedia"] + ((int) $nilai["stok"] - (int) $v["stok"]) < 0) $galat = "Stok tidak boleh kurang dari jumlah kebaya yang sedang keluar (" . ((int) $v["stok"] - (int) $v["stok_tersedia"]) . ").";
     else {
         $stok = (int) $nilai["stok"];
+        $tersediaBaru = (int) $v["stok_tersedia"] + ($stok - (int) $v["stok"]);   // stok tersedia ikut naik/turun sebesar selisih stok total
         $idProduk = (int) $v["id_produk"];
         $warnaSimpan = gabungWarna($nilai["warna"], $nilai["hex"]);
         try {
@@ -54,11 +56,11 @@ if ($v && $_SERVER["REQUEST_METHOD"] === "POST") {
                 $foto = $fotoBaru ?? $v["foto"];
                 $conn->begin_transaction();
                 try {
-                    $q = $conn->prepare("UPDATE produk SET nama_produk = ?, deskripsi = ?, harga_sewa = ?, foto = ? WHERE id_produk = ?");
+                    $q = $conn->prepare("UPDATE produk SET nama_produk = ?, deskripsi = ?, harga_sewa = ?, gambar = ? WHERE id_produk = ?");
                     $q->bind_param("ssisi", $nilai["nama"], $nilai["deskripsi"], $harga, $foto, $idProduk);
                     $q->execute();
-                    $q = $conn->prepare("UPDATE varian_produk SET warna = ?, ukuran = ?, stok = ? WHERE id_varian = ?");
-                    $q->bind_param("ssii", $warnaSimpan, $nilai["ukuran"], $stok, $id);
+                    $q = $conn->prepare("UPDATE varian_produk SET warna = ?, ukuran = ?, stok_total = ?, stok_tersedia = ? WHERE id_varian = ?");
+                    $q->bind_param("ssiii", $warnaSimpan, $nilai["ukuran"], $stok, $tersediaBaru, $id);
                     $q->execute();
                     $conn->commit();
                 } catch (Throwable $ex) {
@@ -72,7 +74,7 @@ if ($v && $_SERVER["REQUEST_METHOD"] === "POST") {
             }
         } catch (Throwable $ex) {
             error_log($ex->getMessage());
-            $galat = "Data gagal disimpan karena masalah database.";
+            $galat = "Data gagal disimpan karena masalah database. (Detail: " . $ex->getMessage() . ")";
         }
         if ($galat && $fotoBaru) hapusFoto($fotoBaru);
     }

@@ -208,7 +208,7 @@ function buat_nota_otomatis($conn) {
 // Simpan status pemesanan + DP, lalu samakan status di tabel pembayaran.
 // $dp hanya dipakai kalau status = "DP 50%" (null = otomatis 50%).
 function simpan_status($conn, $id_pemesanan, $status, $dp = null) {
-    $boleh = ["Belum Bayar", "DP 50%", "Lunas"];
+    $boleh = ["Belum Bayar", "DP 50%", "Lunas", "Menunggu Konfirmasi", "Gagal"];
     if (!in_array($status, $boleh, true)) {
         throw new Exception("Status tidak valid.");
     }
@@ -217,6 +217,12 @@ function simpan_status($conn, $id_pemesanan, $status, $dp = null) {
     $p = ambil_satu($conn, "SELECT total_harga FROM pemesanan WHERE id_pemesanan = $id");
     if (!$p) throw new Exception("Transaksi tidak ditemukan.");
     $total = (int)$p["total_harga"];
+
+    if ($status === "Menunggu Konfirmasi" || $status === "Gagal") {
+        // Hanya status yang berubah; DP dan status pembayaran dibiarkan seperti sebelumnya
+        mysqli_query($conn, "UPDATE pemesanan SET status_pemesanan = '" . esc($conn, $status) . "' WHERE id_pemesanan = $id");
+        return;
+    }
 
     if ($status === "Lunas") {
         $dp = $total;

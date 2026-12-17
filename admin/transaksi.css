@@ -404,6 +404,12 @@ a.akun:hover {
   border-radius: 10px;
   object-fit: cover;
 }
+/* Foto kebaya: kotak dipanjangkan ke bawah, yang ditampilkan bagian atas foto */
+.tabel img.foto-kebaya {
+  width: 80px;
+  height: 90px;
+  object-position: center top;
+}
 
 .aksi {
   display: grid;
@@ -475,6 +481,11 @@ a.akun:hover {
   background: #ddfbd8;
   border-color: #9be08f;
   color: #3c9a2f;
+}
+.badge-bayar {
+  background: #fbe9f1;
+  border-color: #ff5da2;
+  color: var(--pink);
 }
 
 /* ---------- 8. Layar kecil ---------- */
@@ -686,6 +697,16 @@ a.akun:hover {
 }
 .pilih-status.penuh:hover {
   background-color: #fff2f7;
+}
+/* Status di halaman detail: tampilan sama, tapi bukan dropdown (tidak bisa diklik/diubah) */
+.pilih-status.status-statis,
+.pilih-status.status-statis:hover {
+  display: block;
+  padding: 8px 14px;
+  border-color: var(--garis);
+  background-color: #fff;
+  background-image: none;
+  cursor: default;
 }
 .kotak-metode {
   display: flex;
@@ -935,6 +956,36 @@ body:has(.modal-overlay:target) {
 .btn .ikon {
   width: 18px;
   height: 18px;
+}
+
+/* Popup "Konfirmasi Data" (centang di kolom Action): latar sedikit gelap */
+.modal-overlay.redup {
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.modal-konfirmasi {
+  max-width: 490px;
+}
+.modal-konfirmasi .modal-ikon {
+  width: 64px;
+  height: 64px;
+}
+.modal-konfirmasi .modal-ikon .ikon {
+  width: 30px;
+  height: 30px;
+}
+.modal-konfirmasi p {
+  margin-bottom: 30px;
+  color: #9b7d96;
+}
+.modal-submit {
+  width: 184px;
+  margin-top: 26px;
+  padding: 13px 16px;
+  border-radius: 18px;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 @keyframes muncul {
@@ -1243,6 +1294,7 @@ select.isian {
   border: 1px solid var(--garis);
   border-radius: 10px;
   object-fit: cover;
+  object-position: center top;
 }
 .item-isi {
   display: grid;

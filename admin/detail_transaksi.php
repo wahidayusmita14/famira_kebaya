@@ -3,6 +3,108 @@
 require "../config.php";
 require "fungsi.php";
 
+// ===== Fungsi bantu: nama warna, warna color picker, dan foto kebaya =====
+// Supaya tampil sama seperti halaman Kelola Kebaya. Kolom warna di database berisi "Nama|#KODEHEX".
+if (!function_exists("pecah_warna_kebaya")) {
+
+    // Lokasi foto kebaya (sama dengan yang dipakai halaman Kelola Kebaya)
+    define("FOLDER_KEBAYA_FS", __DIR__ . "/../assets/img/kebaya/");   // lokasi di server
+    define("FOLDER_KEBAYA_URL", "../assets/img/kebaya/");             // alamat untuk tag <img>
+
+    /* Kolom warna di database berisi "Nama|#KODEHEX", contoh: "Merah|#800000".
+     * Fungsi ini memisahkannya menjadi array: [0] = nama warna, [1] = kode hex. */
+    function pecah_warna_kebaya($tersimpan) {
+        $s = trim((string) $tersimpan);
+
+        // Data lama: hanya kode hex
+        if (preg_match('/^#[0-9a-fA-F]{6}$/', $s)) {
+            return [nama_terdekat_kebaya($s), strtoupper($s)];
+        }
+
+        // Data baru: Nama|#KODEHEX
+        $pos = strrpos($s, "|");
+        if ($pos !== false) {
+            $nama = trim(substr($s, 0, $pos));
+            $hex  = substr($s, $pos + 1);
+            if ($nama !== "" && preg_match('/^#[0-9a-fA-F]{6}$/', $hex)) {
+                return [$nama, strtoupper($hex)];
+            }
+        }
+
+        // Data lama berupa nama biasa (mis. "Merah"): pakai pemetaan warna lama bila ada
+        $hex = "#CCCCCC";
+        if (function_exists("hex_warna")) {
+            $h = hex_warna($s);
+            if (is_string($h) && preg_match('/^#[0-9a-fA-F]{6}$/', $h)) {
+                $hex = strtoupper($h);
+            }
+        }
+        if ($s === "") {
+            $s = "-";
+        }
+        return [$s, $hex];
+    }
+
+    function nama_warna_kebaya($tersimpan) {
+        $bagian = pecah_warna_kebaya($tersimpan);
+        return $bagian[0];
+    }
+
+    function hex_warna_kebaya($tersimpan) {
+        $bagian = pecah_warna_kebaya($tersimpan);
+        return $bagian[1];
+    }
+
+    /* Menebak nama warna dari kode hex (hanya untuk data lama yang belum punya nama). */
+    function nama_terdekat_kebaya($hex) {
+        $daftar = [
+            "Hitam" => "#000000", "Putih" => "#FFFFFF", "Abu-abu" => "#808080", "Merah" => "#E53935",
+            "Maroon" => "#800000", "Merah Muda" => "#FF8FB8", "Pink" => "#FF4D94", "Fuchsia" => "#C2185B",
+            "Oranye" => "#FB8C00", "Kuning" => "#FDD835", "Emas" => "#D4AF37", "Krem" => "#F5E6C8",
+            "Coklat" => "#6D4C41", "Hijau" => "#43A047", "Hijau Muda" => "#88FB54", "Hijau Tua" => "#1B5E20",
+            "Tosca" => "#00A8A0", "Biru" => "#1E66F5", "Biru Muda" => "#90C3FE", "Navy" => "#0D1B4C",
+            "Ungu" => "#7B1FA2", "Lavender" => "#C9A8F0", "Peach" => "#FFCBA4", "Salem" => "#FA8072",
+        ];
+        $r = hexdec(substr($hex, 1, 2));
+        $g = hexdec(substr($hex, 3, 2));
+        $b = hexdec(substr($hex, 5, 2));
+        $terbaik = "Hitam";
+        $terkecil = 999999999;
+        foreach ($daftar as $nama => $h) {
+            $r2 = hexdec(substr($h, 1, 2));
+            $g2 = hexdec(substr($h, 3, 2));
+            $b2 = hexdec(substr($h, 5, 2));
+            $rata = ($r + $r2) / 2;
+            $jarak = (2 + $rata / 256) * ($r - $r2) * ($r - $r2)
+                   + 4 * ($g - $g2) * ($g - $g2)
+                   + (2 + (255 - $rata) / 256) * ($b - $b2) * ($b - $b2);
+            if ($jarak < $terkecil) {
+                $terkecil = $jarak;
+                $terbaik = $nama;
+            }
+        }
+        return $terbaik;
+    }
+
+    /* Alamat foto kebaya. Foto dicari di folder foto Kelola Kebaya dulu;
+     * kalau tidak ada, dicari di folder lama (FOLDER_PRODUK); kalau tetap tidak ada, pakai gambar pengganti. */
+    function url_foto_kebaya($nama, $cadangan) {
+        $nama = basename((string) $nama);
+        if ($nama === "" || $nama === ".") {
+            return $cadangan;
+        }
+        if (is_file(FOLDER_KEBAYA_FS . $nama)) {
+            return FOLDER_KEBAYA_URL . rawurlencode($nama);
+        }
+        if (defined("FOLDER_PRODUK") && function_exists("file_url")) {
+            return file_url($nama, FOLDER_PRODUK, $cadangan);
+        }
+        return $cadangan;
+    }
+
+}
+
+
 // Proses ganti status dari dropdown (disimpan ke database, lalu halaman dimuat ulang)
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $id_post = (int)($_GET["id"] ?? 0);
@@ -81,7 +183,7 @@ $file_nota  = $nota ? $nota["file_nota"] : "";
       href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="transaksi.css" />
+    <link rel="stylesheet" href="transaksi.css?v=<?= (int) @filemtime(__DIR__ . "/transaksi.css") ?>" />
   </head>
   <body>
     <?php sprite_ikon(); include "sidebar.php"; ?>
@@ -186,15 +288,9 @@ $file_nota  = $nota ? $nota["file_nota"] : "";
               <svg class="ikon" aria-hidden="true"><use href="#i-bunga" /></svg>Metode &amp; Status Sewa
             </h2>
 
-            <!-- Ganti status di sini -> otomatis tersimpan ke database -->
-            <form method="post" action="detail_transaksi.php?id=<?= $id ?>">
-              <label class="label-kecil" for="status">Status Transaksi:</label>
-              <select class="pilih-status penuh" id="status" name="status" onchange="this.form.submit()">
-                <?php foreach (["Belum Bayar", "DP 50%", "Lunas"] as $s): ?>
-                  <option value="<?= e($s) ?>" <?= $t["status_pemesanan"] === $s ? "selected" : "" ?>><?= e($s) ?></option>
-                <?php endforeach; ?>
-              </select>
-            </form>
+            <!-- Status hanya ditampilkan (diubah lewat halaman Edit) -->
+            <span class="label-kecil">Status Transaksi:</span>
+            <div class="pilih-status penuh status-statis" id="status"><?= e($t["status_pemesanan"]) ?></div>
 
             <span class="label-kecil">Metode Pembayaran :</span>
             <div class="kotak-metode">
@@ -248,11 +344,11 @@ $file_nota  = $nota ? $nota["file_nota"] : "";
                   <tr>
                     <td class="nomor"><?= $no + 1 ?></td>
                     <td>
-                      <img src="<?= e(file_url($d["gambar"], FOLDER_PRODUK, "https://placehold.co/66x40?text=Kebaya")) ?>" width="66" height="40" alt="<?= e($d["nama_produk"]) ?>" />
+                      <img src="<?= e(url_foto_kebaya($d["gambar"], "https://placehold.co/66x40?text=Kebaya")) ?>" width="66" height="40" alt="<?= e($d["nama_produk"]) ?>" />
                     </td>
                     <td><?= e($d["nama_produk"]) ?></td>
                     <td>
-                      <span class="warna"><span class="titik" style="--w: <?= e(hex_warna($d["warna"])) ?>"></span><?= e($d["warna"]) ?></span>
+                      <span class="warna"><span class="titik" style="--w: <?= e(hex_warna_kebaya($d["warna"])) ?>"></span><?= e(nama_warna_kebaya($d["warna"])) ?></span>
                     </td>
                     <td><?= e($d["ukuran"]) ?></td>
                     <td><?= (int)$d["jumlah"] ?></td>
