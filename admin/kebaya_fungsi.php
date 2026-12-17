@@ -14,7 +14,7 @@ if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
 if (empty($_SESSION["token"])) $_SESSION["token"] = bin2hex(random_bytes(32));
 
 const STATUS_AKTIF = "'Lunas','DP 50%'";     // status pemesanan yang dianggap "masih disewa"
-const STOK_TIPIS   = 5;                      // stok <= angka ini diberi tanda kuning
+const STOK_TIPIS   = 2;                      // stok tersedia <= angka ini diberi tanda kuning (i)
 const MAKS_FOTO    = 5 * 1024 * 1024;        // 5 MB
 const FOTO_DIR     = __DIR__ . "/../assets/img/kebaya/";
 const FOTO_URL     = "../assets/img/kebaya/";
@@ -136,8 +136,8 @@ function unggahFoto(array $f, &$galat) {
 
 /* ===== Query ===== */
 function ambilVarian($conn, $id) {
-    $q = $conn->prepare("SELECT v.id_varian, v.id_produk, v.warna, v.ukuran, v.stok,
-                                p.nama_produk, p.deskripsi, p.harga_sewa, p.foto
+    $q = $conn->prepare("SELECT v.id_varian, v.id_produk, v.warna, v.ukuran, v.stok_total AS stok, v.stok_tersedia,
+                                p.nama_produk, p.deskripsi, p.harga_sewa, p.gambar AS foto
                          FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk
                          WHERE v.id_varian = ? LIMIT 1");
     $q->bind_param("i", $id);
@@ -192,6 +192,7 @@ function ikonK($n) {
         "panah"   => '<path d="M5 12h14M13 6l6 6-6 6"/>',
         "tutup"   => '<path d="M6 6l12 12M18 6L6 18"/>',
         "bawah"   => '<path d="M6 9l6 6 6-6"/>',
+        "info"    => '<path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/>',
     ];
     return '<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">' . $p[$n] . '</svg>';
 }
@@ -237,7 +238,7 @@ $presetWarna = ["Hitam" => "#000000", "Putih" => "#FFFFFF", "Merah" => "#E53935"
 <h2 class="judul-form">Informasi Kebaya</h2>
 <div class="baris-dua">
   <label class="isian">Nama kebaya
-    <input type="text" name="nama" value="<?= e($nilai["nama"]) ?>" placeholder="Masukkan nama kebaya" maxlength="100" required>
+    <input type="text" name="nama" value="<?= e($nilai["nama"]) ?>" placeholder="Masukkan nama kebaya" maxlength="50" required>
   </label>
   <label class="isian">Harga sewa (Rp)
     <input type="text" name="harga" value="<?= e($nilai["harga"]) ?>" placeholder="Masukkan harga sewa" inputmode="numeric" data-rupiah required>
@@ -425,6 +426,18 @@ function skripKebaya() {
     return /^#[0-9a-f]{6}$/i.test(t) ? [1, 3, 5].map(function (i) { return parseInt(t.substr(i, 2), 16); }) : null;
   }
 
+  /* Nama warna umum -> kode warna (huruf besar/kecil tidak berpengaruh) */
+  var WARNA_NAMA = {
+    "hitam": "#000000", "putih": "#FFFFFF", "abu-abu": "#808080", "abu": "#808080", "silver": "#C0C0C0",
+    "merah": "#E53935", "maroon": "#800000", "marun": "#800000",
+    "pink": "#FF4D94", "merah muda": "#FF8FB8", "fuchsia": "#C2185B",
+    "oranye": "#FB8C00", "orange": "#FB8C00", "kuning": "#FDD835", "emas": "#D4AF37", "gold": "#D4AF37",
+    "krem": "#F5E6C8", "cream": "#F5E6C8", "coklat": "#6D4C41", "cokelat": "#6D4C41",
+    "hijau": "#43A047", "hijau muda": "#88FB54", "hijau tua": "#1B5E20", "tosca": "#00A8A0",
+    "biru": "#1E66F5", "biru muda": "#90C3FE", "biru tua": "#0D1B4C", "navy": "#0D1B4C",
+    "ungu": "#7B1FA2", "lavender": "#C9A8F0", "peach": "#FFCBA4", "salem": "#FA8072"
+  };
+
   document.querySelectorAll(".cp").forEach(function (cp) {
     var nilai = cp.querySelector(".cp-nilai"), trigger = cp.querySelector(".cp-trigger"),
         pop = cp.querySelector(".cp-pop"), sv = cp.querySelector(".cp-sv"),
@@ -488,6 +501,15 @@ function skripKebaya() {
     trigger.addEventListener("click", function () { buka(pop.hidden); });
     document.addEventListener("pointerdown", function (ev) { if (!pop.hidden && !cp.contains(ev.target)) buka(false); });
     cp.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !pop.hidden) { buka(false); trigger.focus(); } });
+
+    /* Ketik nama warna (mis. "Biru") -> color picker otomatis ikut ke warna itu */
+    var kolomNama = cp.querySelector(".cp-nama");
+    if (kolomNama) {
+      kolomNama.addEventListener("input", function () {
+        var kode = WARNA_NAMA[kolomNama.value.replace(/\s+/g, " ").trim().toLowerCase()];
+        if (kode && atur(kode)) tampil();
+      });
+    }
 
     tampil(true);
   });

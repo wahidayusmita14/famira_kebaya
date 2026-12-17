@@ -3,6 +3,122 @@
 require "../config.php";
 require "fungsi.php";
 
+// ===== Fungsi bantu: nama warna, warna color picker, dan foto kebaya =====
+// Supaya tampil sama seperti halaman Kelola Kebaya. Kolom warna di database berisi "Nama|#KODEHEX".
+if (!function_exists("pecah_warna_kebaya")) {
+
+    // Lokasi foto kebaya (sama dengan yang dipakai halaman Kelola Kebaya)
+    define("FOLDER_KEBAYA_FS", __DIR__ . "/../assets/img/kebaya/");   // lokasi di server
+    define("FOLDER_KEBAYA_URL", "../assets/img/kebaya/");             // alamat untuk tag <img>
+
+    /* Kolom warna di database berisi "Nama|#KODEHEX", contoh: "Merah|#800000".
+     * Fungsi ini memisahkannya menjadi array: [0] = nama warna, [1] = kode hex. */
+    function pecah_warna_kebaya($tersimpan) {
+        $s = trim((string) $tersimpan);
+
+        // Data lama: hanya kode hex
+        if (preg_match('/^#[0-9a-fA-F]{6}$/', $s)) {
+            return [nama_terdekat_kebaya($s), strtoupper($s)];
+        }
+
+        // Data baru: Nama|#KODEHEX
+        $pos = strrpos($s, "|");
+        if ($pos !== false) {
+            $nama = trim(substr($s, 0, $pos));
+            $hex  = substr($s, $pos + 1);
+            if ($nama !== "" && preg_match('/^#[0-9a-fA-F]{6}$/', $hex)) {
+                return [$nama, strtoupper($hex)];
+            }
+        }
+
+        // Data lama berupa nama biasa (mis. "Merah"): pakai pemetaan warna lama bila ada
+        $hex = "#CCCCCC";
+        if (function_exists("hex_warna")) {
+            $h = hex_warna($s);
+            if (is_string($h) && preg_match('/^#[0-9a-fA-F]{6}$/', $h)) {
+                $hex = strtoupper($h);
+            }
+        }
+        if ($s === "") {
+            $s = "-";
+        }
+        return [$s, $hex];
+    }
+
+    function nama_warna_kebaya($tersimpan) {
+        $bagian = pecah_warna_kebaya($tersimpan);
+        return $bagian[0];
+    }
+
+    function hex_warna_kebaya($tersimpan) {
+        $bagian = pecah_warna_kebaya($tersimpan);
+        return $bagian[1];
+    }
+
+    /* Menebak nama warna dari kode hex (hanya untuk data lama yang belum punya nama). */
+    function nama_terdekat_kebaya($hex) {
+        $daftar = [
+            "Hitam" => "#000000", "Putih" => "#FFFFFF", "Abu-abu" => "#808080", "Merah" => "#E53935",
+            "Maroon" => "#800000", "Merah Muda" => "#FF8FB8", "Pink" => "#FF4D94", "Fuchsia" => "#C2185B",
+            "Oranye" => "#FB8C00", "Kuning" => "#FDD835", "Emas" => "#D4AF37", "Krem" => "#F5E6C8",
+            "Coklat" => "#6D4C41", "Hijau" => "#43A047", "Hijau Muda" => "#88FB54", "Hijau Tua" => "#1B5E20",
+            "Tosca" => "#00A8A0", "Biru" => "#1E66F5", "Biru Muda" => "#90C3FE", "Navy" => "#0D1B4C",
+            "Ungu" => "#7B1FA2", "Lavender" => "#C9A8F0", "Peach" => "#FFCBA4", "Salem" => "#FA8072",
+        ];
+        $r = hexdec(substr($hex, 1, 2));
+        $g = hexdec(substr($hex, 3, 2));
+        $b = hexdec(substr($hex, 5, 2));
+        $terbaik = "Hitam";
+        $terkecil = 999999999;
+        foreach ($daftar as $nama => $h) {
+            $r2 = hexdec(substr($h, 1, 2));
+            $g2 = hexdec(substr($h, 3, 2));
+            $b2 = hexdec(substr($h, 5, 2));
+            $rata = ($r + $r2) / 2;
+            $jarak = (2 + $rata / 256) * ($r - $r2) * ($r - $r2)
+                   + 4 * ($g - $g2) * ($g - $g2)
+                   + (2 + (255 - $rata) / 256) * ($b - $b2) * ($b - $b2);
+            if ($jarak < $terkecil) {
+                $terkecil = $jarak;
+                $terbaik = $nama;
+            }
+        }
+        return $terbaik;
+    }
+
+    /* Alamat foto kebaya. Foto dicari di folder foto Kelola Kebaya dulu;
+     * kalau tidak ada, dicari di folder lama (FOLDER_PRODUK); kalau tetap tidak ada, pakai gambar pengganti. */
+    function url_foto_kebaya($nama, $cadangan) {
+        $nama = basename((string) $nama);
+        if ($nama === "" || $nama === ".") {
+            return $cadangan;
+        }
+        if (is_file(FOLDER_KEBAYA_FS . $nama)) {
+            return FOLDER_KEBAYA_URL . rawurlencode($nama);
+        }
+        if (defined("FOLDER_PRODUK") && function_exists("file_url")) {
+            return file_url($nama, FOLDER_PRODUK, $cadangan);
+        }
+        return $cadangan;
+    }
+
+}
+
+
+// Warna label status pembayaran (hanya tampilan)
+function kelas_badge_bayar($status) {
+    return "badge-bayar";   // semua status pembayaran memakai warna pink yang sama seperti sebelumnya
+}
+
+// Tombol centang muncul kalau transaksi sudah Lunas dan masih ada kebaya yang belum Selesai
+function bisa_selesai_transaksi($info, $detail) {
+    if ($info["status_pemesanan"] !== "Lunas") return false;
+    foreach ($detail as $d) {
+        if ($d["status_kebaya"] !== "Selesai") return true;
+    }
+    return false;
+}
+
 // ---------- 0. Proses tombol (ganti status, konfirmasi, hapus) ----------
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $id   = (int)($_POST["id"] ?? 0);
@@ -46,6 +162,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             } else {
                 set_pesan("error", "Semua kebaya pada transaksi " . kode_transaksi($id) . " sudah Selesai.");
             }
+
+        } elseif ($aksi === "selesai") {
+            // Popup "Apakah kebaya sudah dikembalikan?" -> semua kebaya transaksi ini jadi Selesai (hanya kalau sudah Lunas)
+            $p = ambil_satu($conn, "SELECT status_pemesanan FROM pemesanan WHERE id_pemesanan = $id");
+            if (!$p) throw new Exception("Transaksi tidak ditemukan.");
+            if ($p["status_pemesanan"] !== "Lunas") throw new Exception("Transaksi " . kode_transaksi($id) . " belum lunas.");
+
+            $daftar = ambil_semua($conn, "SELECT id_detail, id_varian, jumlah, status_kebaya
+                FROM detail_pemesanan WHERE id_pemesanan = $id AND status_kebaya <> 'Selesai'");
+            if (count($daftar) === 0) throw new Exception("Semua kebaya pada transaksi " . kode_transaksi($id) . " sudah Selesai.");
+
+            foreach ($daftar as $d) {
+                // Kebaya yang sedang disewa sudah mengurangi stok, jadi stoknya dikembalikan
+                if ($d["status_kebaya"] === "Berlangsung") {
+                    mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia + " . (int)$d["jumlah"] . "
+                        WHERE id_varian = " . (int)$d["id_varian"]);
+                }
+                mysqli_query($conn, "UPDATE detail_pemesanan SET status_kebaya = 'Selesai' WHERE id_detail = " . (int)$d["id_detail"]);
+            }
+            set_pesan("sukses", "Kebaya pada transaksi " . kode_transaksi($id) . " sudah dikembalikan dan berstatus Selesai.");
 
         } elseif ($aksi === "hapus") {
             // Kalau ada kebaya yang sedang disewa, kembalikan dulu stoknya
@@ -137,7 +273,7 @@ foreach ($daftar_nota as $n) {
       href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="transaksi.css" />
+    <link rel="stylesheet" href="transaksi.css?v=<?= (int) @filemtime(__DIR__ . "/transaksi.css") ?>" />
   </head>
   <body>
     <?php sprite_ikon(); include "sidebar.php"; ?>
@@ -221,6 +357,9 @@ foreach ($daftar_nota as $n) {
                   $kode = kode_transaksi($id);
                   $nota_ini = isset($nota[$id]) ? $nota[$id] : [];
 
+                  // Tombol centang hanya untuk transaksi Lunas yang masih punya kebaya belum Selesai
+                  $bisa_selesai = bisa_selesai_transaksi($info, $detail);
+
                   // Kalau tidak ada detail, buat 1 baris kosong supaya tabel tetap rapi
                   $baris_kebaya = count($detail) > 0 ? $detail : [null];
                 ?>
@@ -242,12 +381,12 @@ foreach ($daftar_nota as $n) {
                   <?php if ($k): ?>
                     <td>
                       <?= e($k["nama_produk"]) ?>
-                      <span class="kecil"><?= e($k["warna"]) ?> · <?= e($k["ukuran"]) ?></span>
                     </td>
                     <td>
                       <img
-                        src="<?= e(file_url($k["gambar"], FOLDER_PRODUK, "https://placehold.co/90x37?text=Kebaya")) ?>"
-                        width="90" height="37"
+                        class="foto-kebaya"
+                        src="<?= e(url_foto_kebaya($k["gambar"], "https://placehold.co/80x90?text=Kebaya")) ?>"
+                        width="80" height="90"
                         alt="<?= e($k["nama_produk"]) ?>"
                       />
                     </td>
@@ -261,21 +400,8 @@ foreach ($daftar_nota as $n) {
                   <td rowspan="<?= $jml_baris ?>" class="nowrap"><?= tgl($info["tgl_mulai_sewa"]) ?></td>
                   <td rowspan="<?= $jml_baris ?>" class="nowrap"><?= tgl($info["tgl_pengembalian"]) ?></td>
                   <td rowspan="<?= $jml_baris ?>">
-                    <!-- Admin ganti status -> otomatis tersimpan ke database -->
-                    <form method="post" action="kelola_transaksi.php" class="form-aksi">
-                      <input type="hidden" name="aksi" value="status" />
-                      <input type="hidden" name="id" value="<?= $id ?>" />
-                      <select
-                        class="pilih-status"
-                        name="status"
-                        aria-label="Status pembayaran <?= $kode ?>"
-                        onchange="this.form.submit()"
-                      >
-                        <?php foreach (["Belum Bayar", "DP 50%", "Lunas"] as $s): ?>
-                          <option value="<?= e($s) ?>" <?= $info["status_pemesanan"] === $s ? "selected" : "" ?>><?= e($s) ?></option>
-                        <?php endforeach; ?>
-                      </select>
-                    </form>
+                    <!-- Status pembayaran hanya ditampilkan (diubah lewat halaman Edit) -->
+                    <span class="badge <?= kelas_badge_bayar($info["status_pemesanan"]) ?>"><?= e($info["status_pemesanan"]) ?></span>
                   </td>
                   <td rowspan="<?= $jml_baris ?>">
                     <?php foreach ($nota_ini as $n): ?>
@@ -307,14 +433,12 @@ foreach ($daftar_nota as $n) {
                       <a class="btn-ikon bahaya" href="#hapus-<?= $id ?>" title="Hapus" aria-label="Hapus <?= $kode ?>">
                         <svg class="ikon" aria-hidden="true"><use href="#i-trash" /></svg>
                       </a>
-                      <!-- Konfirmasi: memajukan status kebaya (Belum Diambil -> Berlangsung -> Selesai) -->
-                      <form method="post" action="kelola_transaksi.php" class="form-aksi">
-                        <input type="hidden" name="aksi" value="konfirmasi" />
-                        <input type="hidden" name="id" value="<?= $id ?>" />
-                        <button type="submit" class="btn-ikon utama" title="Konfirmasi (maju ke status kebaya berikutnya)" aria-label="Konfirmasi <?= $kode ?>">
-                          <svg class="ikon" aria-hidden="true"><use href="#i-cek" /></svg>
-                        </button>
-                      </form>
+                      <?php if ($bisa_selesai): ?>
+                      <!-- Muncul hanya kalau sudah Lunas: buka popup "Apakah kebaya sudah dikembalikan?" -->
+                      <a class="btn-ikon utama" href="#selesai-<?= $id ?>" title="Konfirmasi kebaya sudah dikembalikan" aria-label="Konfirmasi pengembalian <?= $kode ?>">
+                        <svg class="ikon" aria-hidden="true"><use href="#i-cek" /></svg>
+                      </a>
+                      <?php endif; ?>
                     </div>
                   </td>
                   <?php endif; ?>
@@ -326,6 +450,30 @@ foreach ($daftar_nota as $n) {
         </div>
       </section>
     </main>
+
+    <!-- Popup "Konfirmasi Data": muncul di tengah halaman, latar jadi lebih gelap -->
+    <?php foreach ($transaksi as $id => $t): ?>
+      <?php if (!bisa_selesai_transaksi($t["info"], $t["detail"])) continue; ?>
+    <div class="modal-overlay redup" id="selesai-<?= $id ?>">
+      <a class="modal-latar" href="#" aria-label="Tutup popup"></a>
+      <div class="modal modal-konfirmasi" role="dialog" aria-modal="true" aria-labelledby="judul-selesai-<?= $id ?>">
+        <a class="modal-tutup" href="#" aria-label="Tutup">
+          <svg class="ikon" width="24" height="24" aria-hidden="true"><use href="#i-x" /></svg>
+        </a>
+        <span class="modal-ikon">
+          <svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4" /></svg>
+        </span>
+        <h2 id="judul-selesai-<?= $id ?>">Konfirmasi Data</h2>
+        <p>Apakah kebaya sudah dikembalikan?</p>
+        <hr />
+        <form method="post" action="kelola_transaksi.php">
+          <input type="hidden" name="aksi" value="selesai" />
+          <input type="hidden" name="id" value="<?= $id ?>" />
+          <button type="submit" class="btn btn-utama modal-submit">Submit</button>
+        </form>
+      </div>
+    </div>
+    <?php endforeach; ?>
 
     <!-- Popup konfirmasi hapus: satu popup untuk tiap transaksi -->
     <?php foreach ($transaksi as $id => $t): ?>

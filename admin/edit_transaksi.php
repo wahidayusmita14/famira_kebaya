@@ -3,6 +3,108 @@
 require "../config.php";
 require "fungsi.php";
 
+// ===== Fungsi bantu: nama warna, warna color picker, dan foto kebaya =====
+// Supaya tampil sama seperti halaman Kelola Kebaya. Kolom warna di database berisi "Nama|#KODEHEX".
+if (!function_exists("pecah_warna_kebaya")) {
+
+    // Lokasi foto kebaya (sama dengan yang dipakai halaman Kelola Kebaya)
+    define("FOLDER_KEBAYA_FS", __DIR__ . "/../assets/img/kebaya/");   // lokasi di server
+    define("FOLDER_KEBAYA_URL", "../assets/img/kebaya/");             // alamat untuk tag <img>
+
+    /* Kolom warna di database berisi "Nama|#KODEHEX", contoh: "Merah|#800000".
+     * Fungsi ini memisahkannya menjadi array: [0] = nama warna, [1] = kode hex. */
+    function pecah_warna_kebaya($tersimpan) {
+        $s = trim((string) $tersimpan);
+
+        // Data lama: hanya kode hex
+        if (preg_match('/^#[0-9a-fA-F]{6}$/', $s)) {
+            return [nama_terdekat_kebaya($s), strtoupper($s)];
+        }
+
+        // Data baru: Nama|#KODEHEX
+        $pos = strrpos($s, "|");
+        if ($pos !== false) {
+            $nama = trim(substr($s, 0, $pos));
+            $hex  = substr($s, $pos + 1);
+            if ($nama !== "" && preg_match('/^#[0-9a-fA-F]{6}$/', $hex)) {
+                return [$nama, strtoupper($hex)];
+            }
+        }
+
+        // Data lama berupa nama biasa (mis. "Merah"): pakai pemetaan warna lama bila ada
+        $hex = "#CCCCCC";
+        if (function_exists("hex_warna")) {
+            $h = hex_warna($s);
+            if (is_string($h) && preg_match('/^#[0-9a-fA-F]{6}$/', $h)) {
+                $hex = strtoupper($h);
+            }
+        }
+        if ($s === "") {
+            $s = "-";
+        }
+        return [$s, $hex];
+    }
+
+    function nama_warna_kebaya($tersimpan) {
+        $bagian = pecah_warna_kebaya($tersimpan);
+        return $bagian[0];
+    }
+
+    function hex_warna_kebaya($tersimpan) {
+        $bagian = pecah_warna_kebaya($tersimpan);
+        return $bagian[1];
+    }
+
+    /* Menebak nama warna dari kode hex (hanya untuk data lama yang belum punya nama). */
+    function nama_terdekat_kebaya($hex) {
+        $daftar = [
+            "Hitam" => "#000000", "Putih" => "#FFFFFF", "Abu-abu" => "#808080", "Merah" => "#E53935",
+            "Maroon" => "#800000", "Merah Muda" => "#FF8FB8", "Pink" => "#FF4D94", "Fuchsia" => "#C2185B",
+            "Oranye" => "#FB8C00", "Kuning" => "#FDD835", "Emas" => "#D4AF37", "Krem" => "#F5E6C8",
+            "Coklat" => "#6D4C41", "Hijau" => "#43A047", "Hijau Muda" => "#88FB54", "Hijau Tua" => "#1B5E20",
+            "Tosca" => "#00A8A0", "Biru" => "#1E66F5", "Biru Muda" => "#90C3FE", "Navy" => "#0D1B4C",
+            "Ungu" => "#7B1FA2", "Lavender" => "#C9A8F0", "Peach" => "#FFCBA4", "Salem" => "#FA8072",
+        ];
+        $r = hexdec(substr($hex, 1, 2));
+        $g = hexdec(substr($hex, 3, 2));
+        $b = hexdec(substr($hex, 5, 2));
+        $terbaik = "Hitam";
+        $terkecil = 999999999;
+        foreach ($daftar as $nama => $h) {
+            $r2 = hexdec(substr($h, 1, 2));
+            $g2 = hexdec(substr($h, 3, 2));
+            $b2 = hexdec(substr($h, 5, 2));
+            $rata = ($r + $r2) / 2;
+            $jarak = (2 + $rata / 256) * ($r - $r2) * ($r - $r2)
+                   + 4 * ($g - $g2) * ($g - $g2)
+                   + (2 + (255 - $rata) / 256) * ($b - $b2) * ($b - $b2);
+            if ($jarak < $terkecil) {
+                $terkecil = $jarak;
+                $terbaik = $nama;
+            }
+        }
+        return $terbaik;
+    }
+
+    /* Alamat foto kebaya. Foto dicari di folder foto Kelola Kebaya dulu;
+     * kalau tidak ada, dicari di folder lama (FOLDER_PRODUK); kalau tetap tidak ada, pakai gambar pengganti. */
+    function url_foto_kebaya($nama, $cadangan) {
+        $nama = basename((string) $nama);
+        if ($nama === "" || $nama === ".") {
+            return $cadangan;
+        }
+        if (is_file(FOLDER_KEBAYA_FS . $nama)) {
+            return FOLDER_KEBAYA_URL . rawurlencode($nama);
+        }
+        if (defined("FOLDER_PRODUK") && function_exists("file_url")) {
+            return file_url($nama, FOLDER_PRODUK, $cadangan);
+        }
+        return $cadangan;
+    }
+
+}
+
+
 $id = (int)(isset($_GET["id"]) ? $_GET["id"] : 0);
 
 // Data transaksi + pelanggan
@@ -48,15 +150,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             alamat       = '" . esc($conn, $alamat) . "'
             WHERE id_pelanggan = " . (int)$t["id_pelanggan"]);
 
-        // 2. Detail kebaya (hanya yang statusnya masih "Belum Diambil")
+        // 2. Detail kebaya (bisa diedit selama statusnya belum "Selesai")
         $kebaya_post = isset($_POST["kebaya"]) ? $_POST["kebaya"] : [];
         foreach ($kebaya_post as $id_detail => $isi) {
             $id_detail = (int)$id_detail;
-            $d = ambil_satu($conn, "SELECT d.id_detail, d.status_kebaya, v.id_produk
+            $d = ambil_satu($conn, "SELECT d.id_detail, d.status_kebaya, d.id_varian, d.jumlah, v.id_produk
                 FROM detail_pemesanan d
                 JOIN varian_produk v ON v.id_varian = d.id_varian
                 WHERE d.id_detail = $id_detail AND d.id_pemesanan = $id");
-            if (!$d || $d["status_kebaya"] !== "Belum Diambil") continue;
+            if (!$d || $d["status_kebaya"] === "Selesai") continue;
 
             $jumlah = max(1, (int)($isi["jumlah"] ?? 1));
             $warna  = $isi["warna"] ?? "";
@@ -67,7 +169,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 WHERE id_produk = " . (int)$d["id_produk"] . "
                 AND warna = '" . esc($conn, $warna) . "'
                 AND ukuran = '" . esc($conn, $ukuran) . "'");
-            if (!$v) throw new Exception("Kombinasi warna $warna ukuran $ukuran tidak tersedia untuk kebaya ini.");
+            if (!$v) throw new Exception("Kombinasi warna " . nama_warna_kebaya($warna) . " ukuran $ukuran tidak tersedia untuk kebaya ini.");
+
+            // Kebaya yang sedang disewa ("Berlangsung") sudah mengurangi stok tersedia,
+            // jadi stok varian lama dikembalikan dulu, lalu stok varian baru dikurangi.
+            if ($d["status_kebaya"] === "Berlangsung") {
+                $varian_lama  = (int)$d["id_varian"];
+                $varian_baru  = (int)$v["id_varian"];
+                $jumlah_lama  = (int)$d["jumlah"];
+
+                mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia + $jumlah_lama WHERE id_varian = $varian_lama");
+                $cek = ambil_satu($conn, "SELECT stok_tersedia FROM varian_produk WHERE id_varian = $varian_baru");
+                if (!$cek || (int)$cek["stok_tersedia"] < $jumlah) throw new Exception("Stok kebaya tidak cukup untuk perubahan ini (tersedia: " . (int)$cek["stok_tersedia"] . ").");
+                mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia - $jumlah WHERE id_varian = $varian_baru");
+            }
 
             mysqli_query($conn, "UPDATE detail_pemesanan SET
                 id_varian = " . (int)$v["id_varian"] . ",
@@ -135,7 +250,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
       href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="transaksi.css" />
+    <link rel="stylesheet" href="transaksi.css?v=<?= (int) @filemtime(__DIR__ . "/transaksi.css") ?>" />
   </head>
   <body>
     <?php sprite_ikon(); include "sidebar.php"; ?>
@@ -185,7 +300,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
             <div class="kotak-status">
               <label for="status">Status Transaksi *</label>
               <select class="isian" id="status" name="status" required>
-                <?php foreach (["Belum Bayar", "DP 50%", "Lunas"] as $s): ?>
+                <?php foreach (["Belum Bayar", "DP 50%", "Lunas", "Menunggu Konfirmasi", "Gagal"] as $s): ?>
                   <option value="<?= e($s) ?>" <?= $t["status_pemesanan"] === $s ? "selected" : "" ?>><?= e($s) ?></option>
                 <?php endforeach; ?>
               </select>
@@ -255,7 +370,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
                   <label for="dp">Uang Muka (DP)</label>
                   <div class="rupiah">
                     <span>Rp</span
-                    ><input class="isian" id="dp" name="dp" type="number" inputmode="numeric" min="0" step="1000" value="<?= (int)$t["total_dp"] ?>" />
+                    ><input class="isian" id="dp" name="dp" type="number" inputmode="numeric" min="0" step="1" value="<?= (int)$t["total_dp"] ?>" />
                   </div>
                 </div>
                 <div class="field">
@@ -265,7 +380,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
               </div>
               <p class="catatan">
                 <svg class="ikon" aria-hidden="true"><use href="#i-info" /></svg>
-                <span>DP diisi bebas hanya saat status "DP 50%" (otomatis 50% dari total: <b id="teks-total"><?= rupiah($t["total_harga"]) ?></b>). Status "Lunas" = DP penuh, "Belum Bayar" = DP 0.</span>
+                <span>DP diisi bebas hanya saat status "DP 50%" (otomatis 50% dari total: <b id="teks-total"><?= rupiah($t["total_harga"]) ?></b>). Status "Lunas" = DP penuh, "Belum Bayar" = DP 0. "Menunggu Konfirmasi" dan "Gagal" tidak mengubah DP.</span>
               </p>
             </section>
           </div>
@@ -289,7 +404,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
 
             <?php foreach ($detail as $no => $d): ?>
               <?php
-                $bisa_edit = ($d["status_kebaya"] === "Belum Diambil");
+                $bisa_edit = ($d["status_kebaya"] !== "Selesai");   // "Selesai" dikunci karena stok sudah dikembalikan
                 $nonaktif  = $bisa_edit ? "" : "disabled";
                 $idd = (int)$d["id_detail"];
 
@@ -299,7 +414,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
               ?>
               <article class="item">
                 <span class="nomor-bulat"><?= $no + 1 ?></span>
-                <img src="<?= e(file_url($d["gambar"], FOLDER_PRODUK, "https://placehold.co/100x100?text=Kebaya")) ?>" width="100" height="100" alt="<?= e($d["nama_produk"]) ?>" />
+                <img src="<?= e(url_foto_kebaya($d["gambar"], "https://placehold.co/100x100?text=Kebaya")) ?>" width="100" height="100" alt="<?= e($d["nama_produk"]) ?>" />
                 <div class="item-isi">
                   <div class="field lebar2">
                     <label>Nama Kebaya</label>
@@ -307,11 +422,15 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
                   </div>
                   <div class="field">
                     <label for="warna-<?= $idd ?>">Warna</label>
-                    <select class="isian besar" id="warna-<?= $idd ?>" name="kebaya[<?= $idd ?>][warna]" <?= $nonaktif ?>>
-                      <?php foreach ($daftar_warna as $w): ?>
-                        <option value="<?= e($w["warna"]) ?>" <?= $w["warna"] === $d["warna"] ? "selected" : "" ?>><?= e($w["warna"]) ?></option>
-                      <?php endforeach; ?>
-                    </select>
+                    <!-- Pilih nama warna; bulatan di kanan menampilkan warna dari color picker -->
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <select class="isian besar pilih-warna" id="warna-<?= $idd ?>" name="kebaya[<?= $idd ?>][warna]" data-titik="titik-<?= $idd ?>" style="flex: 1; min-width: 0" <?= $nonaktif ?>>
+                        <?php foreach ($daftar_warna as $w): ?>
+                          <option value="<?= e($w["warna"]) ?>" data-hex="<?= e(hex_warna_kebaya($w["warna"])) ?>" <?= $w["warna"] === $d["warna"] ? "selected" : "" ?>><?= e(nama_warna_kebaya($w["warna"])) ?></option>
+                        <?php endforeach; ?>
+                      </select>
+                      <span class="titik" id="titik-<?= $idd ?>" style="--w: <?= e(hex_warna_kebaya($d["warna"])) ?>; display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 50%; background-color: <?= e(hex_warna_kebaya($d["warna"])) ?>; border: 1px solid rgba(0, 0, 0, 0.15)"></span>
+                    </div>
                   </div>
                   <div class="field">
                     <label for="ukuran-<?= $idd ?>">Ukuran</label>
@@ -341,6 +460,8 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
                   </div>
                   <?php if (!$bisa_edit): ?>
                     <p class="ket-kecil">Kebaya ini sudah berstatus "<?= e($d["status_kebaya"]) ?>", jadi tidak bisa diubah.</p>
+                  <?php elseif ($d["status_kebaya"] === "Berlangsung"): ?>
+                    <p class="ket-kecil">Kebaya ini sedang disewa. Jika warna, ukuran, atau jumlahnya diubah, stok kebaya ikut disesuaikan.</p>
                   <?php endif; ?>
                 </div>
               </article>
@@ -389,9 +510,9 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
           dp.value = total;
         } else if (status.value === "Belum Bayar") {
           dp.value = 0;
-        } else if (dariStatus || !(parseInt(dp.value) > 0)) {
+        } else if (status.value === "DP 50%" && (dariStatus || !(parseInt(dp.value) > 0))) {
           dp.value = Math.floor(total / 2);
-        }
+        }   // "Menunggu Konfirmasi" dan "Gagal": DP tidak diubah
         if (parseInt(dp.value) > total) dp.value = total;
 
         dp.readOnly = status.value !== "DP 50%";
@@ -404,6 +525,20 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
         i.addEventListener("input", function () { hitung(false); });
       });
       hitung(false);
+
+      // Bulatan warna ikut berubah saat pilihan warna diganti (dan sesuai pilihan saat halaman dibuka)
+      document.querySelectorAll(".pilih-warna").forEach(function (pilih) {
+        function ubahTitik() {
+          var opsi = pilih.options[pilih.selectedIndex];
+          var titik = document.getElementById(pilih.dataset.titik);
+          if (!opsi || !titik || !opsi.dataset.hex) return;
+          titik.style.setProperty("--w", opsi.dataset.hex);
+          titik.style.backgroundColor = opsi.dataset.hex;
+        }
+        pilih.addEventListener("change", ubahTitik);
+        pilih.addEventListener("input", ubahTitik);
+        ubahTitik();
+      });
     </script>
   </body>
 </html>
