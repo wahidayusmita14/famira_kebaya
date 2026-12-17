@@ -818,13 +818,38 @@ if ($resultStok) {
         margin-top: 8px;
       }
       .kebaya-modal__cart {
-        border: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid #b97884;
+        border-radius: 50%;
         background: #c58b94;
         color: #fff;
-        border-radius: 50%;
-        width: 26px;
-        height: 26px;
-        font-size: 12px;
+        cursor: pointer;
+        position: relative;
+        z-index: 20;
+        visibility: visible;
+        opacity: 1;
+        box-shadow: 0 2px 4px rgba(120, 70, 80, .2);
+      }
+      .kebaya-modal__cart svg {
+        display: block;
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;
+      }
+      .kebaya-modal__cart:hover {
+        background: #a96c79;
+        transform: translateY(-1px);
       }
       .kebaya-modal__submit {
         min-width: 82px;
@@ -985,6 +1010,7 @@ if ($resultStok) {
           font-size: 15px;
         }
       }
+
 
       /* ===== Responsive ===== */
       @media (max-width: 1100px) {
@@ -1164,7 +1190,12 @@ if ($resultStok) {
                 id="modalCart"
                 aria-label="Tambahkan ke keranjang"
               >
-                🛒</button
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.5L21 8H6"></path>
+                  <circle cx="10" cy="19" r="1.2"></circle>
+                  <circle cx="18" cy="19" r="1.2"></circle>
+                </svg>
+              </button
               ><button
                 class="kebaya-modal__submit"
                 type="button"
@@ -1657,35 +1688,78 @@ if ($resultStok) {
           }
         }
       });
-      function submitKebayaSelection() {
+      /* ===== Simpan pilihan dan pindah ke halaman Keranjang Multiple ===== */
+      const CART_STORAGE_KEY = "famira_cart_multiple_v1";
+      let cartItems = [];
+      try {
+        cartItems = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+        if (!Array.isArray(cartItems)) cartItems = [];
+      } catch (error) {
+        cartItems = [];
+      }
+
+      function saveCart() {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+      }
+
+      function addActiveProductToCart() {
         if (!activeSize) {
           showToast("Pilih ukuran terlebih dahulu.");
-          return;
+          return false;
         }
-        if (stockFor(activeProduct, activeProduct.colors[activeColor].name, activeSize) < activeQty) {
+        const selectedColor = activeProduct.colors[activeColor];
+        if (stockFor(activeProduct, selectedColor.name, activeSize) < activeQty) {
           showToast("Stok untuk warna dan ukuran ini tidak mencukupi.");
-          return;
+          return false;
         }
-        const selection = {
-          id: activeProduct.id,
-          variantId: (activeProduct.colors[activeColor].sizes.find(v => v.size === activeSize) || {}).id,
-          name: activeProduct.name,
-          color: activeProduct.colors[activeColor].name,
-          size: activeSize,
-          quantity: activeQty,
-        };
-        console.log("Kebaya dipilih:", selection);
-        closeKebayaModal();
-        showToast(
-          `${selection.name} (${selection.color}, ${selection.size}) × ${selection.quantity} dipilih.`,
+
+        const existing = cartItems.find(item =>
+          Number(item.id) === Number(activeProduct.id) &&
+          normalizeText(item.color) === normalizeText(selectedColor.name) &&
+          normalizeText(item.size) === normalizeText(activeSize)
         );
+
+        if (existing) {
+          const variant = selectedColor.sizes.find(v => normalizeText(v.size) === normalizeText(activeSize));
+          const stock = variant ? Number(variant.stock) : 0;
+          if (Number(existing.quantity) + activeQty > stock) {
+            showToast("Jumlah gabungan melebihi stok yang tersedia.");
+            return false;
+          }
+          existing.quantity = Number(existing.quantity) + activeQty;
+        } else {
+          const variant = selectedColor.sizes.find(v => normalizeText(v.size) === normalizeText(activeSize));
+          cartItems.push({
+            id: activeProduct.id,
+            variantId: variant ? variant.id : null,
+            name: activeProduct.name,
+            price: Number(activeProduct.price || 0),
+            days: Number(activeProduct.days || 3),
+            description: activeProduct.description || "Kebaya pilihan Famira.",
+            image: selectedColor.img,
+            color: selectedColor.name,
+            colorHex: selectedColor.hex,
+            size: activeSize,
+            quantity: Number(activeQty)
+          });
+        }
+        saveCart();
+        return true;
       }
-      document
-        .getElementById("modalConfirm")
-        .addEventListener("click", submitKebayaSelection);
-      document
-        .getElementById("modalCart")
-        .addEventListener("click", submitKebayaSelection);
+
+      // Ikon keranjang pada popup: simpan produk lalu buka halaman keranjang terpisah.
+      document.getElementById("modalCart").addEventListener("click", () => {
+        if (!addActiveProductToCart()) return;
+        closeKebayaModal();
+        window.location.href = "keranjang_multiple.php";
+      });
+
+      // Tombol Submit pada popup tetap menambahkan pilihan ke keranjang tanpa panel di Koleksi.
+      document.getElementById("modalConfirm").addEventListener("click", () => {
+        if (!addActiveProductToCart()) return;
+        closeKebayaModal();
+        showToast("Kebaya berhasil ditambahkan. Klik ikon keranjang untuk melihat keranjang.");
+      });
 
       grid.append(...PRODUCTS.map(renderCard));
     </script>
