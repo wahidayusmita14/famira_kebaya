@@ -1,23 +1,26 @@
-
 <?php
-// FOOTER FAMIRA KEBAYA
+// Footer bersama Famira Kebaya
 ?>
 
 <style>
-.famira-footer {
-    width: 100%;
-    background: #914d70;
+/* FOOTER: mengikuti halaman koleksi Famira */
+.footer {
+    background: var(--primary, #914d70);
     color: #fff;
-    padding: 80px 84px 70px;
-    font-family: 'Poppins', sans-serif;
+    padding: 70px 64px 55px;
+}
+
+.footer,
+.footer * {
     box-sizing: border-box;
 }
 
-.famira-footer * {
-    box-sizing: border-box;
+.footer a {
+    color: inherit;
+    text-decoration: none;
 }
 
-.famira-footer-inner {
+.footer__inner {
     max-width: 1272px;
     margin: 0 auto;
     display: grid;
@@ -25,188 +28,201 @@
     gap: 32px;
 }
 
-/* BRAND */
-.famira-footer-logo {
-    font-family: 'Carattere', cursive;
-    font-size: 36px;
-    font-weight: bold;
+.footer .logo {
     color: #fff;
-    white-space: nowrap;
+    font-size: 34px;
+    font-family: var(--font-serif, Georgia, serif);
+    font-weight: 700;
 }
 
-.famira-footer-desc {
-    margin-top: 22px;
-    font-family: 'Kapakana', cursive;
-    font-size: 26px;
-    line-height: 1.3;
-    padding-left: 40px;
-    white-space: nowrap;
+.footer__tag {
+    margin-top: 18px;
+    font-family: var(--font-serif, Georgia, serif);
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.5;
+    padding-left: 25px;
+    color: #f8e8ee;
 }
 
-/* SOCIAL */
-.famira-footer-social {
+.footer__social {
     display: flex;
     gap: 15px;
-    margin: 22px 0 0 102px;
-    align-items: center;
+    margin: 20px 0 0 80px;
 }
 
-.famira-footer-social a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.footer__social a {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
     color: #fff;
-    transition: .3s;
+    transition: transform .2s, color .2s;
 }
 
-.famira-footer-social a:hover {
+.footer__social a:hover {
     transform: translateY(-3px);
+    color: #ffd0d8;
 }
 
-.famira-footer-social svg {
-    width: 24px;
-    height: 24px;
-    fill: currentColor;
+.footer__social svg {
+    width: 23px;
+    height: 23px;
 }
 
-/* JUDUL */
-.famira-footer h3 {
-    font-size: 23px;
+.footer h3 {
+    font-size: 19px;
     font-weight: 600;
-    margin: 0 0 18px;
+    margin: 0 0 16px;
     color: #fff;
 }
 
-/* LIST */
-.famira-footer ul {
-    list-style: none;
+.footer ul {
     padding: 0;
     margin: 0;
 }
 
-.famira-footer li {
+.footer li {
     list-style: none;
-    font-size: 20px;
+    font-size: 15px;
     font-weight: 300;
-    margin-bottom: 12px;
-    line-height: 1.5;
+    margin-bottom: 11px;
+    color: #f7eaf0;
 }
 
-.famira-footer a {
-    color: #fff;
-    text-decoration: none;
+.footer li a {
     transition: padding-left .25s, color .25s;
 }
 
-.famira-footer li a:hover {
+.footer li a:hover {
     padding-left: 6px;
-    color: #ffd6d6;
+    color: #ffd0d8;
 }
 
-/* KONTAK */
-.famira-footer-contact li {
+.footer .contact li {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    align-items: flex-start;
+    gap: 10px;
     font-weight: 300;
 }
 
-.famira-footer-contact svg {
-    width: 18px;
-    height: 18px;
+.footer .contact svg {
+    width: 17px;
+    height: 17px;
     flex: none;
+    margin-top: 3px;
 }
 
-/* RESPONSIVE */
-@media(max-width: 900px) {
-    .famira-footer {
-        padding: 55px 30px;
+.footer-bottom {
+    max-width: 1272px;
+    margin: 30px auto 0;
+    padding-top: 17px;
+    border-top: 1px solid #ffffff35;
+    text-align: center;
+    font-size: 12px;
+    color: #f2dce5;
+}
+
+@keyframes riseIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1100px) {
+    .footer__inner {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .footer {
+        padding: 48px 23px 28px;
     }
 
-    .famira-footer-inner {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 35px;
+    .footer__inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 27px 18px;
     }
 
-    .famira-footer-desc {
-        padding-left: 0;
+    .footer .logo {
+        font-size: 23px;
+    }
+
+    .footer__tag {
+        font-size: 13px;
+        padding-left: 5px;
+    }
+
+    .footer__social {
+        margin-left: 30px;
+    }
+
+    .footer h3 {
+        font-size: 15px;
+    }
+
+    .footer li {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 420px) {
+    .footer__inner {
+        grid-template-columns: 1fr;
+    }
+
+    .footer__tag {
         white-space: normal;
     }
-
-    .famira-footer-social {
-        margin-left: 0;
-    }
 }
 
-@media(max-width: 500px) {
-    .famira-footer-inner {
-        grid-template-columns: 1fr;
-        gap: 28px;
-    }
-
-    .famira-footer-logo {
-        font-size: 32px;
-    }
-
-    .famira-footer-desc {
-        font-size: 22px;
-    }
-
-    .famira-footer h3 {
-        font-size: 20px;
-    }
-
-    .famira-footer li {
-        font-size: 16px;
+@media (prefers-reduced-motion: reduce) {
+    .footer *,
+    .footer *::before,
+    .footer *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
 }
 </style>
 
-<footer class="famira-footer">
+<footer class="footer">
+    <div class="footer__inner">
 
-    <div class="famira-footer-inner">
-
-        <!-- BRAND -->
         <div>
-            <div class="famira-footer-logo">
-                FAMIRA~KEBAYA
-            </div>
-
-            <p class="famira-footer-desc">
-                Rawat budaya tetap indah,<br>
-                tampilkan elegansi dalam setiap langkah.
+            <div class="logo">FAMIRA_KEBAYA</div>
+            <p class="footer__tag">
+                Tradisi dalam setiap langkah,<br>
+                Elegansi dalam penampilan.
             </p>
 
-            <div class="famira-footer-social">
-
+            <div class="footer__social">
                 <a href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
-                   target="_blank" rel="noopener noreferrer"
-                   aria-label="Instagram">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
+                   target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="5"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/>
                     </svg>
                 </a>
 
                 <a href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&amp;sender_device=pc"
-                   target="_blank" rel="noopener noreferrer"
-                   aria-label="TikTok">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M19.6 7.2a6.8 6.8 0 0 1-4.2-1.5v9.1a6.3 6.3 0 1 1-6.3-6.3c.4 0 .8 0 1.2.1v3.4a3 3 0 1 0 1.8 2.8V2h3.3a6.8 6.8 0 0 0 4.2 5.2z"/>
+                   target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M14 3v11a3.5 3.5 0 1 1-3.5-3.5v-2.2A5.7 5.7 0 1 0 16.2 14V8.6a6.5 6.5 0 0 0 4 1.3V7.6A4.3 4.3 0 0 1 16.2 3z"/>
                     </svg>
                 </a>
 
-                <a href="https://www.youtube.com/@FAMIRA-tech"
-                   target="_blank" rel="noopener noreferrer"
-                   aria-label="YouTube">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M23 7a3 3 0 0 0-2.1-2.1C19 4.4 12 4.4 12 4.4s-7 0-8.9.5A3 3 0 0 0 1 7a31 31 0 0 0-.5 5 31 31 0 0 0 .5 5 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5A3 3 0 0 0 23 17a31 31 0 0 0 .5-5 31 31 0 0 0-.5-5zM9.6 15.5v-7l6 3.5z"/>
+                <a href="https://wa.me/6285700751234"
+                   target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 20l1.2-4A8 8 0 1 1 8 18.8z"/>
+                        <path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z" fill="currentColor" stroke="none"/>
                     </svg>
                 </a>
-
             </div>
         </div>
 
-        <!-- NAVIGASI -->
         <div>
             <h3>Navigasi</h3>
             <ul>
@@ -218,38 +234,47 @@
             </ul>
         </div>
 
-        <!-- LAYANAN -->
         <div>
             <h3>Layanan Kami</h3>
             <ul>
-                <li>Koleksi terawat</li>
-                <li>Ukuran lengkap</li>
-                <li>Proses mudah</li>
-                <li>Pelayanan ramah</li>
+                <li><a href="koleksi.php">Koleksi terawat</a></li>
+                <li><a href="cara_sewa.php">Ukuran lengkap</a></li>
+                <li><a href="cara_sewa.php">Proses mudah</a></li>
+                <li><a href="kontak.php">Pelayanan ramah</a></li>
             </ul>
         </div>
 
-        <!-- KONTAK -->
-        <div class="famira-footer-contact">
+        <div class="contact">
             <h3>Hubungi Kami</h3>
             <ul>
                 <li>
-                    <span>☎</span>
-                    <a href="tel:+6285700751234">+62 857-0075-1234</a>
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6.6 3.5 9.3 3l1.6 4-1.8 1.3a11 11 0 0 0 5.6 5.6L16 12l4 1.6-.5 2.7A2.5 2.5 0 0 1 17 18.5 14.5 14.5 0 0 1 5.5 7 2.5 2.5 0 0 1 6.6 3.5z"/>
+                    </svg>
+                    <a href="https://wa.me/6285700751234" target="_blank" rel="noopener noreferrer">+62 857-0075-1234</a>
                 </li>
 
                 <li>
-                    <span>✉</span>
-                    <a href="mailto:famiraa@gmail.com">famiraa@gmail.com</a>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="2.5" y="5" width="19" height="14" rx="1.5"/>
+                        <path d="m3 6 9 7 9-7"/>
+                    </svg>
+                    <a href="mailto:famiraaa334@gmail.com">famiraa334@gmail.com</a>
                 </li>
 
                 <li>
-                    <span>📍</span>
-                    <span>Jl. Basuki Rahmat 02</span>
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+                    </svg>
+                    <a href="https://www.google.com/maps/search/?api=1&amp;query=Jl.%20Basuki%20Rahmat%20No.%202%2C%20Batang"
+                       target="_blank" rel="noopener noreferrer">Jl. Basuki Rahmat No. 2</a>
                 </li>
             </ul>
         </div>
 
     </div>
 
+    <div class="footer-bottom">
+        © 2026 Famira Kebaya. Semua hak dilindungi.
+    </div>
 </footer>
