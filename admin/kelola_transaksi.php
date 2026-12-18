@@ -47,7 +47,7 @@ if (!function_exists("pecah_warna_kebaya")) {
 
     function nama_warna_kebaya($tersimpan) {
         $bagian = pecah_warna_kebaya($tersimpan);
-        return $bagian[0];
+        return $bagian[1];   // yang ditampilkan = kode warna (#RRGGBB), bukan nama
     }
 
     function hex_warna_kebaya($tersimpan) {
@@ -255,7 +255,7 @@ foreach ($baris as $b) {
 
 // ---------- 3. Nota terakhir tiap transaksi ----------
 $nota = [];
-$daftar_nota = ambil_semua($conn, "SELECT pb.id_pemesanan, n.jenis_nota, n.file_nota
+$daftar_nota = ambil_semua($conn, "SELECT pb.id_pemesanan, n.id_nota, n.jenis_nota, n.file_nota
     FROM nota n
     JOIN pembayaran pb ON pb.id_pembayaran = n.id_pembayaran
     ORDER BY n.id_nota ASC");
@@ -405,7 +405,7 @@ foreach ($daftar_nota as $n) {
                   </td>
                   <td rowspan="<?= $jml_baris ?>">
                     <?php foreach ($nota_ini as $n): ?>
-                      <a class="nota" href="<?= e(file_url($n["file_nota"], FOLDER_NOTA)) ?>" target="_blank" rel="noopener">
+                      <a class="nota" href="nota.php?id=<?= (int)$n["id_nota"] ?>" target="_blank" rel="noopener">
                         <svg class="ikon" aria-hidden="true"><use href="#i-file" /></svg><?= $n["jenis_nota"] === "Pelunasan" ? "Nota Lunas" : "Nota DP" ?>
                       </a>
                     <?php endforeach; ?>

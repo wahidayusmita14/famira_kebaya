@@ -52,6 +52,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
+/* Stok tersedia = stok total dikurangi kebaya yang sudah dipesan (belum Selesai/dikembalikan, pesanan tidak Gagal).
+ * Jadi stok langsung berkurang begitu ada pemesanan dan bertambah lagi saat kebaya dikembalikan. */
+const SQL_STOK_TERSEDIA = "GREATEST(0, v.stok_total - COALESCE((
+        SELECT SUM(d.jumlah) FROM detail_pemesanan d
+        JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
+        WHERE d.id_varian = v.id_varian AND d.status_kebaya <> 'Selesai' AND o.status_pemesanan <> 'Gagal'), 0))";
+
 $perHal = 10;
 $hal = max(1, (int) ($_GET["hal"] ?? 1));
 $maksHal = 1; $baris = []; $galat = false;
@@ -59,12 +66,12 @@ $totalKoleksi = 0; $totalStok = 0;
 
 try {
     $totalKoleksi = (int) $conn->query("SELECT COUNT(*) FROM produk")->fetch_row()[0];
-    $totalStok    = (int) $conn->query("SELECT COALESCE(SUM(stok_tersedia), 0) FROM varian_produk")->fetch_row()[0];
+    $totalStok    = (int) $conn->query("SELECT COALESCE(SUM(" . SQL_STOK_TERSEDIA . "), 0) FROM varian_produk v")->fetch_row()[0];
     $totalVarian  = (int) $conn->query("SELECT COUNT(*) FROM varian_produk")->fetch_row()[0];
     $maksHal = max(1, (int) ceil($totalVarian / $perHal));
     $hal = min($hal, $maksHal);
     $offset = ($hal - 1) * $perHal;
-    $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, v.stok_tersedia AS stok, p.nama_produk, p.harga_sewa, p.gambar AS foto
+    $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, " . SQL_STOK_TERSEDIA . " AS stok, p.nama_produk, p.harga_sewa, p.gambar AS foto
                            FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk
                            ORDER BY v.id_varian LIMIT $perHal OFFSET $offset")->fetch_all(MYSQLI_ASSOC);
 } catch (Throwable $ex) {
