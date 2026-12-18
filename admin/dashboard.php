@@ -18,28 +18,9 @@ const BULAN_PENUH  = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "J
 const LABEL_UNTUNG = ["Jan", "Feb", "Mar", "Apr", "Mei", "Juni", "Juli", "Agust", "Sept", "Okt", "Nov", "Des"];
 const PALET        = ["#F84651", "#FCDF7E", "#76FF73", "#90C3FE", "#FDCFD7", "#FF89E5", "#B79CFF", "#FFB26B"];
 
-// Folder foto kebaya, dilihat dari folder admin. Dipakai kalau kolom `gambar` hanya berisi nama file.
-// Contoh: gambar = "kutubaru.jpg"  ->  ../uploads/kutubaru.jpg
-const FOLDER_GAMBAR = "../uploads/";
-
 function e($v): string
 {
     return htmlspecialchars((string) $v, ENT_QUOTES, "UTF-8");
-}
-
-// Mengubah isi kolom `gambar` menjadi alamat yang bisa dibuka browser
-function urlGambar(?string $g): string
-{
-    if ($g === null || $g === "") {
-        return "";
-    }
-    if (preg_match('#^(https?:)?//#', $g)) {      // sudah berupa alamat lengkap
-        return $g;
-    }
-    if (str_contains($g, "/")) {                    // sudah memuat folder, mis. "uploads/a.jpg"
-        return "../" . ltrim($g, "/");
-    }
-    return FOLDER_GAMBAR . $g;                      // hanya nama file
 }
 
 function tanggal(string $t): string
@@ -124,12 +105,7 @@ try {
                p.tgl_pengembalian, p.status_pemesanan,
                (SELECT SUM(d.jumlah) FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan) AS jumlah,
                (SELECT b.metode FROM pembayaran b WHERE b.id_pemesanan = p.id_pemesanan
-                ORDER BY b.id_pembayaran DESC LIMIT 1) AS metode,
-               (SELECT pr.gambar FROM detail_pemesanan dd
-                JOIN varian_produk vv ON vv.id_varian = dd.id_varian
-                JOIN produk pr        ON pr.id_produk = vv.id_produk
-                WHERE dd.id_pemesanan = p.id_pemesanan
-                ORDER BY dd.id_detail LIMIT 1) AS gambar
+                ORDER BY b.id_pembayaran DESC LIMIT 1) AS metode
         FROM pemesanan p
         JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
         ORDER BY p.tgl_pemesanan DESC, p.id_pemesanan DESC
@@ -144,7 +120,6 @@ try {
             "kembali" => tanggal($r["tgl_pengembalian"]),
             "status"  => $r["status_pemesanan"],
             "metode"  => $r["metode"] ? ucfirst($r["metode"]) : "Belum ada",
-            "gambar"  => urlGambar($r["gambar"]),
         ];
     }
 
@@ -272,13 +247,7 @@ $donat = "conic-gradient(from 90deg, " . implode(",", $irisan) . ")";
       <?php foreach ($transaksi as $no => $t): ?>
         <article class="transaksi">
           <span class="nomor"><?= $no + 1 ?></span>
-          <div class="foto">
-            <div>
-              <?= ikon("baju") ?>
-              <?php if ($t["gambar"]): ?><img src="<?= e($t["gambar"]) ?>" alt="Kebaya <?= e($t["kode"]) ?>" onerror="this.remove()"><?php endif ?>
-            </div>
-            <span><?= e($t["kode"]) ?></span>
-          </div>
+          <div class="foto"><div><?= ikon("baju") ?></div><span><?= e($t["kode"]) ?></span></div>
           <dl>
             <dt>Nama</dt><dd><?= e($t["nama"]) ?></dd>
             <dt>Jumlah</dt><dd><?= e($t["jumlah"]) ?></dd>
