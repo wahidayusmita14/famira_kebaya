@@ -43,11 +43,11 @@ function tokenValid() {
 }
 
 /* ===== Warna =====
- * Kolom varian_produk.warna menyimpan "<nama warna>|<#HEX>", contoh: "Putih|#FFFFFF".
- * Nama warna diketik sendiri oleh admin; kode HEX hanya dipakai untuk bulatan contoh warna.
- * Data lama yang isinya hanya "#HEX" tetap terbaca (namanya ditebak dari kode warnanya).
+ * Kolom varian_produk.warna kini hanya menyimpan kode warna dari color picker, contoh: "#FFFFFF".
+ * Admin tidak perlu mengetik nama warna. Data lama berformat "Putih|#FFFFFF" tetap terbaca,
+ * dan saat ditampilkan juga berupa kode "#FFFFFF".
  */
-function gabungWarna($nama, $hex) { return $nama . "|" . strtoupper($hex); }
+function gabungWarna($hex) { return strtoupper(trim((string) $hex)); }
 function rapikanNama($nama) {
     $r = preg_replace('/\s+/u', " ", trim((string) $nama));
     return $r === null ? trim((string) $nama) : $r;
@@ -62,9 +62,14 @@ function pecahWarna($tersimpan) {
     return [$s !== "" ? $s : namaWarnaTerdekat("#CCCCCC"), "#CCCCCC"];
 }
 function warnaAman($tersimpan) { return pecahWarna($tersimpan)[1]; }   // kode hex untuk bulatan warna
-function namaWarna($tersimpan) { return pecahWarna($tersimpan)[0]; }   // nama warna untuk ditampilkan
+function namaWarna($tersimpan) { return pecahWarna($tersimpan)[1]; }   // yang ditampilkan = kode hex (#RRGGBB)
 
-/** Pesan galat bila nama/kode warna dari form tidak valid; string kosong bila valid. */
+/** Pesan galat bila kode warna dari color picker tidak valid; string kosong bila valid. */
+function galatHex($hex) {
+    return preg_match('/^#[0-9A-F]{6}$/', (string) $hex) ? "" : "Warna tidak valid. Pilih warna dengan color picker.";
+}
+
+/** (Tidak dipakai lagi oleh form tambah/edit) Pesan galat bila nama/kode warna tidak valid. */
 function galatWarna($nama, $hex) {
     if ($nama === "" || !mb_check_encoding($nama, "UTF-8") || mb_strlen($nama) > MAKS_NAMA_WARNA)
         return "Nama warna wajib diisi, maksimal " . MAKS_NAMA_WARNA . " karakter.";
@@ -84,7 +89,7 @@ function batasKolomWarna($conn) {
     } catch (Throwable $ex) { error_log($ex->getMessage()); return 0; }
 }
 function pesanKolomWarna($batas) {
-    return "Kolom warna di database hanya muat $batas karakter. Jalankan sekali di phpMyAdmin: "
+    return "Kolom warna di database hanya muat $batas karakter (butuh minimal 7). Jalankan sekali di phpMyAdmin: "
          . "ALTER TABLE varian_produk MODIFY warna VARCHAR(40);";
 }
 /** Tebakan nama warna terdekat dari kode hex (hanya untuk data lama yang belum punya nama). */
@@ -263,7 +268,7 @@ $presetWarna = ["Hitam" => "#000000", "Putih" => "#FFFFFF", "Merah" => "#E53935"
 <h2 class="judul-form">Varian Kebaya</h2>
 <div class="baris-varian">
   <div class="isian">
-    <label class="label-teks" for="warnaNama">Warna</label>
+    <label class="label-teks" for="warnaNama">Warna (pilih dengan color picker)</label>
     <div class="cp" data-nilai="<?= e($hex) ?>">
       <input type="hidden" name="hex" value="<?= e($hex) ?>" class="cp-nilai">
       <div class="cp-baris">
@@ -271,7 +276,7 @@ $presetWarna = ["Hitam" => "#000000", "Putih" => "#FFFFFF", "Merah" => "#E53935"
           <span class="cp-contoh" style="background:<?= e($hex) ?>"></span>
           <?= ikonK("bawah") ?>
         </button>
-        <input type="text" id="warnaNama" name="warna" class="cp-nama" value="<?= e($nilai["warna"]) ?>" placeholder="Warna" maxlength="<?= MAKS_NAMA_WARNA ?>" autocomplete="off" required>
+        <input type="text" id="warnaNama" class="cp-nama cp-kode" value="<?= e($hex) ?>" readonly aria-label="Kode warna terpilih" title="Klik untuk memilih warna">
       </div>
       <div class="cp-pop" role="dialog" aria-label="Pilih contoh warna" hidden>
         <div class="cp-sv" tabindex="0" aria-label="Pilih kecerahan dan saturasi warna (gunakan tombol panah)"><i class="cp-sv-titik"></i></div>
@@ -426,23 +431,11 @@ function skripKebaya() {
     return /^#[0-9a-f]{6}$/i.test(t) ? [1, 3, 5].map(function (i) { return parseInt(t.substr(i, 2), 16); }) : null;
   }
 
-  /* Nama warna umum -> kode warna (huruf besar/kecil tidak berpengaruh) */
-  var WARNA_NAMA = {
-    "hitam": "#000000", "putih": "#FFFFFF", "abu-abu": "#808080", "abu": "#808080", "silver": "#C0C0C0",
-    "merah": "#E53935", "maroon": "#800000", "marun": "#800000",
-    "pink": "#FF4D94", "merah muda": "#FF8FB8", "fuchsia": "#C2185B",
-    "oranye": "#FB8C00", "orange": "#FB8C00", "kuning": "#FDD835", "emas": "#D4AF37", "gold": "#D4AF37",
-    "krem": "#F5E6C8", "cream": "#F5E6C8", "coklat": "#6D4C41", "cokelat": "#6D4C41",
-    "hijau": "#43A047", "hijau muda": "#88FB54", "hijau tua": "#1B5E20", "tosca": "#00A8A0",
-    "biru": "#1E66F5", "biru muda": "#90C3FE", "biru tua": "#0D1B4C", "navy": "#0D1B4C",
-    "ungu": "#7B1FA2", "lavender": "#C9A8F0", "peach": "#FFCBA4", "salem": "#FA8072"
-  };
-
   document.querySelectorAll(".cp").forEach(function (cp) {
     var nilai = cp.querySelector(".cp-nilai"), trigger = cp.querySelector(".cp-trigger"),
         pop = cp.querySelector(".cp-pop"), sv = cp.querySelector(".cp-sv"),
         titik = cp.querySelector(".cp-sv-titik"), hue = cp.querySelector(".cp-hue"),
-        contoh = cp.querySelectorAll(".cp-contoh");
+        contoh = cp.querySelectorAll(".cp-contoh"), kolomKode = cp.querySelector(".cp-kode");
     var hsv = rgbKeHsv.apply(null, bacaHex(nilai.value) || [204, 204, 204]);
 
     function tampil(awal) {
@@ -450,6 +443,7 @@ function skripKebaya() {
         var h = hex(hsvKeRgb(hsv[0], hsv[1], hsv[2]));
         nilai.value = h;
         contoh.forEach(function (c) { c.style.background = h; });
+        if (kolomKode) kolomKode.value = h;   // kolom kode ikut terisi otomatis
       }
       sv.style.setProperty("--h", hsv[0]);
       hue.value = Math.round(hsv[0]);
@@ -502,14 +496,8 @@ function skripKebaya() {
     document.addEventListener("pointerdown", function (ev) { if (!pop.hidden && !cp.contains(ev.target)) buka(false); });
     cp.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !pop.hidden) { buka(false); trigger.focus(); } });
 
-    /* Ketik nama warna (mis. "Biru") -> color picker otomatis ikut ke warna itu */
-    var kolomNama = cp.querySelector(".cp-nama");
-    if (kolomNama) {
-      kolomNama.addEventListener("input", function () {
-        var kode = WARNA_NAMA[kolomNama.value.replace(/\s+/g, " ").trim().toLowerCase()];
-        if (kode && atur(kode)) tampil();
-      });
-    }
+    /* Klik kolom kode -> buka color picker */
+    if (kolomKode) kolomKode.addEventListener("click", function () { buka(pop.hidden); });
 
     tampil(true);
   });

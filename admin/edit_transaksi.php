@@ -47,7 +47,7 @@ if (!function_exists("pecah_warna_kebaya")) {
 
     function nama_warna_kebaya($tersimpan) {
         $bagian = pecah_warna_kebaya($tersimpan);
-        return $bagian[0];
+        return $bagian[1];   // yang ditampilkan = kode warna (#RRGGBB), bukan nama
     }
 
     function hex_warna_kebaya($tersimpan) {

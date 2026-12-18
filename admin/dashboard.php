@@ -18,28 +18,9 @@ const BULAN_PENUH  = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "J
 const LABEL_UNTUNG = ["Jan", "Feb", "Mar", "Apr", "Mei", "Juni", "Juli", "Agust", "Sept", "Okt", "Nov", "Des"];
 const PALET        = ["#F84651", "#FCDF7E", "#76FF73", "#90C3FE", "#FDCFD7", "#FF89E5", "#B79CFF", "#FFB26B"];
 
-// Folder foto kebaya, dilihat dari folder admin. Dipakai kalau kolom `gambar` hanya berisi nama file.
-// Contoh: gambar = "kutubaru.jpg"  ->  ../uploads/kutubaru.jpg
-const FOLDER_GAMBAR = "../uploads/";
-
 function e($v): string
 {
     return htmlspecialchars((string) $v, ENT_QUOTES, "UTF-8");
-}
-
-// Mengubah isi kolom `gambar` menjadi alamat yang bisa dibuka browser
-function urlGambar(?string $g): string
-{
-    if ($g === null || $g === "") {
-        return "";
-    }
-    if (preg_match('#^(https?:)?//#', $g)) {      // sudah berupa alamat lengkap
-        return $g;
-    }
-    if (str_contains($g, "/")) {                    // sudah memuat folder, mis. "uploads/a.jpg"
-        return "../" . ltrim($g, "/");
-    }
-    return FOLDER_GAMBAR . $g;                      // hanya nama file
 }
 
 function tanggal(string $t): string
@@ -117,6 +98,20 @@ $kartu = [
     ["user", "Pelanggan",          hitung($conn, "pelanggan"),                 "Pelanggan terdaftar"],
 ];
 
+/* Alamat foto kebaya: dicari di folder foto Kelola Kebaya dulu, lalu folder lama. Kosong = pakai ikon baju. */
+function fotoKebayaDashboard($nama) {
+    $nama = trim((string) $nama);
+    if ($nama === "") return "";
+    if (strpos($nama, "/") !== false) {   // di database tersimpan path lengkap
+        return is_file(__DIR__ . "/../" . $nama) ? "../" . implode("/", array_map("rawurlencode", explode("/", $nama))) : "";
+    }
+    $nama = basename($nama);
+    foreach (["assets/img/kebaya/", "uploads/produk/"] as $folder) {
+        if (is_file(__DIR__ . "/../" . $folder . $nama)) return "../" . $folder . rawurlencode($nama);
+    }
+    return "";
+}
+
 try {
     // 6 transaksi terbaru
     $hasil = $conn->query("
@@ -125,11 +120,10 @@ try {
                (SELECT SUM(d.jumlah) FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan) AS jumlah,
                (SELECT b.metode FROM pembayaran b WHERE b.id_pemesanan = p.id_pemesanan
                 ORDER BY b.id_pembayaran DESC LIMIT 1) AS metode,
-               (SELECT pr.gambar FROM detail_pemesanan dd
-                JOIN varian_produk vv ON vv.id_varian = dd.id_varian
-                JOIN produk pr        ON pr.id_produk = vv.id_produk
-                WHERE dd.id_pemesanan = p.id_pemesanan
-                ORDER BY dd.id_detail LIMIT 1) AS gambar
+               (SELECT pr.gambar FROM detail_pemesanan d
+                JOIN varian_produk v ON v.id_varian = d.id_varian
+                JOIN produk pr ON pr.id_produk = v.id_produk
+                WHERE d.id_pemesanan = p.id_pemesanan ORDER BY d.id_detail LIMIT 1) AS gambar
         FROM pemesanan p
         JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
         ORDER BY p.tgl_pemesanan DESC, p.id_pemesanan DESC
@@ -144,7 +138,7 @@ try {
             "kembali" => tanggal($r["tgl_pengembalian"]),
             "status"  => $r["status_pemesanan"],
             "metode"  => $r["metode"] ? ucfirst($r["metode"]) : "Belum ada",
-            "gambar"  => urlGambar($r["gambar"]),
+            "foto"    => fotoKebayaDashboard($r["gambar"] ?? ""),
         ];
     }
 
@@ -224,7 +218,7 @@ $donat = "conic-gradient(from 90deg, " . implode(",", $irisan) . ")";
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Beranda | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="dashboard.css?v=<?= (int) @filemtime(__DIR__ . "/dashboard.css") ?>">
 </head>
 <body>
 
@@ -272,13 +266,7 @@ $donat = "conic-gradient(from 90deg, " . implode(",", $irisan) . ")";
       <?php foreach ($transaksi as $no => $t): ?>
         <article class="transaksi">
           <span class="nomor"><?= $no + 1 ?></span>
-          <div class="foto">
-            <div>
-              <?= ikon("baju") ?>
-              <?php if ($t["gambar"]): ?><img src="<?= e($t["gambar"]) ?>" alt="Kebaya <?= e($t["kode"]) ?>" onerror="this.remove()"><?php endif ?>
-            </div>
-            <span><?= e($t["kode"]) ?></span>
-          </div>
+          <div class="foto"><div style="overflow:hidden"><?php if ($t["foto"]): ?><img src="<?= e($t["foto"]) ?>" alt="Foto kebaya <?= e($t["kode"]) ?>" width="76" height="96" loading="lazy" style="display:block;width:100%;height:100%;max-width:100%;object-fit:cover;border-radius:10px"><?php else: ?><?= ikon("baju") ?><?php endif ?></div><span><?= e($t["kode"]) ?></span></div>
           <dl>
             <dt>Nama</dt><dd><?= e($t["nama"]) ?></dd>
             <dt>Jumlah</dt><dd><?= e($t["jumlah"]) ?></dd>

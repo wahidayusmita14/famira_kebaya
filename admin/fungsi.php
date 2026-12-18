@@ -111,11 +111,12 @@ function hex_warna($nama) {
 // ---------------------------------------------------------
 // NOTA OTOMATIS
 // Dipanggil setiap halaman kelola/detail dibuka. Untuk setiap pembayaran yang
-// sudah punya bukti_pembayaran tapi belum punya nota, sistem membuat 1 nota:
+// sudah punya bukti_pembayaran tapi belum punya nota, sistem mencatat 1 nota di tabel nota:
 //   - total bayar (sampai pembayaran ini) >= total harga  -> nota "Pelunasan"
 //   - kalau belum                                         -> nota "DP 50%"
-// Nota disimpan sebagai file HTML di folder FOLDER_NOTA (bisa diprint / Save as PDF),
-// lalu dicatat di tabel nota. Mengembalikan jumlah nota yang baru dibuat.
+// Isi nota TIDAK disimpan sebagai file. Nota dibuat langsung dari database setiap kali
+// dibuka lewat nota.php?id=<id_nota> (fungsi html_nota di bawah).
+// Mengembalikan jumlah nota yang baru dicatat.
 // ---------------------------------------------------------
 function buat_nota_otomatis($conn) {
     // Admin yang tercatat di nota: admin yang login, kalau tidak ada pakai admin pertama
@@ -125,9 +126,6 @@ function buat_nota_otomatis($conn) {
         if (!$a) return 0; // tabel admin kosong -> nota belum bisa dibuat
         $id_admin = (int)$a["id_admin"];
     }
-
-    $folder = __DIR__ . "/" . FOLDER_ROOT . FOLDER_NOTA;
-    if (!is_dir($folder)) mkdir($folder, 0777, true);
 
     $belum = ambil_semua($conn, "SELECT pb.*
         FROM pembayaran pb
@@ -141,68 +139,97 @@ function buat_nota_otomatis($conn) {
         $id_pemesanan = (int)$pb["id_pemesanan"];
         $id_bayar     = (int)$pb["id_pembayaran"];
 
-        $p = ambil_satu($conn, "SELECT p.*, pl.nama_lengkap, pl.no_hp, pl.alamat
-            FROM pemesanan p JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
-            WHERE p.id_pemesanan = $id_pemesanan");
+        $p = ambil_satu($conn, "SELECT total_harga FROM pemesanan WHERE id_pemesanan = $id_pemesanan");
         if (!$p) continue;
 
-        // Jumlah yang sudah dibayar sebelum pembayaran ini
         $s = ambil_satu($conn, "SELECT COALESCE(SUM(jumlah_bayar), 0) AS t FROM pembayaran
             WHERE id_pemesanan = $id_pemesanan AND id_pembayaran < $id_bayar");
         $terbayar = (int)$s["t"] + (int)$pb["jumlah_bayar"];
-        $sisa     = max(0, (int)$p["total_harga"] - $terbayar);
         $jenis    = ($terbayar >= (int)$p["total_harga"]) ? "Pelunasan" : "DP 50%";
 
-        $kebaya = ambil_semua($conn, "SELECT d.jumlah, d.harga_sewa, d.subtotal, pr.nama_produk, v.warna, v.ukuran
-            FROM detail_pemesanan d
-            JOIN varian_produk v ON v.id_varian = d.id_varian
-            JOIN produk pr ON pr.id_produk = v.id_produk
-            WHERE d.id_pemesanan = $id_pemesanan ORDER BY d.id_detail");
-
-        $kode     = kode_transaksi($id_pemesanan);
-        $no_nota  = "NOTA-" . $kode . "-" . $id_bayar;
-        $baris    = "";
-        foreach ($kebaya as $k) {
-            $baris .= "<tr><td>" . e($k["nama_produk"]) . " (" . e($k["warna"]) . ", " . e($k["ukuran"]) . ")</td>"
-                    . "<td class='r'>" . (int)$k["jumlah"] . "</td>"
-                    . "<td class='r'>" . rupiah($k["harga_sewa"]) . "</td>"
-                    . "<td class='r'>" . rupiah($k["subtotal"]) . "</td></tr>";
-        }
-
-        $html = "<!doctype html><html lang='id'><head><meta charset='UTF-8'>"
-            . "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-            . "<title>" . e($no_nota) . "</title>"
-            . "<style>body{font-family:Arial,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#222}"
-            . "h1{margin:0;color:#e0307f;font-size:24px}.judul{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e0307f;padding-bottom:12px}"
-            . ".jenis{padding:6px 14px;border:2px solid #e0307f;border-radius:8px;color:#e0307f;font-weight:bold}"
-            . "table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}th{background:#fde5f1}"
-            . ".r{text-align:right}.total td{font-weight:bold;border-bottom:0}.info td{border:0;padding:3px 0}"
-            . "button{padding:10px 20px;background:#e0307f;color:#fff;border:0;border-radius:8px;cursor:pointer}"
-            . "@media print{button{display:none}}</style></head><body>"
-            . "<div class='judul'><div><h1>FAMIRA KEBAYA</h1><div>Sewa Kebaya</div></div>"
-            . "<div class='jenis'>NOTA " . ($jenis === "Pelunasan" ? "LUNAS" : "DP 50%") . "</div></div>"
-            . "<table class='info'><tr><td>No. Nota</td><td>: " . e($no_nota) . "</td></tr>"
-            . "<tr><td>Tanggal Terbit</td><td>: " . tgl(date("Y-m-d")) . "</td></tr>"
-            . "<tr><td>ID Transaksi</td><td>: " . $kode . "</td></tr>"
-            . "<tr><td>Pelanggan</td><td>: " . e($p["nama_lengkap"]) . " (" . e($p["no_hp"]) . ")</td></tr>"
-            . "<tr><td>Tanggal Sewa</td><td>: " . tgl($p["tgl_mulai_sewa"]) . " s/d " . tgl($p["tgl_pengembalian"]) . "</td></tr>"
-            . "<tr><td>Metode Bayar</td><td>: " . e(ucfirst($pb["metode"])) . "</td></tr></table>"
-            . "<table><tr><th>Kebaya</th><th class='r'>Jumlah</th><th class='r'>Harga</th><th class='r'>Subtotal</th></tr>" . $baris
-            . "<tr class='total'><td colspan='3' class='r'>Total Harga</td><td class='r'>" . rupiah($p["total_harga"]) . "</td></tr>"
-            . "<tr class='total'><td colspan='3' class='r'>Dibayar (" . e($jenis) . ")</td><td class='r'>" . rupiah($pb["jumlah_bayar"]) . "</td></tr>"
-            . "<tr class='total'><td colspan='3' class='r'>Total Terbayar</td><td class='r'>" . rupiah($terbayar) . "</td></tr>"
-            . "<tr class='total'><td colspan='3' class='r'>Sisa Pembayaran</td><td class='r'>" . rupiah($sisa) . "</td></tr></table>"
-            . "<p>Terima kasih telah menyewa di Famira Kebaya.</p>"
-            . "<button onclick='window.print()'>Cetak / Simpan PDF</button></body></html>";
-
-        $nama_file = $no_nota . ($jenis === "Pelunasan" ? "-LUNAS" : "-DP") . ".html";
-        file_put_contents($folder . $nama_file, $html);
+        // Kolom file_nota hanya berisi nama nota (tidak ada file yang dibuat di server)
+        $nama_nota = "NOTA-" . kode_transaksi($id_pemesanan) . "-" . $id_bayar . ($jenis === "Pelunasan" ? "-LUNAS" : "-DP") . ".html";
 
         mysqli_query($conn, "INSERT INTO nota (id_pembayaran, id_admin, jenis_nota, file_nota)
-            VALUES ($id_bayar, $id_admin, '" . esc($conn, $jenis) . "', '" . esc($conn, FOLDER_NOTA . $nama_file) . "')");
+            VALUES ($id_bayar, $id_admin, '" . esc($conn, $jenis) . "', '" . esc($conn, FOLDER_NOTA . $nama_nota) . "')");
         $dibuat++;
     }
     return $dibuat;
+}
+
+// Membuat isi (HTML) nota langsung dari database. Mengembalikan null kalau nota tidak ditemukan.
+function html_nota($conn, $id_nota) {
+    $n = ambil_satu($conn, "SELECT * FROM nota WHERE id_nota = " . (int)$id_nota);
+    if (!$n) return null;
+    $pb = ambil_satu($conn, "SELECT * FROM pembayaran WHERE id_pembayaran = " . (int)$n["id_pembayaran"]);
+    if (!$pb) return null;
+
+    $id_pemesanan = (int)$pb["id_pemesanan"];
+    $id_bayar     = (int)$pb["id_pembayaran"];
+
+    $p = ambil_satu($conn, "SELECT p.*, pl.nama_lengkap, pl.no_hp
+        FROM pemesanan p JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
+        WHERE p.id_pemesanan = $id_pemesanan");
+    if (!$p) return null;
+
+    // Total yang sudah dibayar sampai pembayaran ini
+    $s = ambil_satu($conn, "SELECT COALESCE(SUM(jumlah_bayar), 0) AS t FROM pembayaran
+        WHERE id_pemesanan = $id_pemesanan AND id_pembayaran < $id_bayar");
+    $terbayar = (int)$s["t"] + (int)$pb["jumlah_bayar"];
+    $sisa     = max(0, (int)$p["total_harga"] - $terbayar);
+    $jenis    = $n["jenis_nota"] === "Pelunasan" ? "Pelunasan" : "DP 50%";
+
+    // Hanya nama kebaya (tanpa warna / ukuran)
+    $kebaya = ambil_semua($conn, "SELECT d.jumlah, d.harga_sewa, d.subtotal, pr.nama_produk
+        FROM detail_pemesanan d
+        JOIN varian_produk v ON v.id_varian = d.id_varian
+        JOIN produk pr ON pr.id_produk = v.id_produk
+        WHERE d.id_pemesanan = $id_pemesanan ORDER BY d.id_detail");
+
+    // Tanggal terbit: pakai tanggal yang tercatat di database kalau ada, kalau tidak pakai hari ini
+    $tgl_terbit = date("Y-m-d");
+    foreach ([[$n, ["tgl_nota", "tanggal_nota", "tgl_terbit", "created_at"]],
+              [$pb, ["tgl_pembayaran", "tgl_bayar", "tanggal_bayar", "created_at"]]] as [$sumber, $kolom]) {
+        foreach ($kolom as $k) {
+            if (!empty($sumber[$k]) && strtotime($sumber[$k])) { $tgl_terbit = $sumber[$k]; break 2; }
+        }
+    }
+
+    $kode    = kode_transaksi($id_pemesanan);
+    $no_nota = "NOTA-" . $kode . "-" . $id_bayar;
+    $baris   = "";
+    foreach ($kebaya as $k) {
+        $baris .= "<tr><td>" . e($k["nama_produk"]) . "</td>"
+                . "<td class='r'>" . (int)$k["jumlah"] . "</td>"
+                . "<td class='r'>" . rupiah($k["harga_sewa"]) . "</td>"
+                . "<td class='r'>" . rupiah($k["subtotal"]) . "</td></tr>";
+    }
+
+    return "<!doctype html><html lang='id'><head><meta charset='UTF-8'>"
+        . "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+        . "<title>" . e($no_nota) . "</title>"
+        . "<style>body{font-family:Arial,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#222}"
+        . "h1{margin:0;color:#e0307f;font-size:24px}.judul{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e0307f;padding-bottom:12px}"
+        . ".jenis{padding:6px 14px;border:2px solid #e0307f;border-radius:8px;color:#e0307f;font-weight:bold}"
+        . "table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}th{background:#fde5f1}"
+        . ".r{text-align:right}.total td{font-weight:bold;border-bottom:0}.info td{border:0;padding:3px 0}"
+        . "button{padding:10px 20px;background:#e0307f;color:#fff;border:0;border-radius:8px;cursor:pointer}"
+        . "@media print{button{display:none}}</style></head><body>"
+        . "<div class='judul'><div><h1>FAMIRA KEBAYA</h1><div>Sewa Kebaya</div></div>"
+        . "<div class='jenis'>NOTA " . ($jenis === "Pelunasan" ? "LUNAS" : "DP 50%") . "</div></div>"
+        . "<table class='info'><tr><td>No. Nota</td><td>: " . e($no_nota) . "</td></tr>"
+        . "<tr><td>Tanggal Terbit</td><td>: " . tgl($tgl_terbit) . "</td></tr>"
+        . "<tr><td>ID Transaksi</td><td>: " . $kode . "</td></tr>"
+        . "<tr><td>Pelanggan</td><td>: " . e($p["nama_lengkap"]) . " (" . e($p["no_hp"]) . ")</td></tr>"
+        . "<tr><td>Tanggal Sewa</td><td>: " . tgl($p["tgl_mulai_sewa"]) . " s/d " . tgl($p["tgl_pengembalian"]) . "</td></tr>"
+        . "<tr><td>Metode Bayar</td><td>: " . e(ucfirst((string)($pb["metode"] ?? "-"))) . "</td></tr></table>"
+        . "<table><tr><th>Kebaya</th><th class='r'>Jumlah</th><th class='r'>Harga</th><th class='r'>Subtotal</th></tr>" . $baris
+        . "<tr class='total'><td colspan='3' class='r'>Total Harga</td><td class='r'>" . rupiah($p["total_harga"]) . "</td></tr>"
+        . "<tr class='total'><td colspan='3' class='r'>Dibayar (" . e($jenis) . ")</td><td class='r'>" . rupiah($pb["jumlah_bayar"]) . "</td></tr>"
+        . "<tr class='total'><td colspan='3' class='r'>Total Terbayar</td><td class='r'>" . rupiah($terbayar) . "</td></tr>"
+        . "<tr class='total'><td colspan='3' class='r'>Sisa Pembayaran</td><td class='r'>" . rupiah($sisa) . "</td></tr></table>"
+        . "<p>Terima kasih telah menyewa di Famira Kebaya.</p>"
+        . "<button onclick='window.print()'>Cetak / Simpan PDF</button></body></html>";
 }
 
 // Simpan status pemesanan + DP, lalu samakan status di tabel pembayaran.
