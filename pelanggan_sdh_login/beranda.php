@@ -1026,12 +1026,43 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
         padding-bottom: 6px;
         border-bottom: 1px solid #575757;
       }
-      .meta-row a {
+      .size-guide-trigger {
+        padding: 0;
+        border: 0;
+        background: transparent;
         font: 600 17px var(--font-main);
         color: var(--text-rose);
+        text-align: left;
       }
-      .meta-row a:hover {
+      .size-guide-trigger:hover {
         text-decoration: underline;
+      }
+      .btn-collection {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 140px;
+        height: 40px;
+        padding: 0 28px;
+        border: 0;
+        border-radius: 30px;
+        background: var(--rose);
+        color: #fff;
+        font: 600 16px var(--font-main);
+        text-decoration: none;
+        box-shadow: 0 3px 0 #a65d5d, 0 5px 8px rgba(0,0,0,.2);
+        transition: .25s;
+        --shine: rgba(255,255,255,.55);
+      }
+      .btn-collection:hover {
+        background: #a65d5d;
+        transform: translateY(-3px);
+        box-shadow: 0 7px 0 #7a4444, 0 12px 18px rgba(122,68,68,.35);
+      }
+      .size-guide-trigger:focus-visible,
+      .btn-collection:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
       }
       .qty {
         display: flex;
@@ -1069,62 +1100,81 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
         gap: 12px;
         margin-top: 16px;
       }
-      .btn-cart,
-      .btn-submit {
-        border: 0;
-        background: var(--rose);
-        color: #fff;
-        border-radius: 30px;
-        box-shadow:
-          0 3px 0 #a65d5d,
-          0 5px 8px rgba(0, 0, 0, 0.2);
-        transition:
-          background 0.3s,
-          transform 0.25s,
-          box-shadow 0.25s;
-        --shine: rgba(255, 255, 255, 0.55);
-      }
-      .btn-cart {
+      /* ===== Popup panduan ukuran ===== */
+      .size-guide-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 220;
         display: grid;
         place-items: center;
-        width: 42px;
-        height: 35px;
+        padding: 18px;
       }
-      .btn-cart svg {
-        width: 22px;
-        height: 22px;
+      .size-guide-modal[hidden] { display: none !important; }
+      .size-guide-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(70, 35, 50, .48);
+        backdrop-filter: blur(4px);
       }
-      .btn-submit {
-        width: 123px;
-        height: 35px;
-        font: 600 18px var(--font-main);
+      .size-guide-dialog {
+        position: relative;
+        z-index: 1;
+        width: min(760px, 100%);
+        max-height: calc(100vh - 36px);
+        overflow: auto;
+        padding: 28px;
+        border: 1px solid var(--blush);
+        border-radius: 22px;
+        background: #fffafa;
+        box-shadow: 0 24px 60px rgba(60,20,40,.3);
       }
-      :is(.btn-cart, .btn-submit):hover {
-        background: #a65d5d;
-        transform: translateY(-4px);
-        box-shadow:
-          0 7px 0 #7a4444,
-          0 14px 18px rgba(122, 68, 68, 0.4);
+      .size-guide-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
       }
-      :is(.btn-cart, .btn-submit):active {
-        transform: translateY(1px);
-        box-shadow: 0 1px 0 #7a4444;
+      .size-guide-head h2 {
+        font: 400 32px/1.2 "Cardo", serif;
+        color: var(--wine);
       }
-      :is(.btn-cart, .btn-submit):disabled {
-        opacity: 0.5;
-        pointer-events: none;
+      .size-guide-close {
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 50%;
+        background: #ffe9e9;
+        color: var(--wine);
+        font-size: 22px;
       }
-      :is(
-        .btn-cart,
-        .btn-submit,
-        .color,
-        .size,
-        .dialog__close,
-        .qty button
-      ):focus-visible {
-        outline: 3px solid var(--primary);
-        outline-offset: 3px;
+      .size-guide-note {
+        margin: 0 0 14px;
+        color: var(--rose);
+        font-size: 13px;
       }
+      .size-guide-table-wrap { overflow-x: auto; }
+      .size-guide-table {
+        width: 100%;
+        min-width: 610px;
+        border-collapse: collapse;
+        background: #fff;
+      }
+      .size-guide-table th,
+      .size-guide-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #ffb9b9;
+        text-align: left;
+        font-size: 13px;
+      }
+      .size-guide-table th {
+        color: var(--wine);
+        background: #fff0f0;
+      }
+      .size-guide-table td { color: #8f6262; }
+      .size-guide-table td:first-child { color: var(--wine); font-weight: 600; }
+      .size-guide-dialog:focus { outline: none; }
 
       .toast {
         position: fixed;
@@ -1531,7 +1581,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
               </div>
             </div>
             <div class="meta-row">
-              <a href="ukuran.html">Panduan ukuran :</a>
+              <button class="size-guide-trigger" type="button" id="openSizeGuide">Panduan ukuran :</button>
               <div class="qty">
                 <button type="button" id="qMinus" aria-label="Kurangi">
                   &minus;</button
@@ -1540,32 +1590,35 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
               </div>
             </div>
             <div class="actions">
-              <button
-                class="btn-cart shine"
-                type="button"
-                id="btnCart"
-                aria-label="Tambah ke keranjang"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M3 4h2.500l2 11h11l2-8H7" />
-                  <circle cx="9" cy="19.500" r="1.200" />
-                  <circle cx="17" cy="19.500" r="1.200" />
-                </svg>
-              </button>
-              <button class="btn-submit shine" type="button" id="btnSubmit">
-                Submit
-              </button>
+              <a class="btn-collection shine" href="koleksi.php">Koleksi</a>
             </div>
           </div>
         </div>
       </div>
+    </div>
+    <div class="size-guide-modal" id="sizeGuideModal" hidden>
+      <div class="size-guide-backdrop" data-size-close></div>
+      <section class="size-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="sizeGuideTitle" tabindex="-1">
+        <div class="size-guide-head">
+          <h2 id="sizeGuideTitle">Panduan Ukuran Kebaya</h2>
+          <button class="size-guide-close" type="button" data-size-close aria-label="Tutup">&times;</button>
+        </div>
+        <p class="size-guide-note">Toleransi jahitan 2–3 cm</p>
+        <div class="size-guide-table-wrap">
+          <table class="size-guide-table">
+            <thead>
+              <tr><th>Ukuran</th><th>Lingkar Dada</th><th>Lingkar Pinggang</th><th>Lingkar Pinggul</th><th>Panjang Baju</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>S</td><td>84–88 cm</td><td>68–72 cm</td><td>90–94 cm</td><td>65 cm</td></tr>
+              <tr><td>M</td><td>90–94 cm</td><td>74–78 cm</td><td>96–100 cm</td><td>67 cm</td></tr>
+              <tr><td>L</td><td>96–100 cm</td><td>80–84 cm</td><td>102–106 cm</td><td>68 cm</td></tr>
+              <tr><td>XL</td><td>102–106 cm</td><td>86–90 cm</td><td>108–112 cm</td><td>70 cm</td></tr>
+              <tr><td>XXL</td><td>108–114 cm</td><td>92–98 cm</td><td>114–120 cm</td><td>72 cm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
     <div class="toast" id="toast" role="status"></div>
 
@@ -1888,7 +1941,6 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
         const b = $("mBadge");
         b.textContent = out ? "Stok habis" : `Tersedia ${c.stock} pcs`;
         b.classList.toggle("is-out", out);
-        $("btnSubmit").disabled = $("btnCart").disabled = out;
         st.qty = Math.min(st.qty, Math.max(c.stock, 1));
         $("qVal").textContent = st.qty;
       }
@@ -1978,6 +2030,25 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
         .forEach((n) => n.addEventListener("click", closeModal));
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !modal.hidden) closeModal();
+        if (e.key === "Escape" && !sizeGuideModal.hidden) closeSizeGuide();
+      });
+
+      /* ---------- Popup panduan ukuran ---------- */
+      const sizeGuideModal = $("sizeGuideModal");
+      const openSizeGuide = $("openSizeGuide");
+      function showSizeGuide() {
+        sizeGuideModal.hidden = false;
+        document.body.classList.add("modal-open");
+        sizeGuideModal.querySelector(".size-guide-dialog").focus();
+      }
+      function closeSizeGuide() {
+        sizeGuideModal.hidden = true;
+        if (modal.hidden) document.body.classList.remove("modal-open");
+        if (openSizeGuide) openSizeGuide.focus();
+      }
+      openSizeGuide.addEventListener("click", showSizeGuide);
+      sizeGuideModal.querySelectorAll("[data-size-close]").forEach((node) => {
+        node.addEventListener("click", closeSizeGuide);
       });
       $("mSuggest").addEventListener("click", () =>
         selectSize($("mSuggest").textContent),
@@ -1990,35 +2061,6 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
         st.qty = Math.min(current.colors[st.color].stock, st.qty + 1);
         $("qVal").textContent = st.qty;
       });
-
-      function submitOrder(type) {
-        if (!st.size) {
-          showToast("Pilih ukuran terlebih dahulu.");
-          return;
-        }
-        const order = {
-          type,
-          id: current.id,
-          name: current.name,
-          color: current.colors[st.color].name,
-          size: st.size,
-          qty: st.qty,
-        };
-        /* BACKEND: kirim `order` ke API, mis. fetch('/api/keranjang', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(order) }) */
-        console.log("Pesanan:", order);
-        if (REQUIRE_LOGIN) {
-          showToast("Silakan login terlebih dahulu.");
-          setTimeout(() => {
-            location.href = "login.php";
-          }, 1300);
-          return;
-        }
-        showToast(
-          type === "cart" ? "Ditambahkan ke keranjang." : "Pesanan dikirim.",
-        );
-      }
-      $("btnCart").addEventListener("click", () => submitOrder("cart"));
-      $("btnSubmit").addEventListener("click", () => submitOrder("submit"));
 
       /* ---------- Animasi muncul saat scroll ---------- */
       const items = document.querySelectorAll(".reveal");
