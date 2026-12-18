@@ -98,6 +98,20 @@ $kartu = [
     ["user", "Pelanggan",          hitung($conn, "pelanggan"),                 "Pelanggan terdaftar"],
 ];
 
+/* Alamat foto kebaya: dicari di folder foto Kelola Kebaya dulu, lalu folder lama. Kosong = pakai ikon baju. */
+function fotoKebayaDashboard($nama) {
+    $nama = trim((string) $nama);
+    if ($nama === "") return "";
+    if (strpos($nama, "/") !== false) {   // di database tersimpan path lengkap
+        return is_file(__DIR__ . "/../" . $nama) ? "../" . implode("/", array_map("rawurlencode", explode("/", $nama))) : "";
+    }
+    $nama = basename($nama);
+    foreach (["assets/img/kebaya/", "uploads/produk/"] as $folder) {
+        if (is_file(__DIR__ . "/../" . $folder . $nama)) return "../" . $folder . rawurlencode($nama);
+    }
+    return "";
+}
+
 try {
     // 6 transaksi terbaru
     $hasil = $conn->query("
@@ -105,7 +119,15 @@ try {
                p.tgl_pengembalian, p.status_pemesanan,
                (SELECT SUM(d.jumlah) FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan) AS jumlah,
                (SELECT b.metode FROM pembayaran b WHERE b.id_pemesanan = p.id_pemesanan
+<<<<<<< HEAD
                 ORDER BY b.id_pembayaran DESC LIMIT 1) AS metode
+=======
+                ORDER BY b.id_pembayaran DESC LIMIT 1) AS metode,
+               (SELECT pr.gambar FROM detail_pemesanan d
+                JOIN varian_produk v ON v.id_varian = d.id_varian
+                JOIN produk pr ON pr.id_produk = v.id_produk
+                WHERE d.id_pemesanan = p.id_pemesanan ORDER BY d.id_detail LIMIT 1) AS gambar
+>>>>>>> a7ed4ba8766427e554866626ee9abb72202b8ede
         FROM pemesanan p
         JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
         ORDER BY p.tgl_pemesanan DESC, p.id_pemesanan DESC
@@ -120,6 +142,10 @@ try {
             "kembali" => tanggal($r["tgl_pengembalian"]),
             "status"  => $r["status_pemesanan"],
             "metode"  => $r["metode"] ? ucfirst($r["metode"]) : "Belum ada",
+<<<<<<< HEAD
+=======
+            "foto"    => fotoKebayaDashboard($r["gambar"] ?? ""),
+>>>>>>> a7ed4ba8766427e554866626ee9abb72202b8ede
         ];
     }
 
@@ -199,7 +225,7 @@ $donat = "conic-gradient(from 90deg, " . implode(",", $irisan) . ")";
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Beranda | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="dashboard.css?v=<?= (int) @filemtime(__DIR__ . "/dashboard.css") ?>">
 </head>
 <body>
 
@@ -247,7 +273,11 @@ $donat = "conic-gradient(from 90deg, " . implode(",", $irisan) . ")";
       <?php foreach ($transaksi as $no => $t): ?>
         <article class="transaksi">
           <span class="nomor"><?= $no + 1 ?></span>
+<<<<<<< HEAD
           <div class="foto"><div><?= ikon("baju") ?></div><span><?= e($t["kode"]) ?></span></div>
+=======
+          <div class="foto"><div style="overflow:hidden"><?php if ($t["foto"]): ?><img src="<?= e($t["foto"]) ?>" alt="Foto kebaya <?= e($t["kode"]) ?>" width="76" height="96" loading="lazy" style="display:block;width:100%;height:100%;max-width:100%;object-fit:cover;border-radius:10px"><?php else: ?><?= ikon("baju") ?><?php endif ?></div><span><?= e($t["kode"]) ?></span></div>
+>>>>>>> a7ed4ba8766427e554866626ee9abb72202b8ede
           <dl>
             <dt>Nama</dt><dd><?= e($t["nama"]) ?></dd>
             <dt>Jumlah</dt><dd><?= e($t["jumlah"]) ?></dd>

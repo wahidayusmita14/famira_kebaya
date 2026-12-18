@@ -47,7 +47,7 @@ if (!function_exists("pecah_warna_kebaya")) {
 
     function nama_warna_kebaya($tersimpan) {
         $bagian = pecah_warna_kebaya($tersimpan);
-        return $bagian[0];
+        return $bagian[1];   // yang ditampilkan = kode warna (#RRGGBB), bukan nama
     }
 
     function hex_warna_kebaya($tersimpan) {
@@ -149,7 +149,7 @@ $detail = ambil_semua($conn, "SELECT d.*, pr.nama_produk, pr.gambar, v.warna, v.
 
 // Pembayaran & nota terakhir
 $bayar = ambil_satu($conn, "SELECT * FROM pembayaran WHERE id_pemesanan = $id ORDER BY id_pembayaran DESC LIMIT 1");
-$nota  = ambil_satu($conn, "SELECT n.file_nota FROM nota n
+$nota  = ambil_satu($conn, "SELECT n.id_nota FROM nota n
     JOIN pembayaran pb ON pb.id_pembayaran = n.id_pembayaran
     WHERE pb.id_pemesanan = $id ORDER BY n.id_nota DESC LIMIT 1");
 
@@ -171,7 +171,7 @@ if (count($detail) > 0) {
 
 $file_ktp   = $t["foto_ktp"];
 $file_bukti = $bayar ? $bayar["bukti_pembayaran"] : "";
-$file_nota  = $nota ? $nota["file_nota"] : "";
+$id_nota    = $nota ? (int)$nota["id_nota"] : 0;
 ?>
 <!doctype html>
 <html lang="id">
@@ -272,8 +272,8 @@ $file_nota  = $nota ? $nota["file_nota"] : "";
             <div class="berkas">
               Nota
               <img src="https://placehold.co/82x46?text=Nota" width="82" height="46" alt="Nota" />
-              <?php if ($file_nota): ?>
-                <a class="btn-lihat" href="<?= e(file_url($file_nota, FOLDER_NOTA)) ?>" target="_blank" rel="noopener">
+              <?php if ($id_nota): ?>
+                <a class="btn-lihat" href="nota.php?id=<?= $id_nota ?>" target="_blank" rel="noopener">
                   <svg class="ikon" aria-hidden="true"><use href="#i-eye" /></svg>Lihat Nota
                 </a>
               <?php else: ?><span class="kosong">Belum ada file</span><?php endif; ?>

@@ -15,15 +15,14 @@ if (!$v && !$muatGagal) {
     exit;
 }
 
-[$warnaLama, $hexLama] = $v ? pecahWarna($v["warna"]) : ["", "#CCCCCC"];
+[, $hexLama] = $v ? pecahWarna($v["warna"]) : ["", "#CCCCCC"];
 $nilai = $v ? ["nama" => $v["nama_produk"], "harga" => rupiah($v["harga_sewa"]), "deskripsi" => (string) $v["deskripsi"],
-               "warna" => $warnaLama, "hex" => $hexLama, "ukuran" => $v["ukuran"], "stok" => (string) $v["stok"]]
-           : ["nama" => "", "harga" => "", "deskripsi" => "", "warna" => "", "hex" => "#CCCCCC", "ukuran" => "", "stok" => "0"];
+               "hex" => $hexLama, "ukuran" => $v["ukuran"], "stok" => (string) $v["stok"]]
+           : ["nama" => "", "harga" => "", "deskripsi" => "", "hex" => "#CCCCCC", "ukuran" => "", "stok" => "0"];
 
 if ($v && $_SERVER["REQUEST_METHOD"] === "POST") {
     foreach ($nilai as $k => $_) $nilai[$k] = is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : $nilai[$k];
     $nilai["hex"] = strtoupper($nilai["hex"]);
-    $nilai["warna"] = rapikanNama($nilai["warna"]);
     $harga = (int) preg_replace('/\D/', "", $nilai["harga"]);
     $fotoBaru = null;
     $disewa = jumlahDisewa($conn)[$id] ?? 0;
@@ -32,7 +31,7 @@ if ($v && $_SERVER["REQUEST_METHOD"] === "POST") {
     elseif ($nilai["nama"] === "" || mb_strlen($nilai["nama"]) > 50)  $galat = "Nama kebaya wajib diisi, maksimal 50 karakter.";
     elseif ($harga < 1 || $harga > 99999999)                         $galat = "Harga sewa harus berupa angka lebih dari 0.";
     elseif (mb_strlen($nilai["deskripsi"]) > 2000)                   $galat = "Deskripsi maksimal 2000 karakter.";
-    elseif (($galatW = galatWarna($nilai["warna"], $nilai["hex"])) !== "") $galat = $galatW;
+    elseif (($galatW = galatHex($nilai["hex"])) !== "")               $galat = $galatW;
     elseif (!in_array($nilai["ukuran"], DAFTAR_UKURAN, true) && $nilai["ukuran"] !== $v["ukuran"]) $galat = "Pilih ukuran kebaya.";
     elseif (!ctype_digit($nilai["stok"]) || (int) $nilai["stok"] > 9999) $galat = "Stok harus angka 0 sampai 9999.";
     elseif ((int) $nilai["stok"] < $disewa)                          $galat = "Stok tidak boleh kurang dari jumlah yang sedang disewa ($disewa).";
@@ -41,12 +40,12 @@ if ($v && $_SERVER["REQUEST_METHOD"] === "POST") {
         $stok = (int) $nilai["stok"];
         $tersediaBaru = (int) $v["stok_tersedia"] + ($stok - (int) $v["stok"]);   // stok tersedia ikut naik/turun sebesar selisih stok total
         $idProduk = (int) $v["id_produk"];
-        $warnaSimpan = gabungWarna($nilai["warna"], $nilai["hex"]);
+        $warnaSimpan = gabungWarna($nilai["hex"]);
         try {
             $batas = batasKolomWarna($conn);
             if ($batas && mb_strlen($warnaSimpan) > $batas) {
                 $galat = pesanKolomWarna($batas);
-            } elseif (varianKembar($conn, $idProduk, $nilai["warna"], $nilai["ukuran"], $id)) {
+            } elseif (varianKembar($conn, $idProduk, $nilai["hex"], $nilai["ukuran"], $id)) {
                 $galat = "Varian dengan warna dan ukuran yang sama sudah ada pada kebaya ini.";
             } else {
                 $fotoBaru = unggahFoto($_FILES["foto"] ?? [], $galat);
