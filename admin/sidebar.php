@@ -17,7 +17,7 @@ $menu = [
     ["kelola_kebaya.php", "baju", "Kelola Kebaya"], ["cetak_laporan.php", "cetak", "Cetak Laporan"],
     ["kelola_user.php", "user", "Kelola User"],
 ];
-$halaman = basename($_SERVER["SCRIPT_NAME"]);
+$halaman = $menuAktif ?? basename($_SERVER["SCRIPT_NAME"]);
 ?>
 <aside class="sidebar">
   <div class="merek">
@@ -32,6 +32,48 @@ $halaman = basename($_SERVER["SCRIPT_NAME"]);
   </nav>
   <div class="bawah">
     <a class="profil" href="profil.php"><b class="avatar">A</b>Administrator</a>
-    <a href="logout.php">↪ Keluar</a>
+    <a href="logout.php" id="btnKeluar">↪ Keluar</a>
   </div>
 </aside>
+
+<!-- Pop-up konfirmasi keluar (dipakai semua halaman yang memuat sidebar) -->
+<dialog id="dlgKeluar" class="dlg-keluar" aria-labelledby="judulKeluar">
+  <button type="button" class="x" aria-label="Tutup" data-tutup-keluar>×</button>
+  <div class="lingkar"><svg class="ikon" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/></svg></div>
+  <h2 id="judulKeluar">Keluar?</h2>
+  <p>Apakah anda yakin ingin keluar dari akun ini?</p>
+  <hr>
+  <div class="pilihan">
+    <button type="button" class="batal" data-tutup-keluar>Batal</button>
+    <a class="ya" href="logout.php">Ya, Keluar</a>
+  </div>
+</dialog>
+<style>
+  .dlg-keluar { margin:auto; border:0; padding:28px 36px 32px; width:min(420px,92vw); border-radius:20px; background:#fff; text-align:center; box-shadow:0 10px 40px rgba(255,85,158,.3); }
+  .dlg-keluar::backdrop { background:rgba(120,40,80,.35); }
+  .dlg-keluar .x { position:absolute; top:12px; right:16px; background:none; border:0; font-size:28px; line-height:1; color:#7d6a9a; cursor:pointer; }
+  .dlg-keluar .lingkar { display:grid; place-items:center; width:56px; height:56px; margin:6px auto 14px; border-radius:50%; background:#FFDBEA; color:#FF559E; }
+  .dlg-keluar .lingkar .ikon { width:26px; height:26px; }
+  .dlg-keluar h2 { font:600 24px "Poppins",sans-serif; color:#FF4D94; }
+  .dlg-keluar p { margin:8px 0 22px; color:#7d6a9a; font-size:17px; font-weight:400; }
+  .dlg-keluar hr { border:0; border-top:1px solid #FBA0C7; margin-bottom:22px; }
+  .dlg-keluar .pilihan { display:flex; gap:20px; }
+  .dlg-keluar .pilihan > * { flex:1; padding:9px 0; border-radius:15px; border:1px solid #FF559E; font:500 16px "Poppins",sans-serif; text-align:center; cursor:pointer; }
+  .dlg-keluar .batal { background:#FFE5EF; color:#FF559E; }
+  .dlg-keluar .ya { background:#FF559E; color:#fff; }
+</style>
+<script>
+(function () {
+  var dlg = document.getElementById("dlgKeluar");
+  // Klik "Keluar": tampilkan pop-up dulu (tanpa JavaScript, link tetap langsung logout)
+  document.getElementById("btnKeluar").addEventListener("click", function (ev) {
+    ev.preventDefault();
+    dlg.showModal();
+  });
+  dlg.querySelectorAll("[data-tutup-keluar]").forEach(function (t) {
+    t.addEventListener("click", function () { dlg.close(); });
+  });
+  // Klik area gelap di luar kotak juga menutup pop-up
+  dlg.addEventListener("click", function (ev) { if (ev.target === dlg) dlg.close(); });
+})();
+</script>
