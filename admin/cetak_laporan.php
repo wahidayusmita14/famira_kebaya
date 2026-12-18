@@ -1,26 +1,74 @@
 <?php
 require_once __DIR__ . "/../config.php";
 header("Cache-Control: no-store");
-if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
 
-function e($v) { return htmlspecialchars((string) $v); }
-function rupiah($n) { return "Rp " . number_format((float) $n, 0, ",", "."); }
+if (empty($_SESSION["admin"])) {
+    header("Location: login.php");
+    exit;
+}
 
-/* ===== PENGATURAN ===== */
+
+/* =====================================================================
+   1. PENGATURAN
+   ===================================================================== */
+
 const BATAS_MENIPIS = 5;   // total stok 1 sampai angka ini = menipis, 0 = habis
 
 $tahun = (int) date("Y");
 $bulan = (int) date("n");
-$namaBulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+$namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-$ini  = array_fill(1, 12, 0);   // pendapatan per bulan, tahun ini
-$lalu = array_fill(1, 12, 0);   // pendapatan per bulan, tahun lalu
-$jumlahPesanan = [];            // [tahun][bulan] => jumlah pemesanan
-$terlaris = [];
+
+/* =====================================================================
+   2. FUNGSI BANTU
+   ===================================================================== */
+
+function e($v)
+{
+    return htmlspecialchars((string) $v);
+}
+
+function rupiah($n)
+{
+    return "Rp " . number_format((float) $n, 0, ",", ".");
+}
+
+// Bandingkan bulan ini dengan bulan lalu: [arah, teks keterangan]
+function banding($sekarang, $lalu)
+{
+    if ($lalu == 0) {
+        return ["", "Belum ada data bulan lalu"];
+    }
+    $p = round(($sekarang - $lalu) / $lalu * 100);
+    return [$p >= 0 ? "naik" : "turun", abs($p) . "% dari bulan lalu"];
+}
+
+function ikonLaporan($n)
+{
+    $p = [
+        "uang"   => '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.7 2.5 1.7-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1 1.7 2.5 1.7 2.5-.5 2.5-1.5"/>',
+        "hitung" => '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>',
+        "kotak"  => '<path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/>',
+        "habis"  => '<path d="M3 12l9-9h9v9l-9 9z"/><path d="M14 10l-4 4M10 10l4 4"/>',
+        "cetak"  => '<path d="M7 8V3h10v5M7 17H3V9h18v8h-4M7 14h10v7H7z"/>',
+        "panah"  => '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    ];
+    return '<svg class="ikon" viewBox="0 0 24 24">' . $p[$n] . '</svg>';
+}
+
+
+/* =====================================================================
+   3. AMBIL DATA DARI DATABASE
+   ===================================================================== */
+
+$ini           = array_fill(1, 12, 0);   // pendapatan per bulan, tahun ini
+$lalu          = array_fill(1, 12, 0);   // pendapatan per bulan, tahun lalu
+$jumlahPesanan = [];                     // [tahun][bulan] => jumlah pemesanan
+$terlaris      = [];
 $menipis = $habis = null;
-$galat = [];
+$galat         = [];
 
-/* ===== PENDAPATAN & PEMESANAN (tabel pemesanan) =====
+/* Pendapatan & pemesanan (tabel pemesanan)
    Lunas = total_harga, DP 50% = total_dp, Belum Bayar = 0 */
 try {
     $hasil = $conn->query("
@@ -31,12 +79,19 @@ try {
         WHERE YEAR(tgl_pemesanan) IN (" . ($tahun - 1) . ", $tahun)
         GROUP BY th, bl");
     foreach ($hasil as $r) {
-        if ($r["th"] == $tahun) $ini[$r["bl"]] = (int) $r["uang"]; else $lalu[$r["bl"]] = (int) $r["uang"];
+        if ($r["th"] == $tahun) {
+            $ini[$r["bl"]] = (int) $r["uang"];
+        } else {
+            $lalu[$r["bl"]] = (int) $r["uang"];
+        }
         $jumlahPesanan[$r["th"]][$r["bl"]] = (int) $r["jml"];
     }
-} catch (mysqli_sql_exception $ex) { error_log($ex->getMessage()); $galat[] = "transaksi"; }
+} catch (mysqli_sql_exception $ex) {
+    error_log($ex->getMessage());
+    $galat[] = "transaksi";
+}
 
-/* ===== KEBAYA TERLARIS bulan ini (detail_pemesanan -> varian_produk -> produk) ===== */
+/* Kebaya terlaris bulan ini (detail_pemesanan -> varian_produk -> produk) */
 try {
     $q = $conn->prepare("
         SELECT p.nama_produk, p.gambar, SUM(d.jumlah) AS qty, SUM(d.subtotal) AS uang
@@ -51,52 +106,63 @@ try {
     $q->bind_param("ii", $tahun, $bulan);
     $q->execute();
     $terlaris = $q->get_result()->fetch_all(MYSQLI_ASSOC);
-} catch (mysqli_sql_exception $ex) { error_log($ex->getMessage()); $galat[] = "terlaris"; }
+} catch (mysqli_sql_exception $ex) {
+    error_log($ex->getMessage());
+    $galat[] = "terlaris";
+}
 
-/* ===== STOK MENIPIS & HABIS (varian_produk, dijumlah per produk) ===== */
+/* Stok menipis & habis (varian_produk, dijumlah per produk) */
 try {
     $menipis = $habis = 0;
     $hasil = $conn->query("SELECT COALESCE(SUM(v.stok_total), 0) AS total
                            FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
                            GROUP BY p.id_produk");
     foreach ($hasil as $r) {
-        if ($r["total"] <= 0) $habis++;
-        elseif ($r["total"] <= BATAS_MENIPIS) $menipis++;
+        if ($r["total"] <= 0) {
+            $habis++;
+        } elseif ($r["total"] <= BATAS_MENIPIS) {
+            $menipis++;
+        }
     }
-} catch (mysqli_sql_exception $ex) { error_log($ex->getMessage()); $menipis = $habis = null; $galat[] = "stok"; }
+} catch (mysqli_sql_exception $ex) {
+    error_log($ex->getMessage());
+    $menipis = $habis = null;
+    $galat[] = "stok";
+}
 
-/* ===== PERBANDINGAN DENGAN BULAN LALU ===== */
-$thLalu = $bulan === 1 ? $tahun - 1 : $tahun;
-$blLalu = $bulan === 1 ? 12 : $bulan - 1;
+
+/* =====================================================================
+   4. HITUNG PERBANDINGAN DENGAN BULAN LALU
+   ===================================================================== */
+
+$thLalu    = $bulan === 1 ? $tahun - 1 : $tahun;
+$blLalu    = $bulan === 1 ? 12 : $bulan - 1;
 $uangIni   = $ini[$bulan];
 $uangLalu  = $blLalu === 12 && $bulan === 1 ? $lalu[12] : $ini[$blLalu];
 $pesanIni  = $jumlahPesanan[$tahun][$bulan] ?? 0;
 $pesanLalu = $jumlahPesanan[$thLalu][$blLalu] ?? 0;
 
-function banding($sekarang, $lalu) {
-    if ($lalu == 0) return ["", "Belum ada data bulan lalu"];
-    $p = round(($sekarang - $lalu) / $lalu * 100);
-    return [$p >= 0 ? "naik" : "turun", abs($p) . "% dari bulan lalu"];
-}
 [$arahUang, $tekUang]   = banding($uangIni, $uangLalu);
 [$arahPesan, $tekPesan] = banding($pesanIni, $pesanLalu);
 
-// Data grafik: bulan yang belum terjadi di tahun ini dikosongkan
+
+/* =====================================================================
+   5. SIAPKAN DATA UNTUK TAMPILAN
+   ===================================================================== */
+
+// Data grafik garis: bulan yang belum terjadi di tahun ini dikosongkan
 $dataGrafik = [
-    "bulan" => $namaBulan, "tahunIni" => $tahun, "tahunLalu" => $tahun - 1,
-    "ini"   => array_map(fn($b) => $b <= $bulan ? $ini[$b] : null, range(1, 12)),
-    "lalu"  => array_values($lalu),
+    "bulan"     => $namaBulan,
+    "tahunIni"  => $tahun,
+    "tahunLalu" => $tahun - 1,
+    "ini"       => array_map(fn($b) => $b <= $bulan ? $ini[$b] : null, range(1, 12)),
+    "lalu"      => array_values($lalu),
 ];
 
-function ikonLaporan($n) {
-    $p = ["uang"  => '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.7 2.5 1.7-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1 1.7 2.5 1.7 2.5-.5 2.5-1.5"/>',
-          "hitung"=> '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>',
-          "kotak" => '<path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/>',
-          "habis" => '<path d="M3 12l9-9h9v9l-9 9z"/><path d="M14 10l-4 4M10 10l4 4"/>',
-          "cetak" => '<path d="M7 8V3h10v5M7 17H3V9h18v8h-4M7 14h10v7H7z"/>',
-          "panah" => '<path d="M12 19V5M6 11l6-6 6 6"/>'];
-    return '<svg class="ikon" viewBox="0 0 24 24">' . $p[$n] . '</svg>';
-}
+// Link unduh di pop-up: laporan bulan ini; periode lain bisa dipilih di Detail Laporan
+$dasar     = ["jenis" => "bulan", "bulan" => $bulan, "tahun" => $tahun];
+$linkExcel = "detail_laporan.php?" . http_build_query($dasar + ["export" => "excel"]);
+$linkPdf   = "detail_laporan.php?" . http_build_query($dasar + ["cetak" => 1]);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -216,12 +282,6 @@ function ikonLaporan($n) {
   <a class="btn-detail" href="detail_laporan.php">Detail Laporan</a>
 </main>
 
-<?php
-// Pop-up mengunduh laporan bulan ini; periode lain bisa dipilih di Detail Laporan
-$dasar = ["jenis" => "bulan", "bulan" => $bulan, "tahun" => $tahun];
-$linkExcel = "detail_laporan.php?" . http_build_query($dasar + ["export" => "excel"]);
-$linkPdf   = "detail_laporan.php?" . http_build_query($dasar + ["cetak" => 1]);
-?>
 <dialog id="dlgCetak" aria-labelledby="judulCetak">
   <button type="button" class="tutup" aria-label="Tutup" onclick="this.closest('dialog').close()">×</button>
   <div class="lingkar"><svg class="ikon" viewBox="0 0 24 24"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM12 10v6M9.5 13.5L12 16l2.5-2.5"/></svg></div>

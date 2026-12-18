@@ -52,6 +52,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
+/* Stok tersedia = stok total dikurangi kebaya yang sudah dipesan (belum Selesai/dikembalikan, pesanan tidak Gagal).
+ * Jadi stok langsung berkurang begitu ada pemesanan dan bertambah lagi saat kebaya dikembalikan. */
+const SQL_STOK_TERSEDIA = "GREATEST(0, v.stok_total - COALESCE((
+        SELECT SUM(d.jumlah) FROM detail_pemesanan d
+        JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
+        WHERE d.id_varian = v.id_varian AND d.status_kebaya <> 'Selesai' AND o.status_pemesanan <> 'Gagal'), 0))";
+
 $perHal = 10;
 $hal = max(1, (int) ($_GET["hal"] ?? 1));
 $maksHal = 1; $baris = []; $galat = false;
@@ -59,19 +66,19 @@ $totalKoleksi = 0; $totalStok = 0;
 
 try {
     $totalKoleksi = (int) $conn->query("SELECT COUNT(*) FROM produk")->fetch_row()[0];
-    $totalStok    = (int) $conn->query("SELECT COALESCE(SUM(stok_total), 0) FROM varian_produk")->fetch_row()[0];
+    $totalStok    = (int) $conn->query("SELECT COALESCE(SUM(" . SQL_STOK_TERSEDIA . "), 0) FROM varian_produk v")->fetch_row()[0];
     $totalVarian  = (int) $conn->query("SELECT COUNT(*) FROM varian_produk")->fetch_row()[0];
     $maksHal = max(1, (int) ceil($totalVarian / $perHal));
     $hal = min($hal, $maksHal);
     $offset = ($hal - 1) * $perHal;
-    $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, v.stok_total AS stok, p.nama_produk, p.harga_sewa, p.gambar AS foto
+    $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, " . SQL_STOK_TERSEDIA . " AS stok, p.nama_produk, p.harga_sewa, p.gambar AS foto
                            FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk
                            ORDER BY v.id_varian LIMIT $perHal OFFSET $offset")->fetch_all(MYSQLI_ASSOC);
 } catch (Throwable $ex) {
     error_log($ex->getMessage());
     $galat = true;
 }
-$tersedia = max(0, $totalStok - array_sum(jumlahDisewa($conn)));
+$tersedia = $totalStok;   // jumlah stok tersedia dari semua varian
 
 kepalaHtml("Kelola Kebaya");
 tampilSidebar();
@@ -96,7 +103,7 @@ tampilSidebar();
       <tbody>
         <?php foreach ($baris as $r): $nama = $r["nama_produk"] . " - " . namaWarna($r["warna"]) . " (" . $r["ukuran"] . ")"; ?>
           <tr>
-            <td class="kode"><?php if ((int) $r["stok"] <= STOK_TIPIS): ?><i class="tipis" title="Stok menipis"></i><?php endif ?><?= kode($r["id_varian"]) ?></td>
+            <td class="kode"><?php if ((int) $r["stok"] <= STOK_TIPIS): ?><span class="tipis" title="Stok menipis"><?= ikonK("info") ?></span><?php endif ?><?= kode($r["id_varian"]) ?></td>
             <td><span class="thumb"><?php if ($r["foto"]): ?><img src="<?= e(fotoUrl($r["foto"])) ?>" alt="<?= e($r["nama_produk"]) ?>" loading="lazy"><?php else: ?><?= ikon("baju") ?><?php endif ?></span></td>
             <td><?= e($r["nama_produk"]) ?></td>
             <td><span class="warna"><i style="background:<?= e(warnaAman($r["warna"])) ?>"></i><?= e(namaWarna($r["warna"])) ?></span></td>
@@ -112,13 +119,12 @@ tampilSidebar();
             </td>
           </tr>
         <?php endforeach ?>
-        <?php for ($i = count($baris); $i < 8; $i++): ?>
-          <tr class="kosong"><?= str_repeat("<td></td>", 8) ?></tr>
-        <?php endfor ?>
+        <?php if (!$baris): ?>
+          <tr><td class="kosong-teks" colspan="8"><?= $galat ? "Data kebaya tidak dapat dimuat." : "Belum ada kebaya." ?></td></tr>
+        <?php endif ?>
       </tbody>
     </table>
   </div>
-  <?php if (!$baris && !$galat): ?><p class="catatan">Belum ada kebaya. Klik “Tambah Kebaya” untuk menambahkan.</p><?php endif ?>
 
   <?php if ($maksHal > 1): ?>
     <nav class="halaman" aria-label="Halaman">
