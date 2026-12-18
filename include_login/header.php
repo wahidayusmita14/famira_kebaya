@@ -21,7 +21,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
 .famira-navbar {
     position: sticky;
     top: 0;
-    z-index: 1030;
+    z-index: 100;
 }
 
 /* ===== TOP BAR ===== */
@@ -45,17 +45,9 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     align-items: center;
 }
 
-.famira-topbar-left {
-    gap: 9px;
-}
-
-.famira-topbar-right {
-    gap: 20px;
-}
-
-.famira-social {
-    gap: 12px;
-}
+.famira-topbar-left { gap: 9px; }
+.famira-topbar-right { gap: 20px; }
+.famira-social { gap: 12px; }
 
 .famira-topbar a {
     color: #fff;
@@ -176,6 +168,15 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     height: 22px;
 }
 
+/* ===== POPUP / MODAL ===== */
+.modal {
+    z-index: 2000 !important;
+}
+
+.modal-backdrop {
+    z-index: 1990 !important;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 991.98px) {
     .famira-header .container-fluid {
@@ -252,30 +253,24 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
 
             <div class="famira-social">
 
-                <!-- INSTAGRAM -->
                 <a href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
-                   target="_blank"
-                   rel="noopener noreferrer"
+                   target="_blank" rel="noopener noreferrer"
                    aria-label="Instagram">
                     <svg viewBox="0 0 24 24">
                         <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/>
                     </svg>
                 </a>
 
-                <!-- TIKTOK -->
                 <a href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&amp;sender_device=pc"
-                   target="_blank"
-                   rel="noopener noreferrer"
+                   target="_blank" rel="noopener noreferrer"
                    aria-label="TikTok">
                     <svg viewBox="0 0 24 24">
                         <path d="M19.6 7.2a6.8 6.8 0 0 1-4.2-1.5v9.1a6.3 6.3 0 1 1-6.3-6.3c.4 0 .8 0 1.2.1v3.4a3 3 0 1 0 1.8 2.8V2h3.3a6.8 6.8 0 0 0 4.2 5.2z"/>
                     </svg>
                 </a>
 
-                <!-- YOUTUBE -->
                 <a href="https://www.youtube.com/@FAMIRA-tech"
-                   target="_blank"
-                   rel="noopener noreferrer"
+                   target="_blank" rel="noopener noreferrer"
                    aria-label="YouTube">
                     <svg viewBox="0 0 24 24">
                         <path d="M23 7a3 3 0 0 0-2.1-2.1C19 4.4 12 4.4 12 4.4s-7 0-8.9.5A3 3 0 0 0 1 7a31 31 0 0 0-.5 5 31 31 0 0 0 .5 5 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5A3 3 0 0 0 23 17a31 31 0 0 0 .5-5 31 31 0 0 0-.5-5zM9.6 15.5v-7l6 3.5z"/>
@@ -286,10 +281,9 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
         </div>
     </div>
 
-    <!-- NAVBAR BOOTSTRAP 5 -->
+    <!-- NAVBAR -->
     <header class="famira-header">
         <nav class="navbar navbar-expand-lg p-0">
-
             <div class="container-fluid">
 
                 <a href="beranda.php" class="famira-logo">
@@ -302,12 +296,10 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
                        class="famira-profile"
                        title="<?= htmlspecialchars($namaPelanggan, ENT_QUOTES, 'UTF-8') ?>"
                        aria-label="Profil pelanggan">
-
                         <svg viewBox="0 0 24 24" fill="currentColor">
                             <circle cx="12" cy="7" r="4"/>
                             <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>
                         </svg>
-
                     </a>
 
                     <button class="navbar-toggler famira-toggler"
@@ -317,9 +309,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
                             aria-controls="famiraNavbarMenu"
                             aria-expanded="false"
                             aria-label="Buka atau tutup menu navigasi">
-
                         <span class="navbar-toggler-icon"></span>
-
                     </button>
 
                 </div>
@@ -370,7 +360,6 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
             </div>
         </nav>
     </header>
-
 </div>
 
 <!-- Bootstrap 5 JS Bundle -->
