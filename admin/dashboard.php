@@ -8,6 +8,10 @@ if (empty($_SESSION["admin"])) {
 }
 $nama = $_SESSION["admin"];
 
+// Soft delete: pastikan kolom deleted_at (penanda data "dihapus") sudah ada di database
+require_once __DIR__ . "/soft_delete.php";
+pastikan_kolom_soft_delete($conn);
+
 
 /* =====================================================================
    1. FUNGSI BANTU
@@ -36,10 +40,12 @@ function hitung(mysqli $conn, string $tabel, ?string $status = null)
         return "-";
     }
     try {
+        // Kebaya dan transaksi yang "dihapus" di admin (soft delete) tidak ikut dihitung
+        $aktif = $tabel === "pelanggan" ? "" : "deleted_at IS NULL";
         if ($status === null) {
-            return $conn->query("SELECT COUNT(*) FROM $tabel")->fetch_row()[0];
+            return $conn->query("SELECT COUNT(*) FROM $tabel" . ($aktif ? " WHERE $aktif" : ""))->fetch_row()[0];
         }
-        $q = $conn->prepare("SELECT COUNT(*) FROM $tabel WHERE status_pemesanan = ?");
+        $q = $conn->prepare("SELECT COUNT(*) FROM $tabel WHERE status_pemesanan = ?" . ($aktif ? " AND $aktif" : ""));
         $q->bind_param("s", $status);
         $q->execute();
         return $q->get_result()->fetch_row()[0];
@@ -126,6 +132,7 @@ try {
                 WHERE d.id_pemesanan = p.id_pemesanan ORDER BY d.id_detail LIMIT 1) AS gambar
         FROM pemesanan p
         JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
+        WHERE p.deleted_at IS NULL
         ORDER BY p.tgl_pemesanan DESC, p.id_pemesanan DESC
         LIMIT 6");
     foreach ($hasil as $r) {
@@ -148,7 +155,7 @@ try {
                SUM(CASE status_pemesanan WHEN 'Lunas'  THEN total_harga
                                          WHEN 'DP 50%' THEN total_dp ELSE 0 END) AS total
         FROM pemesanan
-        WHERE YEAR(tgl_pemesanan) = YEAR(CURDATE())
+        WHERE YEAR(tgl_pemesanan) = YEAR(CURDATE()) AND deleted_at IS NULL
         GROUP BY MONTH(tgl_pemesanan)");
     foreach ($hasil as $r) {
         $untung[LABEL_UNTUNG[$r["bulan"] - 1]] = (int) $r["total"];
@@ -164,6 +171,7 @@ try {
         JOIN produk p        ON p.id_produk = v.id_produk
         WHERE YEAR(o.tgl_pemesanan) = ? AND MONTH(o.tgl_pemesanan) = ?
           AND o.status_pemesanan IN ('DP 50%', 'Lunas')
+          AND o.deleted_at IS NULL AND p.deleted_at IS NULL
         GROUP BY p.id_produk, p.nama_produk
         ORDER BY qty DESC LIMIT 8");
     $q->bind_param("ii", $tahun, $bulanSql);
@@ -175,7 +183,8 @@ try {
     // Stok per produk
     $hasil = $conn->query("
         SELECT p.nama_produk, COALESCE(SUM(v.stok_total), 0) AS total
-        FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
+        FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL
         GROUP BY p.id_produk, p.nama_produk ORDER BY p.id_produk");
     foreach ($hasil as $r) {
         $stok[$r["nama_produk"]] = (int) $r["total"];

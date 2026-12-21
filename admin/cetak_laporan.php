@@ -7,6 +7,10 @@ if (empty($_SESSION["admin"])) {
     exit;
 }
 
+// Soft delete: pastikan kolom deleted_at (penanda data "dihapus") sudah ada di database
+require_once __DIR__ . "/soft_delete.php";
+pastikan_kolom_soft_delete($conn);
+
 
 /* =====================================================================
    1. PENGATURAN
@@ -106,7 +110,7 @@ try {
                SUM(CASE status_pemesanan WHEN 'Lunas' THEN total_harga
                                          WHEN 'DP 50%' THEN total_dp ELSE 0 END) AS uang
         FROM pemesanan
-        WHERE YEAR(tgl_pemesanan) IN (" . ($tahun - 1) . ", $tahun)
+        WHERE YEAR(tgl_pemesanan) IN (" . ($tahun - 1) . ", $tahun) AND deleted_at IS NULL
         GROUP BY th, bl");
     foreach ($hasil as $r) {
         if ($r["th"] == $tahun) {
@@ -131,6 +135,7 @@ try {
         JOIN produk p         ON p.id_produk = v.id_produk
         WHERE YEAR(o.tgl_pemesanan) = ? AND MONTH(o.tgl_pemesanan) = ?
           AND o.status_pemesanan <> 'Belum Bayar'
+          AND o.deleted_at IS NULL AND p.deleted_at IS NULL
         GROUP BY p.id_produk, p.nama_produk, p.gambar
         ORDER BY qty DESC LIMIT 3");
     $q->bind_param("ii", $tahun, $bulan);
@@ -145,7 +150,8 @@ try {
 try {
     $menipis = $habis = 0;
     $hasil = $conn->query("SELECT COALESCE(SUM(v.stok_total), 0) AS total
-                           FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
+                           FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
+                           WHERE p.deleted_at IS NULL
                            GROUP BY p.id_produk");
     foreach ($hasil as $r) {
         if ($r["total"] <= 0) {

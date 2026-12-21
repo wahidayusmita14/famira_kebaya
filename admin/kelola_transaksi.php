@@ -184,6 +184,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             set_pesan("sukses", "Kebaya pada transaksi " . kode_transaksi($id) . " sudah dikembalikan dan berstatus Selesai.");
 
         } elseif ($aksi === "hapus") {
+            // SOFT DELETE: transaksi hanya diberi tanda deleted_at sehingga hilang dari halaman admin,
+            // tetapi datanya (pemesanan, detail, pembayaran, nota) tetap ada di database.
+            // Syarat "deleted_at IS NULL" mencegah stok dikembalikan dua kali kalau tombol hapus terkirim ulang.
+            mysqli_query($conn, "UPDATE pemesanan SET deleted_at = NOW() WHERE id_pemesanan = $id AND deleted_at IS NULL");
+            if (mysqli_affected_rows($conn) !== 1) throw new Exception("Transaksi tidak ditemukan atau sudah dihapus.");
+
             // Kalau ada kebaya yang sedang disewa, kembalikan dulu stoknya
             $berjalan = ambil_semua($conn, "SELECT id_varian, jumlah FROM detail_pemesanan
                 WHERE id_pemesanan = $id AND status_kebaya = 'Berlangsung'");
@@ -191,17 +197,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia + " . (int)$d["jumlah"] . "
                     WHERE id_varian = " . (int)$d["id_varian"]);
             }
-            // Hapus dari tabel anak ke tabel induk (urutan penting karena ada foreign key)
-            mysqli_query($conn, "DELETE n FROM nota n
-                JOIN pembayaran pb ON pb.id_pembayaran = n.id_pembayaran
-                WHERE pb.id_pemesanan = $id");
-            mysqli_query($conn, "DELETE FROM pembayaran WHERE id_pemesanan = $id");
-            mysqli_query($conn, "DELETE FROM detail_pemesanan WHERE id_pemesanan = $id");
-            mysqli_query($conn, "DELETE FROM pemesanan WHERE id_pemesanan = $id");
             set_pesan("sukses", "Transaksi " . kode_transaksi($id) . " berhasil dihapus.");
         }
 
         mysqli_commit($conn);
+
+        // Kebaya sudah dikembalikan semua -> foto KTP pelanggan dihapus permanen (berkas + database).
+        // Dijalankan setelah commit; kalau gagal, pembersihan otomatis akan mengulanginya.
+        if ($aksi === "konfirmasi" || $aksi === "selesai") {
+            hapus_ktp_jika_selesai($conn, $id);
+        }
     } catch (Exception $ex) {
         mysqli_rollback($conn);
         set_pesan("error", "Gagal: " . $ex->getMessage());
@@ -220,11 +225,14 @@ buat_nota_otomatis($conn);
 
 // ---------- 1. Angka ringkasan di kartu atas ----------
 $ringkas = ambil_satu($conn, "SELECT
-    (SELECT COUNT(*) FROM pemesanan) AS total,
-    (SELECT COUNT(*) FROM pemesanan WHERE status_pemesanan = '" . STATUS_MENUNGGU . "') AS verifikasi,
-    (SELECT COUNT(*) FROM detail_pemesanan WHERE status_kebaya = 'Berlangsung') AS belum_kembali,
+    (SELECT COUNT(*) FROM pemesanan WHERE deleted_at IS NULL) AS total,
+    (SELECT COUNT(*) FROM pemesanan WHERE status_pemesanan = '" . STATUS_MENUNGGU . "' AND deleted_at IS NULL) AS verifikasi,
+    (SELECT COUNT(*) FROM detail_pemesanan dp
+        JOIN pemesanan po ON po.id_pemesanan = dp.id_pemesanan
+        WHERE dp.status_kebaya = 'Berlangsung' AND po.deleted_at IS NULL) AS belum_kembali,
     (SELECT COUNT(*) FROM pemesanan p
         WHERE p.status_pemesanan = 'Lunas'
+        AND p.deleted_at IS NULL
         AND EXISTS (SELECT 1 FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan)
         AND NOT EXISTS (SELECT 1 FROM detail_pemesanan d
                         WHERE d.id_pemesanan = p.id_pemesanan AND d.status_kebaya <> 'Selesai')
@@ -243,6 +251,7 @@ $baris = ambil_semua($conn, "SELECT
     LEFT JOIN detail_pemesanan d ON d.id_pemesanan = p.id_pemesanan
     LEFT JOIN varian_produk v ON v.id_varian = d.id_varian
     LEFT JOIN produk pr ON pr.id_produk = v.id_produk
+    WHERE p.deleted_at IS NULL
     ORDER BY p.id_pemesanan DESC, d.id_detail ASC");
 
 // Kelompokkan: satu transaksi bisa punya beberapa kebaya
@@ -374,11 +383,16 @@ foreach ($daftar_nota as $n) {
                   <td rowspan="<?= $jml_baris ?>" class="kiri"><?= e($info["nama_lengkap"]) ?></td>
                   <td rowspan="<?= $jml_baris ?>" class="nowrap"><?= e($info["no_hp"]) ?></td>
                   <td rowspan="<?= $jml_baris ?>">
+                    <?php if (trim((string)$info["foto_ktp"]) === ""): ?>
+                      <!-- KTP sudah dihapus otomatis (transaksi selesai) atau memang belum ada -->
+                      -
+                    <?php else: ?>
                     <img
                       src="<?= e(file_url($info["foto_ktp"], FOLDER_KTP, "https://placehold.co/86x61?text=KTP")) ?>"
                       width="86" height="61"
                       alt="Foto KTP <?= e($info["nama_lengkap"]) ?>"
                     />
+                    <?php endif; ?>
                   </td>
                   <?php endif; ?>
 
