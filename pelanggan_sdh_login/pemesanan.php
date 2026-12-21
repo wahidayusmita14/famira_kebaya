@@ -2,6 +2,37 @@
 require_once __DIR__ . '/../config.php';
 
 $pesanError = '';
+
+/* Simpan bukti pembayaran dari popup Transfer Bank */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayaran'])) {
+    if (!empty($_SESSION['famira_checkout_pending']['batas_pembayaran']) &&
+        time() >= (int)$_SESSION['famira_checkout_pending']['batas_pembayaran']) {
+        $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Gagal - batas waktu pembayaran habis';
+        $pesanError = 'Pembayaran gagal karena batas waktu 24 jam telah habis.';
+    } elseif (empty($_SESSION['famira_checkout_pending'])) {
+        $pesanError = 'Data pemesanan belum tersedia. Silakan lanjutkan pemesanan terlebih dahulu.';
+    } elseif (empty($_FILES['bukti_pembayaran']['name']) || $_FILES['bukti_pembayaran']['error'] !== UPLOAD_ERR_OK) {
+        $pesanError = 'Silakan pilih bukti pembayaran terlebih dahulu.';
+    } else {
+        $extBukti = strtolower(pathinfo($_FILES['bukti_pembayaran']['name'], PATHINFO_EXTENSION));
+        $allowedBukti = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+        if (!in_array($extBukti, $allowedBukti, true) || $_FILES['bukti_pembayaran']['size'] > 5 * 1024 * 1024) {
+            $pesanError = 'Bukti pembayaran harus JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB.';
+        } else {
+            $buktiDir = __DIR__ . '/../uploads/bukti_pembayaran/';
+            if (!is_dir($buktiDir)) mkdir($buktiDir, 0775, true);
+            $namaBukti = 'bukti_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $extBukti;
+            if (move_uploaded_file($_FILES['bukti_pembayaran']['tmp_name'], $buktiDir . $namaBukti)) {
+                $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = 'uploads/bukti_pembayaran/' . $namaBukti;
+                $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
+                header('Location: pemesanan.php?bukti=1');
+                exit;
+            } else {
+                $pesanError = 'Upload bukti pembayaran gagal. Periksa izin folder uploads/bukti_pembayaran.';
+            }
+        }
+    }
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) {
     $itemsJson = $_POST['items_json'] ?? '[]';
     $items = json_decode($itemsJson, true);
@@ -35,7 +66,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
                         'foto_ktp' => 'uploads/ktp/' . $namaFile,
                         'total' => (int)($_POST['total_harga'] ?? 0),
                         'dp' => (int)($_POST['total_dp'] ?? 0),
-                        'dibuat_pada' => date('Y-m-d H:i:s')
+                        'dibuat_pada' => date('Y-m-d H:i:s'),
+                        'batas_pembayaran' => time() + 86400,
+                        'status_pembayaran' => 'Menunggu pembayaran'
                     ];
                     header('Location: pemesanan.php?tersimpan=1');
                     exit;
@@ -48,6 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
 }
 
 $checkoutTersimpan = !empty($_GET['tersimpan']) && !empty($_SESSION['famira_checkout_pending']);
+$checkoutPending = $_SESSION['famira_checkout_pending'] ?? [];
+$batasPembayaran = (int)($checkoutPending['batas_pembayaran'] ?? 0);
+$pembayaranKedaluwarsa = $batasPembayaran > 0 && time() >= $batasPembayaran;
+if ($pembayaranKedaluwarsa && !empty($_SESSION['famira_checkout_pending'])) {
+    $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Gagal - batas waktu pembayaran habis';
+}
 $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 ?>
 <!doctype html>
@@ -62,6 +101,41 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 <style>
 :root{--primary:#914d70;--wine:#932e2e;--rose:#c48181;--soft:#fff2f2;--blush:#ffc6c6;--font-main:'Poppins',sans-serif;--font-serif:'Cardo',serif}
 *{box-sizing:border-box}body{margin:0;background:#fffafa;color:#65434b;font-family:var(--font-main)}button,input{font:inherit}.order-page{max-width:1180px;margin:34px auto 58px;padding:0 24px}.crumb{font-size:12px;color:#b77b86;margin-bottom:18px}.page-title{text-align:center;font:italic 36px var(--font-serif);color:var(--wine);margin:0}.page-sub{text-align:center;color:#a77b80;font:16px var(--font-serif);margin:8px 0 28px}.section-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:24px;background:#ffdede;color:#8d4c5c;font-size:13px;font-weight:600;margin-bottom:12px}.order-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start}.panel{background:#fff;border:1px solid #f0d5d9;border-radius:16px;padding:18px;box-shadow:0 4px 14px #f5dfe3}.items-list{display:grid;gap:12px}.order-item{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;border:1px solid #f0d1d6;border-radius:12px;padding:9px;background:#fffafa}.order-item img{width:84px;height:96px;object-fit:cover;border-radius:9px;background:#f7e9e9}.item-name{font:700 17px var(--font-serif);color:#8c4d5b}.item-meta{font-size:11px;color:#a77b80;margin-top:4px}.item-price{font-size:12px;color:#a75d6a;margin-top:6px}.qty-tools{display:flex;align-items:center;gap:8px;margin-top:7px}.qty-tools button,.add-more{border:1px solid #e8b8c0;background:#fff;border-radius:50%;width:24px;height:24px;color:#a65d6d;cursor:pointer}.qty-tools output{font-size:12px}.item-remove{border:0;background:transparent;color:#b77b86;cursor:pointer;font-size:18px}.summary{margin-top:16px;padding-top:14px;border-top:1px solid #edcbd1}.summary-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0}.summary-row.total{font-weight:600;color:#8f4f6f;font-size:15px}.add-more-wrap{display:flex;justify-content:flex-end;margin-top:12px}.add-more-link{border:0;border-radius:20px;background:#f8e5e8;color:#8f4f6f;padding:8px 14px;text-decoration:none;font-size:12px}.form-title{font:700 18px var(--font-serif);color:#8c4d5b;margin:0 0 14px}.form-card{background:#fffafa;border:1px solid #f2d6da;border-radius:12px;padding:14px;margin-bottom:14px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:11px;color:#a66c78;margin-bottom:6px}.field input[type=date],.field input[type=file]{width:100%;border:1px solid #e8c4ca;background:#fff;border-radius:8px;padding:10px;color:#77545a;font-size:12px}.calendar-link{display:inline-flex;align-items:center;gap:7px;margin-top:10px;color:#a45e6c;text-decoration:none;font-size:12px}.upload-box{border:1px dashed #e2aeb8;background:#fff;border-radius:10px;padding:13px}.upload-box small{display:block;color:#a77b80;font-size:10px;margin-top:7px}.dp-box{padding:18px;text-align:center;background:#fff;border:1px solid #f0d5d9;border-radius:12px;color:#9b6570;font-size:14px;font-weight:600}.actions{display:flex;justify-content:flex-end;gap:12px;margin-top:18px}.btn{border:0;border-radius:22px;padding:10px 25px;cursor:pointer;text-decoration:none;font-size:12px}.btn-cancel{background:#fff;border:1px solid #d99aa5;color:#a35e6b}.btn-next{background:linear-gradient(90deg,#c48181,#ec7185);color:white;box-shadow:0 3px 8px #e8c3ca}.notice{padding:12px 15px;border-radius:10px;margin-bottom:16px;font-size:12px;background:#fff0f0;color:#9b4c5b}.notice.success{background:#eaf8ef;color:#32734a}.empty{text-align:center;padding:35px 10px;color:#a77b80;font-size:13px}.empty a{color:#914d70}.flower{position:fixed;right:3%;bottom:14%;font-size:100px;color:#f2d8df;opacity:.35;pointer-events:none;z-index:-1}
+
+/* Popup metode pembayaran Famira */
+.payment-modal[hidden]{display:none!important}
+.payment-modal{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(55,28,36,.30)}
+.payment-dialog{position:relative;width:min(100%,470px);max-height:90vh;overflow:auto;background:#fff8f8;border:1px solid #dfbfc5;border-radius:13px;padding:22px 24px;box-shadow:0 12px 38px rgba(80,35,48,.18)}
+.payment-dialog.transfer-dialog{width:min(100%,780px);padding:25px 28px}
+.payment-close{position:absolute;right:13px;top:12px;width:25px;height:25px;border:0;border-radius:50%;background:#1d1718;color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.payment-heading{font:italic 24px var(--font-serif);color:#a45f70;margin:0 30px 4px 0}
+.payment-subtitle{font:12px var(--font-serif);color:#9f7a7e;margin:0 0 16px}
+.payment-choice{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;margin:9px 0;border:1px solid #efd6da;border-radius:10px;background:#fff;color:#77545a;text-align:left;cursor:pointer}
+.payment-choice:hover,.bank-card:hover{border-color:#d88c9b;background:#fff5f6}
+.payment-choice-title{font-size:12px;font-weight:600}
+.payment-choice-desc{display:block;font-size:10px;color:#a77b80;margin-top:4px}
+.bank-logos{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px}
+.bank-logo{font-size:10px;font-weight:700;padding:3px 6px;border-radius:4px;background:#f3f1fa;color:#31538a}
+.payment-note{padding:11px 12px;border:1px solid #efd6da;border-radius:9px;background:#fff0f2;color:#9a7078;font-size:10px;line-height:1.6;margin-top:12px}
+.bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 20px}
+.bank-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid #ead3d8;border-radius:9px;background:#fff;min-width:0}
+.bank-name{font-size:13px;font-weight:700;color:#34558b}
+.bank-number{font-size:10px;color:#795b61;overflow-wrap:anywhere}
+.copy-bank{width:30px;height:30px;display:grid;place-items:center;border:1px solid #ead3d8;border-radius:7px;background:#fff7f8;color:#9d5969;cursor:pointer;flex-shrink:0}
+.copy-bank:hover{background:#ffe9ed;border-color:#d995a2}.copy-bank svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.copy-bank.copied{background:#edf8ef;color:#36724b;border-color:#b9ddc0}
+.transfer-deadline{display:flex;justify-content:flex-end;align-items:center;gap:8px;color:#a46b76;font-size:10px;margin:14px 0}
+.countdown{display:flex;gap:5px}
+.countdown span{min-width:31px;padding:5px 4px;text-align:center;border-radius:5px;background:#ffe1e4;color:#8f4f5d;font-weight:600;font-size:12px}
+.proof-upload{max-width:360px;margin:15px auto 0;text-align:center}
+.proof-drop{display:block;padding:18px 12px;border:1px dashed #d995a2;border-radius:8px;background:#ffe9e9;color:#a16a75;cursor:pointer;font-size:11px}
+.proof-drop input{display:none}
+.proof-submit{width:100%;margin-top:7px;border:0;border-radius:6px;padding:9px;background:linear-gradient(90deg,#c48181,#e76f84);color:white;font-size:11px;cursor:pointer}
+.proof-file-name{display:block;font-size:10px;color:#9b737b;margin-top:6px}
+.payment-expired{padding:13px 15px;margin:12px 0;border-radius:10px;background:#ffe4e4;border:1px solid #e5a5a5;color:#a22d3d;font-size:12px;font-weight:600;text-align:center}.proof-upload[hidden]{display:none!important}
+.payment-success{padding:10px 12px;background:#edf8ef;color:#36724b;border-radius:8px;font-size:11px;margin:12px 0}
+@media(max-width:560px){.payment-dialog,.payment-dialog.transfer-dialog{padding:20px 16px}.bank-grid{grid-template-columns:1fr}.transfer-deadline{justify-content:center}}
+
 @media(max-width:800px){.order-layout{grid-template-columns:1fr}.order-page{margin-top:24px}.form-row{grid-template-columns:1fr}.page-title{font-size:30px}}@media(max-width:480px){.order-item{grid-template-columns:68px 1fr auto}.order-item img{width:68px;height:82px}.actions{flex-wrap:wrap}.btn{flex:1;text-align:center}}
 </style>
 </head>
@@ -72,7 +146,6 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
   <h1 class="page-title">Formulir Pemesanan</h1>
   <p class="page-sub">Lengkapi data sewa kebaya dengan benar, lalu cek kembali sebelum mengirim pesanan.</p>
   <?php if ($pesanError): ?><div class="notice"><?= htmlspecialchars($pesanError) ?></div><?php endif; ?>
-  <?php if ($checkoutTersimpan): ?><div class="notice success">Data pemesanan dan file KTP berhasil disimpan sementara. Tahap penyimpanan transaksi ke database perlu disambungkan ke tabel pesanan.</div><?php endif; ?>
   <form method="post" enctype="multipart/form-data" id="orderForm">
     <input type="hidden" name="items_json" id="itemsJson">
     <input type="hidden" name="total_harga" id="totalHargaInput">
@@ -107,6 +180,54 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
     </div>
   </form>
 </main>
+
+<!-- Popup 1: Metode Pembayaran -->
+<div class="payment-modal" id="paymentMethodModal" <?php if (!$checkoutTersimpan || $pembayaranKedaluwarsa): ?>hidden<?php endif; ?>>
+  <section class="payment-dialog" role="dialog" aria-modal="true" aria-labelledby="paymentMethodTitle">
+    <button class="payment-close" type="button" data-payment-close aria-label="Tutup">×</button>
+    <h2 class="payment-heading" id="paymentMethodTitle">Metode Pembayaran</h2>
+    <p class="payment-subtitle">Silahkan pembayaran dengan:</p>
+    <button class="payment-choice" type="button" id="chooseBankTransfer">
+      <span><span class="payment-choice-title">Transfer Bank</span><span class="bank-logos"><span class="bank-logo">BCA</span><span class="bank-logo">BRI</span><span class="bank-logo">DANA</span><span class="bank-logo">mandiri</span></span></span>
+      <span aria-hidden="true">›</span>
+    </button>
+    <button class="payment-choice" type="button" id="chooseCash">
+      <span><span class="payment-choice-title">Bayar di Tempat (Cash)</span><span class="payment-choice-desc">Pembayaran dilakukan langsung di tempat sesuai ketentuan Famira Kebaya.</span></span>
+      <span aria-hidden="true">›</span>
+    </button>
+    <div class="payment-note">Pastikan pembayaran dilakukan sesuai nominal yang tertera. Simpan bukti pembayaran untuk proses verifikasi.</div>
+  </section>
+</div>
+
+<!-- Popup 2: Rekening Transfer Bank -->
+<div class="payment-modal" id="bankTransferModal" hidden>
+  <section class="payment-dialog transfer-dialog" role="dialog" aria-modal="true" aria-labelledby="bankTransferTitle">
+    <button class="payment-close" type="button" data-payment-close aria-label="Tutup">×</button>
+    <h2 class="payment-heading" id="bankTransferTitle">Transfer Bank</h2>
+    <p class="payment-subtitle">Pilih salah satu rekening tujuan</p>
+    <div class="bank-grid">
+      <div class="bank-card"><span class="bank-name">🏦 BCA</span><span class="bank-number">0000000000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="0000000000" aria-label="Salin nomor BCA" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name">🔵 DANA</span><span class="bank-number">0812 0000 0000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="081200000000" aria-label="Salin nomor DANA" title="Salin nomor DANA"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name">🏦 BRI</span><span class="bank-number">1111111111 (CONTOH)</span><button class="copy-bank" type="button" data-copy="1111111111" aria-label="Salin nomor BRI" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name">🏦 mandiri</span><span class="bank-number">2222222222 (CONTOH)</span><button class="copy-bank" type="button" data-copy="2222222222" aria-label="Salin nomor Mandiri" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+    </div>
+    <p class="payment-note">Nomor rekening di atas hanya contoh untuk tampilan tugas, bukan rekening aktif. Jangan melakukan transfer ke nomor tersebut.</p>
+    <div class="transfer-deadline"><span>Selesaikan pembayaran dalam:</span><span class="countdown"><span id="countHours">23</span><span id="countMinutes">59</span><span id="countSeconds">23</span></span></div>
+    <?php if ($pembayaranKedaluwarsa): ?>
+      <div class="payment-expired" id="paymentExpired">Pembayaran gagal. Batas waktu 24 jam telah habis. Silakan buat pemesanan baru.</div>
+    <?php elseif (!empty($_GET['bukti'])): ?>
+      <div class="payment-success">Bukti pembayaran berhasil diunggah dan menunggu verifikasi.</div>
+    <?php endif; ?>
+    <form class="proof-upload" id="proofUploadForm" method="post" enctype="multipart/form-data" <?php if ($pembayaranKedaluwarsa): ?>hidden<?php endif; ?>>
+      <label class="proof-drop" for="buktiPembayaran">Klik untuk upload bukti pembayaran
+        <input type="file" id="buktiPembayaran" name="bukti_pembayaran" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
+      </label>
+      <span class="proof-file-name" id="proofFileName">JPG, PNG, WEBP, atau PDF (maks. 5 MB)</span>
+      <button class="proof-submit" type="submit" name="upload_bukti_pembayaran">Kirim bukti pembayaran</button>
+    </form>
+  </section>
+</div>
+
 <div class="flower">❀</div>
 <?php include __DIR__ . '/../include_login/footer.php'; ?>
 <script>
@@ -142,6 +263,63 @@ function storeDates(){localStorage.setItem(DATE_KEY,JSON.stringify({start:start.
 start.addEventListener('change',()=>{end.min=start.value;if(end.value&&end.value<start.value)end.value='';storeDates()});end.addEventListener('change',storeDates);
 document.getElementById('fotoKtp').addEventListener('change',e=>{document.getElementById('fileName').textContent=e.target.files[0]?.name||'Belum ada file dipilih.'});
 document.getElementById('orderForm').addEventListener('submit',e=>{if(!cart.length){e.preventDefault();alert('Keranjang masih kosong.');return;}if(!start.value||!end.value||end.value<start.value){e.preventDefault();alert('Pilih periode sewa yang benar.');return;}storeDates();});
+
+const paymentMethodModal=document.getElementById('paymentMethodModal');
+const bankTransferModal=document.getElementById('bankTransferModal');
+const showPaymentModal=()=>{paymentMethodModal.hidden=false;document.body.style.overflow='hidden';};
+const closePaymentModals=()=>{paymentMethodModal.hidden=true;bankTransferModal.hidden=true;document.body.style.overflow='';};
+document.querySelectorAll('[data-payment-close]').forEach(btn=>btn.addEventListener('click',closePaymentModals));
+paymentMethodModal.addEventListener('click',e=>{if(e.target===paymentMethodModal)closePaymentModals();});
+bankTransferModal.addEventListener('click',e=>{if(e.target===bankTransferModal)closePaymentModals();});
+document.getElementById('chooseBankTransfer').addEventListener('click',()=>{paymentMethodModal.hidden=true;bankTransferModal.hidden=false;startPaymentCountdown();});
+document.getElementById('chooseCash').addEventListener('click',()=>{closePaymentModals();alert('Metode bayar di tempat dipilih. Silakan konfirmasi langsung kepada pihak Famira Kebaya.');});
+document.getElementById('buktiPembayaran').addEventListener('change',e=>{document.getElementById('proofFileName').textContent=e.target.files[0]?.name||'JPG, PNG, WEBP, atau PDF (maks. 5 MB)';});
+async function copyBankNumber(button){
+ const value=button.dataset.copy||'';
+ try{
+   if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(value);}
+   else{
+     const temp=document.createElement('textarea');temp.value=value;temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();
+     const copied=document.execCommand('copy');temp.remove();if(!copied)throw new Error('Copy gagal');
+   }
+   const old=button.innerHTML;button.classList.add('copied');button.title='Berhasil disalin';button.setAttribute('aria-label','Berhasil disalin');
+   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+   setTimeout(()=>{button.innerHTML=old;button.classList.remove('copied');button.title='Salin nomor rekening';button.setAttribute('aria-label','Salin nomor rekening');},1400);
+ }catch(err){alert('Nomor tidak berhasil disalin. Silakan salin secara manual: '+value);}
+}
+document.querySelectorAll('.copy-bank').forEach(button=>button.addEventListener('click',()=>copyBankNumber(button)));
+const paymentDeadline = <?= json_encode($batasPembayaran) ?>;
+const paymentExpiredOnLoad = <?= $pembayaranKedaluwarsa ? 'true' : 'false' ?>;
+let countdownTimer=null;
+function startPaymentCountdown(){
+ if(countdownTimer)clearInterval(countdownTimer);
+ const update=()=>{
+   let remaining=Math.max(0,paymentDeadline-Math.floor(Date.now()/1000));
+   const h=Math.floor(remaining/3600),m=Math.floor((remaining%3600)/60),sec=remaining%60;
+   document.getElementById('countHours').textContent=String(h).padStart(2,'0');
+   document.getElementById('countMinutes').textContent=String(m).padStart(2,'0');
+   document.getElementById('countSeconds').textContent=String(sec).padStart(2,'0');
+   if(remaining<=0){
+     clearInterval(countdownTimer);countdownTimer=null;
+     const form=document.getElementById('proofUploadForm');
+     if(form)form.hidden=true;
+     let notice=document.getElementById('paymentExpired');
+     if(!notice){
+       notice=document.createElement('div');notice.id='paymentExpired';notice.className='payment-expired';
+       notice.textContent='Pembayaran gagal. Batas waktu 24 jam telah habis. Silakan buat pemesanan baru.';
+       document.querySelector('.transfer-deadline').after(notice);
+     }
+   }
+ };
+ update();
+ if(paymentDeadline>Math.floor(Date.now()/1000))countdownTimer=setInterval(update,1000);
+}
+if(paymentExpiredOnLoad){
+ bankTransferModal.hidden=false;document.body.style.overflow='hidden';startPaymentCountdown();
+}else if(new URLSearchParams(location.search).get('tersimpan')==='1'||new URLSearchParams(location.search).get('bukti')==='1'){
+ showPaymentModal();
+}
+
 loadDates();render();
 </script>
 </body>
