@@ -20,7 +20,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     else {
         $stok = (int) $nilai["stok"];
         try {
-            $q = $conn->prepare("SELECT id_produk, gambar AS foto FROM produk WHERE LOWER(nama_produk) = LOWER(?) LIMIT 1");
+            // Kebaya aktif didahulukan; kebaya yang pernah dihapus (soft delete) dengan nama sama akan diaktifkan kembali
+            $q = $conn->prepare("SELECT id_produk, gambar AS foto FROM produk WHERE LOWER(nama_produk) = LOWER(?)
+                                 ORDER BY (deleted_at IS NULL) DESC, id_produk LIMIT 1");
             $q->bind_param("s", $nilai["nama"]);
             $q->execute();
             $ada = $q->get_result()->fetch_assoc();   // nama sama = tambah varian di kebaya yang sudah ada
@@ -43,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     if ($ada) {
                         $idProduk = (int) $ada["id_produk"];
                         $foto = $fotoBaru ?? $ada["foto"];
-                        $q = $conn->prepare("UPDATE produk SET deskripsi = ?, harga_sewa = ?, gambar = ? WHERE id_produk = ?");
+                        $q = $conn->prepare("UPDATE produk SET deskripsi = ?, harga_sewa = ?, gambar = ?, deleted_at = NULL WHERE id_produk = ?");
                         $q->bind_param("sisi", $nilai["deskripsi"], $harga, $foto, $idProduk);
                         $q->execute();
                     } else {

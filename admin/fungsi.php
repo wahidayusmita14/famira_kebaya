@@ -11,6 +11,10 @@
 // Kalau query SQL gagal, PHP melempar error (bisa ditangkap try-catch)
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+// Soft delete: pastikan kolom deleted_at (penanda data "dihapus") sudah ada di database
+require_once __DIR__ . "/soft_delete.php";
+if (isset($conn)) pastikan_kolom_soft_delete($conn);
+
 // Folder admin berada satu tingkat di dalam folder utama website, jadi file upload
 // (yang dipakai juga oleh sisi pelanggan) dicari lewat "../".
 define("FOLDER_ROOT",   "../");
@@ -134,6 +138,7 @@ function buat_nota_otomatis($conn) {
         LEFT JOIN nota n ON n.id_pembayaran = pb.id_pembayaran
         WHERE n.id_nota IS NULL
         AND o.status_pemesanan IN ('DP 50%', 'Lunas')
+        AND o.deleted_at IS NULL
         AND pb.bukti_pembayaran IS NOT NULL AND pb.bukti_pembayaran <> ''
         ORDER BY pb.id_pembayaran");
 
@@ -183,7 +188,7 @@ function html_nota($conn, $id_nota) {
 
     $p = ambil_satu($conn, "SELECT p.*, pl.nama_lengkap, pl.no_hp
         FROM pemesanan p JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
-        WHERE p.id_pemesanan = $id_pemesanan");
+        WHERE p.id_pemesanan = $id_pemesanan AND p.deleted_at IS NULL");
     if (!$p) return null;
 
     // Total yang sudah dibayar sampai pembayaran ini
@@ -296,11 +301,84 @@ function gagalkan_pesanan_kedaluwarsa($conn) {
 // Dipanggil saat halaman transaksi dibuka dan oleh notif.php (setiap beberapa detik selama ada halaman admin yang terbuka)
 function jalankan_pemeliharaan($conn) {
     try {
+        bersihkan_ktp_selesai($conn);   // foto KTP transaksi yang kebayanya sudah Selesai dihapus (berkas + database)
         sinkron_status_menunggu($conn);
         return gagalkan_pesanan_kedaluwarsa($conn);
     } catch (Throwable $ex) {
         error_log($ex->getMessage());
         return ["digagalkan" => 0, "galat" => ""];
+    }
+}
+
+// ---------------------------------------------------------
+// FOTO KTP OTOMATIS DIHAPUS SETELAH TRANSAKSI SELESAI
+// Begitu semua kebaya dalam satu transaksi berstatus "Selesai", foto KTP-nya dihapus PERMANEN:
+// berkas gambarnya dihapus dari server dan kolom pemesanan.foto_ktp dikosongkan di database
+// (ini bukan soft delete). Dengan begitu data KTP pelanggan tidak tersimpan lagi.
+// ---------------------------------------------------------
+
+// Hapus berkas foto KTP dari server. Mengembalikan true kalau berkas sudah tidak ada (terhapus atau memang tidak ada).
+// Berkas dibiarkan kalau masih dipakai transaksi lain ($id_pemesanan = transaksi yang sedang dibersihkan).
+function hapus_berkas_ktp($conn, $nama, $id_pemesanan) {
+    $nama = trim((string)$nama);
+    if ($nama === "") return true;
+
+    // Berkas yang sama masih dipakai transaksi lain -> jangan dihapus dulu (dihapus saat transaksi terakhir dibersihkan)
+    $lain = ambil_satu($conn, "SELECT COUNT(*) AS n FROM pemesanan
+        WHERE foto_ktp = '" . esc($conn, $nama) . "' AND id_pemesanan <> " . (int)$id_pemesanan);
+    if ($lain && (int)$lain["n"] > 0) return true;
+
+    // Lokasi berkas: nama saja -> uploads/ktp/<nama>; kalau sudah path lengkap -> dipakai apa adanya (sama seperti file_url)
+    $relatif = (strpos($nama, "/") !== false) ? $nama : FOLDER_KTP . $nama;
+    $path    = realpath(__DIR__ . "/" . FOLDER_ROOT . $relatif);
+    $dasar   = realpath(__DIR__ . "/" . FOLDER_ROOT . "uploads");
+    if ($path === false) return true;   // berkas memang sudah tidak ada
+    // Pengaman: hanya boleh menghapus berkas di dalam folder uploads
+    if ($dasar === false || strpos($path, $dasar . DIRECTORY_SEPARATOR) !== 0 || !is_file($path)) {
+        error_log("hapus_berkas_ktp: berkas di luar folder uploads, tidak dihapus: " . $nama);
+        return false;
+    }
+    if (!@unlink($path)) {
+        error_log("hapus_berkas_ktp: gagal menghapus berkas " . $path);
+        return false;
+    }
+    return true;
+}
+
+// Hapus foto KTP satu transaksi kalau semua kebayanya sudah "Selesai". Mengembalikan true kalau KTP dihapus.
+function hapus_ktp_jika_selesai($conn, $id_pemesanan) {
+    try {
+        $id = (int)$id_pemesanan;
+        $p = ambil_satu($conn, "SELECT p.foto_ktp,
+                (SELECT COUNT(*) FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan) AS total,
+                (SELECT COUNT(*) FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan AND d.status_kebaya <> 'Selesai') AS belum
+            FROM pemesanan p WHERE p.id_pemesanan = $id");
+        if (!$p || (int)$p["total"] === 0 || (int)$p["belum"] > 0) return false;   // belum Selesai semua
+        if (trim((string)$p["foto_ktp"]) === "") return false;                    // KTP sudah kosong
+
+        if (!hapus_berkas_ktp($conn, $p["foto_ktp"], $id)) return false;           // gagal hapus berkas -> database jangan dikosongkan dulu
+        mysqli_query($conn, "UPDATE pemesanan SET foto_ktp = '' WHERE id_pemesanan = $id");
+        return true;
+    } catch (Throwable $ex) {
+        error_log("hapus_ktp_jika_selesai: " . $ex->getMessage());
+        return false;
+    }
+}
+
+// Bersihkan KTP semua transaksi yang kebayanya sudah Selesai (termasuk data lama sebelum fitur ini ada).
+// Ringan: kalau tidak ada yang perlu dibersihkan, hanya satu query SELECT.
+function bersihkan_ktp_selesai($conn) {
+    try {
+        $daftar = ambil_semua($conn, "SELECT p.id_pemesanan FROM pemesanan p
+            WHERE p.foto_ktp IS NOT NULL AND p.foto_ktp <> ''
+            AND EXISTS (SELECT 1 FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan)
+            AND NOT EXISTS (SELECT 1 FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan AND d.status_kebaya <> 'Selesai')
+            LIMIT 200");
+        foreach ($daftar as $d) {
+            hapus_ktp_jika_selesai($conn, (int)$d["id_pemesanan"]);
+        }
+    } catch (Throwable $ex) {
+        error_log("bersihkan_ktp_selesai: " . $ex->getMessage());
     }
 }
 
@@ -313,7 +391,7 @@ function simpan_status($conn, $id_pemesanan, $status, $dp = null) {
     }
 
     $id = (int)$id_pemesanan;
-    $p = ambil_satu($conn, "SELECT total_harga FROM pemesanan WHERE id_pemesanan = $id");
+    $p = ambil_satu($conn, "SELECT total_harga FROM pemesanan WHERE id_pemesanan = $id AND deleted_at IS NULL");
     if (!$p) throw new Exception("Transaksi tidak ditemukan.");
     $total = (int)$p["total_harga"];
 

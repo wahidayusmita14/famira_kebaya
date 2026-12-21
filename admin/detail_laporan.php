@@ -3,6 +3,10 @@ require_once __DIR__ . "/../config.php";
 header("Cache-Control: no-store");
 if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
 
+// Soft delete: pastikan kolom deleted_at (penanda data "dihapus") sudah ada di database
+require_once __DIR__ . "/soft_delete.php";
+pastikan_kolom_soft_delete($conn);
+
 function e($v) { return htmlspecialchars((string) $v); }
 function rupiah($n) { return "Rp " . number_format((float) $n, 0, ",", "."); }
 $namaBulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -44,7 +48,7 @@ try {
                 WHERE d.id_pemesanan = o.id_pemesanan) AS kebaya
         FROM pemesanan o
         JOIN pelanggan pl ON pl.id_pelanggan = o.id_pelanggan
-        WHERE o.tgl_pemesanan BETWEEN ? AND ?
+        WHERE o.tgl_pemesanan BETWEEN ? AND ? AND o.deleted_at IS NULL
         ORDER BY o.tgl_pemesanan, o.id_pemesanan");
     $q->bind_param("ss", $dari, $sampai);
     $q->execute();

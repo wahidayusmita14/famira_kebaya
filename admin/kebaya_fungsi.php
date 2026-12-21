@@ -13,6 +13,10 @@ header("Cache-Control: no-store");
 if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
 if (empty($_SESSION["token"])) $_SESSION["token"] = bin2hex(random_bytes(32));
 
+// Soft delete: pastikan kolom deleted_at (penanda data "dihapus") sudah ada di database
+require_once __DIR__ . "/soft_delete.php";
+pastikan_kolom_soft_delete($conn);
+
 const STATUS_AKTIF = "'Lunas','DP 50%'";     // status pemesanan yang dianggap "masih disewa"
 const STOK_TIPIS   = 2;                      // stok tersedia <= angka ini diberi tanda kuning (i)
 const MAKS_FOTO    = 5 * 1024 * 1024;        // 5 MB
@@ -144,7 +148,7 @@ function ambilVarian($conn, $id) {
     $q = $conn->prepare("SELECT v.id_varian, v.id_produk, v.warna, v.ukuran, v.stok_total AS stok, v.stok_tersedia,
                                 p.nama_produk, p.deskripsi, p.harga_sewa, p.gambar AS foto
                          FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk
-                         WHERE v.id_varian = ? LIMIT 1");
+                         WHERE v.id_varian = ? AND v.deleted_at IS NULL LIMIT 1");
     $q->bind_param("i", $id);
     $q->execute();
     return $q->get_result()->fetch_assoc() ?: null;
@@ -156,6 +160,7 @@ function jumlahDisewa($conn) {
         $r = $conn->query("SELECT d.id_varian, SUM(d.jumlah) AS total
                            FROM detail_pemesanan d JOIN pemesanan p ON p.id_pemesanan = d.id_pemesanan
                            WHERE p.status_pemesanan IN (" . STATUS_AKTIF . ") AND p.tgl_pengembalian >= CURDATE()
+                             AND p.deleted_at IS NULL
                            GROUP BY d.id_varian");
         foreach ($r as $baris) $hasil[(int) $baris["id_varian"]] = (int) $baris["total"];
     } catch (Throwable $ex) { error_log($ex->getMessage()); }
@@ -167,14 +172,15 @@ function daftarSewa($conn, $idVarian) {
                          JOIN pemesanan p ON p.id_pemesanan = d.id_pemesanan
                          JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
                          WHERE d.id_varian = ? AND p.status_pemesanan IN (" . STATUS_AKTIF . ")
-                           AND p.tgl_pengembalian >= CURDATE()
+                           AND p.tgl_pengembalian >= CURDATE() AND p.deleted_at IS NULL
                          ORDER BY p.tgl_mulai_sewa, p.id_pemesanan");
     $q->bind_param("i", $idVarian);
     $q->execute();
     return $q->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 function varianKembar($conn, $idProduk, $namaWarna, $ukuran, $kecuali = 0) {
-    $q = $conn->prepare("SELECT warna FROM varian_produk WHERE id_produk = ? AND ukuran = ? AND id_varian <> ?");
+    // Varian yang sudah dihapus (soft delete) tidak dihitung sebagai kembar
+    $q = $conn->prepare("SELECT warna FROM varian_produk WHERE id_produk = ? AND ukuran = ? AND id_varian <> ? AND deleted_at IS NULL");
     $q->bind_param("isi", $idProduk, $ukuran, $kecuali);
     $q->execute();
     $cari = kunciWarna($namaWarna);

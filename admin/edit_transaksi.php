@@ -111,7 +111,7 @@ $id = (int)(isset($_GET["id"]) ? $_GET["id"] : 0);
 $t = ambil_satu($conn, "SELECT p.*, pl.nama_lengkap, pl.email, pl.no_hp, pl.alamat
     FROM pemesanan p
     JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
-    WHERE p.id_pemesanan = $id");
+    WHERE p.id_pemesanan = $id AND p.deleted_at IS NULL");
 
 if (!$t) {
     set_pesan("error", "Transaksi tidak ditemukan.");
@@ -168,10 +168,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $ukuran = $isi["ukuran"] ?? "";
 
             // Cari varian (produk yang sama + warna + ukuran yang dipilih)
+            // Varian yang sudah dihapus di Kelola Kebaya tidak bisa dipilih lagi (kecuali varian yang memang sedang dipakai transaksi ini)
             $v = ambil_satu($conn, "SELECT id_varian FROM varian_produk
                 WHERE id_produk = " . (int)$d["id_produk"] . "
                 AND warna = '" . esc($conn, $warna) . "'
-                AND ukuran = '" . esc($conn, $ukuran) . "'");
+                AND ukuran = '" . esc($conn, $ukuran) . "'
+                AND (deleted_at IS NULL OR id_varian = " . (int)$d["id_varian"] . ")");
             if (!$v) throw new Exception("Kombinasi warna " . nama_warna_kebaya($warna) . " ukuran $ukuran tidak tersedia untuk kebaya ini.");
 
             // Kebaya yang sedang disewa ("Berlangsung") sudah mengurangi stok tersedia.
@@ -425,8 +427,10 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
                 $idd = (int)$d["id_detail"];
 
                 // Pilihan warna & ukuran yang ada untuk produk ini
-                $daftar_warna  = ambil_semua($conn, "SELECT DISTINCT warna FROM varian_produk WHERE id_produk = " . (int)$d["id_produk"] . " ORDER BY warna");
-                $daftar_ukuran = ambil_semua($conn, "SELECT DISTINCT ukuran FROM varian_produk WHERE id_produk = " . (int)$d["id_produk"] . " ORDER BY FIELD(ukuran, 'XS','S','M','L','XL','XXL'), ukuran");
+                // Varian yang sudah dihapus tidak ditawarkan lagi, kecuali varian yang sedang dipakai baris ini
+                $aktif_varian  = "(deleted_at IS NULL OR id_varian = " . (int)$d["id_varian"] . ")";
+                $daftar_warna  = ambil_semua($conn, "SELECT DISTINCT warna FROM varian_produk WHERE id_produk = " . (int)$d["id_produk"] . " AND $aktif_varian ORDER BY warna");
+                $daftar_ukuran = ambil_semua($conn, "SELECT DISTINCT ukuran FROM varian_produk WHERE id_produk = " . (int)$d["id_produk"] . " AND $aktif_varian ORDER BY FIELD(ukuran, 'XS','S','M','L','XL','XXL'), ukuran");
               ?>
               <article class="item">
                 <span class="nomor-bulat"><?= $no + 1 ?></span>
