@@ -311,7 +311,6 @@ if ($resultStok) {
           transform 0.25s,
           box-shadow 0.25s;
       }
-      .hero__actions { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; }
       .btn-guide:hover {
         transform: translateY(-3px);
         box-shadow: 0 10px 18px rgba(255, 127, 146, 0.35);
@@ -536,7 +535,7 @@ if ($resultStok) {
         position: fixed;
         left: 50%;
         bottom: 28px;
-        z-index: 10001;
+        z-index: 50;
         transform: translate(-50%, 30px);
         opacity: 0;
         pointer-events: none;
@@ -1106,263 +1105,6 @@ if ($resultStok) {
           animation: none !important;
         }
       }
-
-      /* ===== Penyesuaian popup Koleksi agar sama dengan popup Beranda ===== */
-      .kebaya-modal {
-        z-index: 100;
-        padding: 16px;
-        background: transparent;
-      }
-      .kebaya-modal__backdrop {
-        background: rgba(90, 40, 60, 0.45);
-        backdrop-filter: blur(4px);
-      }
-      .kebaya-modal__box {
-        width: 100%;
-        max-width: 1014px;
-        height: auto;
-        max-height: calc(100vh - 32px);
-        overflow: auto;
-        border: 0;
-        border-radius: 30px;
-        background: rgba(255, 242, 242, 0.97);
-        box-shadow: 0 30px 70px rgba(60, 20, 40, 0.4);
-        display: block;
-      }
-      .kebaya-modal__head {
-        height: 84px;
-        padding: 0 45px;
-        background: #fff;
-        border: 0;
-      }
-      .kebaya-modal__head h2 {
-        font: 600 24px var(--font-main);
-        color: var(--rose);
-      }
-      .kebaya-modal__close {
-        display: grid;
-        place-items: center;
-        width: 33px;
-        height: 33px;
-        border-radius: 50%;
-        background: #ffe9e9;
-        color: var(--wine);
-        font-size: 23px;
-        transition: background .3s, color .3s, transform .3s;
-      }
-      .kebaya-modal__close:hover {
-        background: var(--wine);
-        color: #fff;
-        transform: rotate(90deg) scale(1.1);
-        box-shadow: 0 4px 10px rgba(147, 46, 46, .4);
-      }
-      .kebaya-modal__main {
-        grid-template-columns: 330px minmax(0, 1fr);
-        gap: 73px;
-        padding: 43px 66px 50px 37px;
-      }
-      .kebaya-modal__image {
-        width: 330px;
-        height: 407px;
-        aspect-ratio: 330 / 407;
-        object-fit: cover;
-        padding: 0;
-        border-radius: 25px;
-        background: #f1e3e3;
-        box-shadow: 0 8px 20px rgba(147, 46, 46, .18);
-      }
-      .kebaya-modal__content {
-        overflow: visible;
-        padding: 0;
-        color: var(--wine);
-      }
-      .kebaya-modal__stock {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin: 0;
-        padding: 5px 22px;
-        border-radius: 25px;
-        background: #a4ebc5;
-        color: #1d8143;
-        font: 600 14px var(--font-main);
-      }
-      .kebaya-modal__price {
-        margin-top: 6px;
-        font: 700 32px var(--font-serif);
-        color: #ff6078;
-      }
-      .kebaya-modal__description {
-        margin: 12px 0 0;
-        font-size: 15px;
-        line-height: 1.55;
-        color: #ff6178;
-      }
-      .kebaya-modal__label {
-        margin: 22px 0 12px;
-        font: 600 16px var(--font-main);
-        color: #ff6178;
-      }
-      .kebaya-modal__colors { gap: 8px 12px; }
-      .kebaya-modal__color {
-        width: 176px;
-        min-height: 41px;
-        justify-content: flex-start;
-        gap: 14px;
-        padding: 4px 14px;
-        border: 1px solid #ffa3a3;
-        border-radius: 30px;
-        box-shadow: 0 2px 2px #ffc6c6;
-        color: #a6a6a6;
-        font: 500 15px var(--font-main);
-        transition: transform .25s, box-shadow .25s, color .25s, border-color .25s, background .25s;
-      }
-      .kebaya-modal__color:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 12px rgba(255, 127, 146, .35);
-      }
-      .kebaya-modal__dot {
-        width: 27px;
-        height: 27px;
-      }
-      .kebaya-modal__color[aria-pressed="true"] {
-        border-color: #ff6178;
-        color: #ff6178;
-        background: #fff5f5;
-        box-shadow: 0 0 0 2px #ffc6c6, 0 6px 10px rgba(255, 127, 146, .35);
-      }
-      .kebaya-modal__sizes { gap: 12px; }
-      .kebaya-modal__size {
-        width: 40px;
-        min-width: 40px;
-        height: 40px;
-        padding: 0;
-        border: 1px solid #ffa3a3;
-        border-radius: 10px;
-        color: #ff6178;
-        font: 600 17px var(--font-main);
-        transition: transform .2s, background .2s, color .2s, box-shadow .2s;
-      }
-      .kebaya-modal__size:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 6px 10px rgba(255, 127, 146, .35);
-      }
-      .kebaya-modal__size[aria-pressed="true"] {
-        outline: 0;
-        border-color: #ff6078;
-        background: #ff6078;
-        color: #fff;
-      }
-      .kebaya-modal__quantity {
-        margin-top: 28px;
-        padding: 14px 0 8px;
-        border-top: 1px solid #d9a9ae;
-        color: #ff6178;
-        font-size: 14px;
-      }
-      .quantity-control { gap: 12px; }
-      .quantity-control button {
-        width: 30px;
-        height: 30px;
-        border: 1px solid #ffa3a3;
-        border-radius: 50%;
-        background: #fff;
-        color: #ff6178;
-        font-size: 20px;
-      }
-      .quantity-control output { font-size: 16px; color: var(--wine); }
-      .quantity-control,
-      .quantity-control button {
-        position: relative;
-        z-index: 10002;
-        pointer-events: auto !important;
-        cursor: pointer;
-        touch-action: manipulation;
-      }
-      .kebaya-modal__guide {
-        margin-top: 15px;
-        color: var(--text-rose);
-        font: 600 15px var(--font-main);
-      }
-      .kebaya-modal__actions {
-        position: relative;
-        z-index: 5;
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 14px;
-        margin-top: 22px;
-        padding-top: 15px;
-        border-top: 1px solid #d9a9ae;
-        pointer-events: auto;
-      }
-      .kebaya-modal__actions button {
-        position: relative;
-        z-index: 10002;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        pointer-events: auto !important;
-        cursor: pointer;
-        touch-action: manipulation;
-      }
-      .kebaya-modal__cart svg { pointer-events: none; }
-      .kebaya-modal__cart {
-        width: 46px;
-        height: 46px;
-        flex-basis: 46px;
-        border: 1px solid #b97884;
-        background: #c58b94;
-        box-shadow: 0 3px 0 #965967, 0 5px 8px rgba(0,0,0,.16);
-      }
-      .kebaya-modal__cart svg { width: 22px; height: 22px; }
-      .kebaya-modal__description {
-        font-size: 13px;
-        line-height: 1.7;
-        color: #956b73;
-        margin: 8px 0 16px;
-      }
-      .kebaya-modal__submit {
-        min-width: 140px;
-        min-height: 46px;
-        padding: 0 28px;
-        border-radius: 30px;
-        background: var(--rose);
-        color: #fff;
-        font: 600 16px var(--font-main);
-        box-shadow: 0 3px 0 #a65d5d, 0 5px 8px rgba(0,0,0,.2);
-        transition: .25s;
-      }
-      .kebaya-modal__submit:hover {
-        background: #a65d5d;
-        transform: translateY(-3px);
-        box-shadow: 0 7px 0 #7a4444, 0 12px 18px rgba(122,68,68,.35);
-      }
-      @media (max-width: 850px) {
-        .kebaya-modal__main {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 24px;
-          padding: 24px;
-        }
-        .kebaya-modal__image {
-          width: min(100%, 330px);
-          height: auto;
-          max-height: 360px;
-          justify-self: center;
-          aspect-ratio: 330 / 300;
-        }
-      }
-      @media (max-width: 520px) {
-        .kebaya-modal__head { height: 62px; padding: 0 20px; }
-        .kebaya-modal__head h2 { font-size: 18px; }
-        .kebaya-modal__main { padding: 18px; }
-        .kebaya-modal__price { font-size: 25px; }
-        .kebaya-modal__color { width: auto; min-width: 130px; }
-        .kebaya-modal__actions { justify-content: stretch; }
-        .kebaya-modal__submit { flex: 1; min-width: 0; }
-      }
-
-          .kebaya-modal__description { color: #ff6178 !important; }
     </style>
   </head>
   <body>
@@ -1376,9 +1118,7 @@ if ($resultStok) {
         Temukan siluet, warna pastel, dan ukuran yang paling pas untuk menemani
         momen istimewamu.
       </p>
-      <div class="hero__actions">
-        <a class="btn-guide" href="cara_sewa.php">Panduan Ukuran</a>
-      </div>
+      <a class="btn-guide" href="cara_sewa.php">Panduan Ukuran</a>
     </section>
 
     <main class="catalog">
@@ -1449,7 +1189,6 @@ if ($resultStok) {
                 type="button"
                 id="modalCart"
                 aria-label="Tambahkan ke keranjang"
-                title="Tambahkan ke keranjang"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.5L21 8H6"></path>
@@ -1691,20 +1430,6 @@ if ($resultStok) {
           ],
         },
       ];
-
-      // Deskripsi tiap produk ditampilkan pada popup detail kebaya.
-      const PRODUCT_DESCRIPTIONS = {
-        "Kebaya Kutubaru Putih": "Kebaya dengan detail bordir floral yang menghiasi bagian dada hingga depan pakaian. Memiliki aksen kain penghubung pada bagian tengah dada, lengan panjang, serta potongan bawah bermotif scallop yang dihiasi sulaman dekoratif.",
-        "Kebaya Modern Navy": "Kebaya dengan desain kontemporer yang memadukan unsur tradisional dan sentuhan modern. Memiliki variasi potongan, detail dekoratif, serta pilihan bahan dan motif yang beragam sehingga memberikan tampilan unik dan elegan.",
-        "Kebaya Queen Hijau Tua": "Kebaya dengan detail payet berkilau, hiasan motif bunga, bordir dekoratif pada bagian depan dan lengan, kerah tinggi, serta potongan lengan panjang yang memberikan kesan anggun dan elegan.",
-        "Kebaya Encim Hijau": "Kebaya dengan ciri khas bordir bermotif bunga pada bagian tepi dan depan pakaian. Memiliki potongan sederhana dengan detail hiasan yang halus serta perpaduan warna yang khas, memberikan tampilan anggun dan feminin.",
-        "Kebaya Payet Navy": "Kebaya dengan detail taburan payet berkilau yang menghiasi bagian permukaan kain. Memiliki tekstur dekoratif dengan perpaduan bordir dan ornamen payet yang memberikan tampilan mewah dan elegan.",
-        "Kebaya Jagan Navy": "Kebaya dengan ciri khas kerah tinggi yang menutupi bagian leher, memiliki potongan ramping dan desain yang sederhana. Memberikan tampilan klasik dengan siluet yang tegas dan elegan."
-      };
-      PRODUCTS.forEach(product => {
-        product.description = PRODUCT_DESCRIPTIONS[product.name] || "Kebaya pilihan Famira dengan tampilan anggun untuk menemani momen istimewamu.";
-      });
-
       const STOCK_BY_NAME = <?= json_encode($stokKoleksi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
       const SIZES = ["S", "M", "L", "XL", "XXL"];
       const normalizeText = (value) => String(value || "").trim().toLocaleLowerCase("id-ID");
@@ -1940,26 +1665,18 @@ if ($resultStok) {
           sizeGuideModal.hidden = true;
         }),
       );
-      document.getElementById("qtyMinus").addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
+      document.getElementById("qtyMinus").addEventListener("click", () => {
         activeQty = Math.max(1, activeQty - 1);
         document.getElementById("modalQty").textContent = activeQty;
       });
-      document.getElementById("qtyPlus").addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!activeProduct) return;
-        const varianAktif = activeSize
-          ? activeProduct.colors[activeColor].sizes.find(v => normalizeText(v.size) === normalizeText(activeSize))
-          : null;
-        // Sebelum ukuran dipilih, tombol jumlah tetap aktif mengikuti stok warna.
-        const stokAktif = varianAktif ? Number(varianAktif.stock) : stockFor(activeProduct, activeProduct.colors[activeColor].name, null);
-        if (activeQty < stokAktif) {
+      document.getElementById("qtyPlus").addEventListener("click", () => {
+        const varianAktif = activeProduct.colors[activeColor].sizes.find(v => v.size === activeSize);
+        const stokAktif = varianAktif ? Number(varianAktif.stock) : 0;
+        if (activeSize && activeQty < stokAktif) {
           activeQty++;
           document.getElementById("modalQty").textContent = activeQty;
         } else {
-          showToast("Jumlah sudah mencapai stok tersedia.");
+          showToast("Jumlah melebihi stok yang tersedia.");
         }
       });
       document.addEventListener("keydown", (e) => {
@@ -2030,31 +1747,18 @@ if ($resultStok) {
         return true;
       }
 
-      // Ikon keranjang: simpan pilihan lalu buka halaman keranjang multiple.
-      const modalCartButton = document.getElementById("modalCart");
-      const modalSubmitButton = document.getElementById("modalConfirm");
-
-      modalCartButton.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!activeProduct) {
-          showToast("Pilih kebaya terlebih dahulu.");
-          return;
-        }
+      // Ikon keranjang pada popup: simpan produk lalu buka halaman keranjang terpisah.
+      document.getElementById("modalCart").addEventListener("click", () => {
         if (!addActiveProductToCart()) return;
-        window.location.assign("keranjang_multiple.php");
+        closeKebayaModal();
+        window.location.href = "keranjang_multiple.php";
       });
 
-      // Submit menyimpan pilihan yang sama ke keranjang dan memberi konfirmasi.
-      modalSubmitButton.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!activeProduct) {
-          showToast("Pilih kebaya terlebih dahulu.");
-          return;
-        }
+      // Tombol Submit pada popup tetap menambahkan pilihan ke keranjang tanpa panel di Koleksi.
+      document.getElementById("modalConfirm").addEventListener("click", () => {
         if (!addActiveProductToCart()) return;
-        showToast("Pilihan kebaya berhasil disimpan ke keranjang.");
+        closeKebayaModal();
+        showToast("Kebaya berhasil ditambahkan. Klik ikon keranjang untuk melihat keranjang.");
       });
 
       grid.append(...PRODUCTS.map(renderCard));
