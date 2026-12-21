@@ -40,8 +40,8 @@ function hitung(mysqli $conn, string $tabel, ?string $status = null)
         return "-";
     }
     try {
-        // Kebaya dan transaksi yang "dihapus" di admin (soft delete) tidak ikut dihitung
-        $aktif = $tabel === "pelanggan" ? "" : "deleted_at IS NULL";
+        // Kebaya, transaksi, dan pelanggan yang "dihapus" di admin (soft delete) tidak ikut dihitung
+        $aktif = "deleted_at IS NULL";
         if ($status === null) {
             return $conn->query("SELECT COUNT(*) FROM $tabel" . ($aktif ? " WHERE $aktif" : ""))->fetch_row()[0];
         }

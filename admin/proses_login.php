@@ -23,8 +23,10 @@ if ($username === "" || $password === "") {
 
 try {
     require_once __DIR__ . "/../config.php"; // koneksi + session
+    require_once __DIR__ . "/soft_delete.php";
+    pastikan_kolom_soft_delete($conn);
 
-    $stmt = $conn->prepare("SELECT username, password FROM admin WHERE username = ? LIMIT 1");
+    $stmt = $conn->prepare("SELECT username, password FROM admin WHERE username = ? AND deleted_at IS NULL LIMIT 1");
     $stmt->bind_param("s", $username);
     $stmt->execute();
     $admin = $stmt->get_result()->fetch_assoc();
