@@ -131,7 +131,7 @@ buat_nota_otomatis($conn);
 $t = ambil_satu($conn, "SELECT p.*, pl.nama_lengkap, pl.email, pl.no_hp, pl.alamat
     FROM pemesanan p
     JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
-    WHERE p.id_pemesanan = $id");
+    WHERE p.id_pemesanan = $id AND p.deleted_at IS NULL");
 
 if (!$t) {
     set_pesan("error", "Transaksi tidak ditemukan.");
@@ -253,7 +253,11 @@ $id_nota    = $nota ? (int)$nota["id_nota"] : 0;
           <div class="berkas-grid">
             <div class="berkas">
               Foto KTP
-              <img src="<?= e(file_url($file_ktp, FOLDER_KTP, "https://placehold.co/82x46?text=KTP")) ?>" width="82" height="46" alt="Foto KTP <?= e($t["nama_lengkap"]) ?>" />
+              <?php if ($file_ktp): ?>
+                <img src="<?= e(file_url($file_ktp, FOLDER_KTP, "https://placehold.co/82x46?text=KTP")) ?>" width="82" height="46" alt="Foto KTP <?= e($t["nama_lengkap"]) ?>" />
+              <?php else: ?>
+                <img src="https://placehold.co/82x46?text=KTP" width="82" height="46" alt="Foto KTP tidak tersedia" />
+              <?php endif; ?>
               <?php if ($file_ktp): ?>
                 <a class="btn-lihat" href="<?= e(file_url($file_ktp, FOLDER_KTP)) ?>" target="_blank" rel="noopener">
                   <svg class="ikon" aria-hidden="true"><use href="#i-eye" /></svg>Lihat Foto KTP

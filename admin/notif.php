@@ -21,12 +21,13 @@ try {
     $hitung = ambil_satu($conn, "SELECT
         SUM(status_pemesanan = 'Belum Bayar') AS belum_bayar,
         SUM(status_pemesanan = '" . STATUS_MENUNGGU . "') AS verifikasi
-        FROM pemesanan");
+        FROM pemesanan WHERE deleted_at IS NULL");
 
     $baris = ambil_semua($conn, "SELECT o.id_pemesanan, o.status_pemesanan, o.total_harga, pl.nama_lengkap
         FROM pemesanan o
         JOIN pelanggan pl ON pl.id_pelanggan = o.id_pelanggan
         WHERE o.status_pemesanan IN ('Belum Bayar', '" . STATUS_MENUNGGU . "')
+        AND o.deleted_at IS NULL
         ORDER BY o.id_pemesanan DESC
         LIMIT 30");
 

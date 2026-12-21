@@ -12,37 +12,30 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (!$v) {
             setPesan("Data kebaya tidak ditemukan.", "galat");
         } else {
-            $q = $conn->prepare("SELECT COUNT(*) FROM detail_pemesanan WHERE id_varian = ?");
-            $q->bind_param("i", $id);
-            $q->execute();
-            if ((int) $q->get_result()->fetch_row()[0] > 0) {
-                setPesan("Kebaya " . kode($id) . " tidak dapat dihapus karena sudah tercatat di transaksi. Ubah stoknya menjadi 0 bila tidak disewakan lagi.", "galat");
-            } else {
-                $hapusProduk = false;
-                $conn->begin_transaction();
-                try {
-                    $q = $conn->prepare("DELETE FROM varian_produk WHERE id_varian = ?");
-                    $q->bind_param("i", $id);
-                    $q->execute();
+            // SOFT DELETE: kebaya hanya diberi tanda deleted_at sehingga hilang dari halaman admin,
+            // tetapi barisnya tetap ada di database. Foto kebaya juga tidak dihapus dari server karena
+            // masih dipakai untuk menampilkan riwayat transaksi lama.
+            $conn->begin_transaction();
+            try {
+                $q = $conn->prepare("UPDATE varian_produk SET deleted_at = NOW() WHERE id_varian = ? AND deleted_at IS NULL");
+                $q->bind_param("i", $id);
+                $q->execute();
 
-                    $idProduk = (int) $v["id_produk"];
-                    $q = $conn->prepare("SELECT COUNT(*) FROM varian_produk WHERE id_produk = ?");
+                $idProduk = (int) $v["id_produk"];
+                $q = $conn->prepare("SELECT COUNT(*) FROM varian_produk WHERE id_produk = ? AND deleted_at IS NULL");
+                $q->bind_param("i", $idProduk);
+                $q->execute();
+                if ((int) $q->get_result()->fetch_row()[0] === 0) {   // varian terakhir: kebayanya juga ikut disembunyikan
+                    $q = $conn->prepare("UPDATE produk SET deleted_at = NOW() WHERE id_produk = ? AND deleted_at IS NULL");
                     $q->bind_param("i", $idProduk);
                     $q->execute();
-                    if ((int) $q->get_result()->fetch_row()[0] === 0) {   // varian terakhir: hapus kebayanya juga
-                        $q = $conn->prepare("DELETE FROM produk WHERE id_produk = ?");
-                        $q->bind_param("i", $idProduk);
-                        $q->execute();
-                        $hapusProduk = true;
-                    }
-                    $conn->commit();
-                } catch (Throwable $ex) {
-                    $conn->rollback();
-                    throw $ex;
                 }
-                if ($hapusProduk) hapusFoto($v["foto"]);
-                setPesan("Kebaya " . kode($id) . " berhasil dihapus.");
+                $conn->commit();
+            } catch (Throwable $ex) {
+                $conn->rollback();
+                throw $ex;
             }
+            setPesan("Kebaya " . kode($id) . " berhasil dihapus.");
         }
     } catch (Throwable $ex) {
         error_log($ex->getMessage());
@@ -57,7 +50,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 const SQL_STOK_TERSEDIA = "GREATEST(0, v.stok_total - COALESCE((
         SELECT SUM(d.jumlah) FROM detail_pemesanan d
         JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
-        WHERE d.id_varian = v.id_varian AND d.status_kebaya <> 'Selesai' AND o.status_pemesanan <> 'Gagal'), 0))";
+        WHERE d.id_varian = v.id_varian AND d.status_kebaya <> 'Selesai' AND o.status_pemesanan <> 'Gagal'
+          AND o.deleted_at IS NULL), 0))";
 
 $perHal = 10;
 $hal = max(1, (int) ($_GET["hal"] ?? 1));
@@ -65,14 +59,15 @@ $maksHal = 1; $baris = []; $galat = false;
 $totalKoleksi = 0; $totalStok = 0;
 
 try {
-    $totalKoleksi = (int) $conn->query("SELECT COUNT(*) FROM produk")->fetch_row()[0];
-    $totalStok    = (int) $conn->query("SELECT COALESCE(SUM(" . SQL_STOK_TERSEDIA . "), 0) FROM varian_produk v")->fetch_row()[0];
-    $totalVarian  = (int) $conn->query("SELECT COUNT(*) FROM varian_produk")->fetch_row()[0];
+    $totalKoleksi = (int) $conn->query("SELECT COUNT(*) FROM produk WHERE deleted_at IS NULL")->fetch_row()[0];
+    $totalStok    = (int) $conn->query("SELECT COALESCE(SUM(" . SQL_STOK_TERSEDIA . "), 0) FROM varian_produk v WHERE v.deleted_at IS NULL")->fetch_row()[0];
+    $totalVarian  = (int) $conn->query("SELECT COUNT(*) FROM varian_produk WHERE deleted_at IS NULL")->fetch_row()[0];
     $maksHal = max(1, (int) ceil($totalVarian / $perHal));
     $hal = min($hal, $maksHal);
     $offset = ($hal - 1) * $perHal;
     $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, " . SQL_STOK_TERSEDIA . " AS stok, p.nama_produk, p.harga_sewa, p.gambar AS foto
                            FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk
+                           WHERE v.deleted_at IS NULL
                            ORDER BY v.id_varian LIMIT $perHal OFFSET $offset")->fetch_all(MYSQLI_ASSOC);
 } catch (Throwable $ex) {
     error_log($ex->getMessage());
@@ -83,10 +78,10 @@ $tersedia = $totalStok;   // jumlah stok tersedia dari semua varian
 /* Pesanan yang menunggu verifikasi admin (stoknya sudah ditahan, jadi sudah mengurangi angka stok di atas) */
 $menungguTotal = 0; $menungguVarian = [];
 try {
-    $menungguTotal = (int) $conn->query("SELECT COUNT(*) FROM pemesanan WHERE status_pemesanan = 'Menunggu Konfirmasi'")->fetch_row()[0];
+    $menungguTotal = (int) $conn->query("SELECT COUNT(*) FROM pemesanan WHERE status_pemesanan = 'Menunggu Konfirmasi' AND deleted_at IS NULL")->fetch_row()[0];
     $m = $conn->query("SELECT d.id_varian, SUM(d.jumlah) AS qty FROM detail_pemesanan d
                        JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
-                       WHERE o.status_pemesanan = 'Menunggu Konfirmasi' AND d.status_kebaya <> 'Selesai'
+                       WHERE o.status_pemesanan = 'Menunggu Konfirmasi' AND d.status_kebaya <> 'Selesai' AND o.deleted_at IS NULL
                        GROUP BY d.id_varian");
     foreach ($m as $x) $menungguVarian[(int) $x["id_varian"]] = (int) $x["qty"];
 } catch (Throwable $ex) {
