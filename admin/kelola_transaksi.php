@@ -211,13 +211,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
-// ---------- Buat nota otomatis untuk pembayaran yang sudah ada buktinya ----------
+// ---------- Pemeliharaan: "Belum Bayar" + bukti -> "Menunggu Verifikasi"; belum bayar > 24 jam -> Gagal ----------
+$pemeliharaan = jalankan_pemeliharaan($conn);
+if ($pemeliharaan["galat"] !== "") set_pesan("error", $pemeliharaan["galat"]);
+
+// ---------- Buat nota otomatis untuk pembayaran yang sudah diverifikasi admin ----------
 buat_nota_otomatis($conn);
 
 // ---------- 1. Angka ringkasan di kartu atas ----------
 $ringkas = ambil_satu($conn, "SELECT
     (SELECT COUNT(*) FROM pemesanan) AS total,
-    (SELECT COUNT(*) FROM pemesanan WHERE status_pemesanan = 'Belum Bayar') AS verifikasi,
+    (SELECT COUNT(*) FROM pemesanan WHERE status_pemesanan = '" . STATUS_MENUNGGU . "') AS verifikasi,
     (SELECT COUNT(*) FROM detail_pemesanan WHERE status_kebaya = 'Berlangsung') AS belum_kembali,
     (SELECT COUNT(*) FROM pemesanan p
         WHERE p.status_pemesanan = 'Lunas'
@@ -401,12 +405,12 @@ foreach ($daftar_nota as $n) {
                   <td rowspan="<?= $jml_baris ?>" class="nowrap"><?= tgl($info["tgl_pengembalian"]) ?></td>
                   <td rowspan="<?= $jml_baris ?>">
                     <!-- Status pembayaran hanya ditampilkan (diubah lewat halaman Edit) -->
-                    <span class="badge <?= kelas_badge_bayar($info["status_pemesanan"]) ?>"><?= e($info["status_pemesanan"]) ?></span>
+                    <span class="badge <?= kelas_badge_bayar($info["status_pemesanan"]) ?>"><?= e(label_status($info["status_pemesanan"])) ?></span>
                   </td>
                   <td rowspan="<?= $jml_baris ?>">
                     <?php foreach ($nota_ini as $n): ?>
                       <a class="nota" href="nota.php?id=<?= (int)$n["id_nota"] ?>" target="_blank" rel="noopener">
-                        <svg class="ikon" aria-hidden="true"><use href="#i-file" /></svg><?= $n["jenis_nota"] === "Pelunasan" ? "Nota Lunas" : "Nota DP" ?>
+                        <svg class="ikon" aria-hidden="true"><use href="#i-file" /></svg><?= in_array($n["jenis_nota"], ["Lunas", "Pelunasan"], true) ? "Nota Lunas" : "Nota DP" ?>
                       </a>
                     <?php endforeach; ?>
                     <?php if (count($nota_ini) === 0): ?>-<?php endif; ?>

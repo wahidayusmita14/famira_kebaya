@@ -13,7 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!tokenValid())                                               $galat = "Sesi form tidak valid atau file terlalu besar. Coba lagi.";
     elseif ($nilai["nama"] === "" || mb_strlen($nilai["nama"]) > 50)  $galat = "Nama kebaya wajib diisi, maksimal 50 karakter.";
     elseif ($harga < 1 || $harga > 99999999)                         $galat = "Harga sewa harus berupa angka lebih dari 0.";
-    elseif (mb_strlen($nilai["deskripsi"]) > 2000)                   $galat = "Deskripsi maksimal 2000 karakter.";
+    elseif (mb_strlen($nilai["deskripsi"]) > 150)                    $galat = "Deskripsi maksimal 150 karakter.";
     elseif (($galatW = galatHex($nilai["hex"])) !== "")               $galat = $galatW;
     elseif (!in_array($nilai["ukuran"], DAFTAR_UKURAN, true))        $galat = "Pilih ukuran kebaya.";
     elseif (!ctype_digit($nilai["stok"]) || (int) $nilai["stok"] < 1 || (int) $nilai["stok"] > 9999) $galat = "Jumlah kebaya harus angka 1 sampai 9999.";

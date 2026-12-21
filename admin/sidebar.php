@@ -35,3 +35,4 @@ $halaman = basename($_SERVER["SCRIPT_NAME"]);
     <a href="logout.php">↪ Keluar</a>
   </div>
 </aside>
+<script src="notif.js?v=<?= (int) @filemtime(__DIR__ . "/notif.js") ?>" defer></script>
