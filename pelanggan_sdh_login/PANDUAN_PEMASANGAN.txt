@@ -1,0 +1,26 @@
+FAMIRA KEBAYA - RIWAYAT BOOKING & PROFIL PELANGGAN
+
+1. Ekstrak folder pelanggan_sdh_login ke C:\laragon\www\
+2. Pastikan database famira_kebaya sudah dibuat menggunakan struktur SQL yang sesuai.
+3. Buka api/config.php. Pastikan DB_NAME, DB_USER, DB_PASS sesuai dengan Laragon/phpMyAdmin.
+   Default paket: DB_NAME = famira_kebaya, DB_USER = root, DB_PASS kosong.
+4. Pastikan tabel menggunakan nama dan kolom yang ada pada database yang diberikan:
+   pelanggan, pemesanan, detail_pemesanan, produk, varian_produk, pembayaran, nota, admin.
+5. Login melalui alur login Famira yang sudah ada. Session pelanggan harus menggunakan:
+   session_name('famira_sid') dan $_SESSION['user_id'] berisi id_pelanggan.
+6. Buka:
+   http://localhost/pelanggan_sdh_login/riwayat.php
+   http://localhost/pelanggan_sdh_login/profil.php
+
+CATATAN PENTING:
+- Riwayat dan profil mengambil data asli dari database, bukan data demo/session palsu.
+- Status booking mengikuti pemesanan.status_pemesanan: Belum Bayar, DP 50%, Lunas.
+- Skema database yang diberikan TIDAK memiliki status Gagal atau kolom batas waktu pembayaran.
+  Karena itu filter Gagal tidak dibuat agar PHP tidak mengarang status yang tidak tersimpan.
+- Pembayaran menunggu verifikasi ditampilkan lewat tabel pembayaran.status_pembayaran.
+- Nota hanya muncul jika admin sudah membuat baris pada tabel nota.
+- KTP dan bukti pembayaran diakses melalui file_pesanan.php yang memeriksa kepemilikan pesanan.
+- Edit profil memperbarui nama_lengkap, email, no_hp, dan alamat pada tabel pelanggan.
+- File api/lib.php, api/config.php, api/bootstrap.php, dan api/nota.php diikutkan agar query/nota konsisten.
+
+Jika database lokalmu bernama famira_kebaya_new, ubah DB_NAME di api/config.php menjadi famira_kebaya_new.
