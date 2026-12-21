@@ -127,10 +127,13 @@ function buat_nota_otomatis($conn) {
         $id_admin = (int)$a["id_admin"];
     }
 
+    // Nota hanya dibuat setelah admin memverifikasi pembayaran (status pesanan DP 50% atau Lunas)
     $belum = ambil_semua($conn, "SELECT pb.*
         FROM pembayaran pb
+        JOIN pemesanan o ON o.id_pemesanan = pb.id_pemesanan
         LEFT JOIN nota n ON n.id_pembayaran = pb.id_pembayaran
         WHERE n.id_nota IS NULL
+        AND o.status_pemesanan IN ('DP 50%', 'Lunas')
         AND pb.bukti_pembayaran IS NOT NULL AND pb.bukti_pembayaran <> ''
         ORDER BY pb.id_pembayaran");
 
@@ -145,16 +148,27 @@ function buat_nota_otomatis($conn) {
         $s = ambil_satu($conn, "SELECT COALESCE(SUM(jumlah_bayar), 0) AS t FROM pembayaran
             WHERE id_pemesanan = $id_pemesanan AND id_pembayaran < $id_bayar");
         $terbayar = (int)$s["t"] + (int)$pb["jumlah_bayar"];
-        $jenis    = ($terbayar >= (int)$p["total_harga"]) ? "Pelunasan" : "DP 50%";
+        $jenis    = ($terbayar >= (int)$p["total_harga"]) ? "Lunas" : "DP 50%";
 
         // Kolom file_nota hanya berisi nama nota (tidak ada file yang dibuat di server)
-        $nama_nota = "NOTA-" . kode_transaksi($id_pemesanan) . "-" . $id_bayar . ($jenis === "Pelunasan" ? "-LUNAS" : "-DP") . ".html";
+        $nama_nota = "NOTA-" . kode_transaksi($id_pemesanan) . "-" . $id_bayar . ($jenis === "Lunas" ? "-LUNAS" : "-DP") . ".html";
 
         mysqli_query($conn, "INSERT INTO nota (id_pembayaran, id_admin, jenis_nota, file_nota)
             VALUES ($id_bayar, $id_admin, '" . esc($conn, $jenis) . "', '" . esc($conn, FOLDER_NOTA . $nama_nota) . "')");
         $dibuat++;
     }
     return $dibuat;
+}
+
+// Ambil kode warna (#RRGGBB) dari kolom varian_produk.warna ("Nama|#HEX", "#HEX", atau nama lama)
+function hex_warna_nota($tersimpan) {
+    $s = trim((string)$tersimpan);
+    if (preg_match('/#[0-9a-fA-F]{6}$/', $s, $m)) return strtoupper($m[0]);
+    if (function_exists("hex_warna")) {
+        $h = hex_warna($s);
+        if (is_string($h) && preg_match('/^#[0-9a-fA-F]{6}$/', $h)) return strtoupper($h);
+    }
+    return "#CCCCCC";
 }
 
 // Membuat isi (HTML) nota langsung dari database. Mengembalikan null kalau nota tidak ditemukan.
@@ -177,10 +191,10 @@ function html_nota($conn, $id_nota) {
         WHERE id_pemesanan = $id_pemesanan AND id_pembayaran < $id_bayar");
     $terbayar = (int)$s["t"] + (int)$pb["jumlah_bayar"];
     $sisa     = max(0, (int)$p["total_harga"] - $terbayar);
-    $jenis    = $n["jenis_nota"] === "Pelunasan" ? "Pelunasan" : "DP 50%";
+    $jenis    = in_array($n["jenis_nota"], ["Lunas", "Pelunasan"], true) ? "Lunas" : "DP 50%";   // "Pelunasan" = data lama
 
     // Hanya nama kebaya (tanpa warna / ukuran)
-    $kebaya = ambil_semua($conn, "SELECT d.jumlah, d.harga_sewa, d.subtotal, pr.nama_produk
+    $kebaya = ambil_semua($conn, "SELECT d.jumlah, d.harga_sewa, d.subtotal, pr.nama_produk, v.warna, v.ukuran
         FROM detail_pemesanan d
         JOIN varian_produk v ON v.id_varian = d.id_varian
         JOIN produk pr ON pr.id_produk = v.id_produk
@@ -199,7 +213,10 @@ function html_nota($conn, $id_nota) {
     $no_nota = "NOTA-" . $kode . "-" . $id_bayar;
     $baris   = "";
     foreach ($kebaya as $k) {
+        $hex = hex_warna_nota($k["warna"]);
         $baris .= "<tr><td>" . e($k["nama_produk"]) . "</td>"
+                . "<td><span class='warna' style='background:" . $hex . "'></span></td>"
+                . "<td>" . e($k["ukuran"]) . "</td>"
                 . "<td class='r'>" . (int)$k["jumlah"] . "</td>"
                 . "<td class='r'>" . rupiah($k["harga_sewa"]) . "</td>"
                 . "<td class='r'>" . rupiah($k["subtotal"]) . "</td></tr>";
@@ -212,24 +229,79 @@ function html_nota($conn, $id_nota) {
         . "h1{margin:0;color:#e0307f;font-size:24px}.judul{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e0307f;padding-bottom:12px}"
         . ".jenis{padding:6px 14px;border:2px solid #e0307f;border-radius:8px;color:#e0307f;font-weight:bold}"
         . "table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}th{background:#fde5f1}"
-        . ".r{text-align:right}.total td{font-weight:bold;border-bottom:0}.info td{border:0;padding:3px 0}"
+        . ".r{text-align:right}.warna{display:inline-block;width:20px;height:20px;border-radius:50%;border:1px solid #bbb;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}.total td{font-weight:bold;border-bottom:0}.info td{border:0;padding:3px 0}"
         . "button{padding:10px 20px;background:#e0307f;color:#fff;border:0;border-radius:8px;cursor:pointer}"
         . "@media print{button{display:none}}</style></head><body>"
         . "<div class='judul'><div><h1>FAMIRA KEBAYA</h1><div>Sewa Kebaya</div></div>"
-        . "<div class='jenis'>NOTA " . ($jenis === "Pelunasan" ? "LUNAS" : "DP 50%") . "</div></div>"
+        . "<div class='jenis'>NOTA " . ($jenis === "Lunas" ? "LUNAS" : "DP 50%") . "</div></div>"
         . "<table class='info'><tr><td>No. Nota</td><td>: " . e($no_nota) . "</td></tr>"
         . "<tr><td>Tanggal Terbit</td><td>: " . tgl($tgl_terbit) . "</td></tr>"
         . "<tr><td>ID Transaksi</td><td>: " . $kode . "</td></tr>"
         . "<tr><td>Pelanggan</td><td>: " . e($p["nama_lengkap"]) . " (" . e($p["no_hp"]) . ")</td></tr>"
         . "<tr><td>Tanggal Sewa</td><td>: " . tgl($p["tgl_mulai_sewa"]) . " s/d " . tgl($p["tgl_pengembalian"]) . "</td></tr>"
         . "<tr><td>Metode Bayar</td><td>: " . e(ucfirst((string)($pb["metode"] ?? "-"))) . "</td></tr></table>"
-        . "<table><tr><th>Kebaya</th><th class='r'>Jumlah</th><th class='r'>Harga</th><th class='r'>Subtotal</th></tr>" . $baris
-        . "<tr class='total'><td colspan='3' class='r'>Total Harga</td><td class='r'>" . rupiah($p["total_harga"]) . "</td></tr>"
-        . "<tr class='total'><td colspan='3' class='r'>Dibayar (" . e($jenis) . ")</td><td class='r'>" . rupiah($pb["jumlah_bayar"]) . "</td></tr>"
-        . "<tr class='total'><td colspan='3' class='r'>Total Terbayar</td><td class='r'>" . rupiah($terbayar) . "</td></tr>"
-        . "<tr class='total'><td colspan='3' class='r'>Sisa Pembayaran</td><td class='r'>" . rupiah($sisa) . "</td></tr></table>"
+        . "<table><tr><th>Kebaya</th><th>Warna</th><th>Ukuran</th><th class='r'>Jumlah</th><th class='r'>Harga</th><th class='r'>Subtotal</th></tr>" . $baris
+        . "<tr class='total'><td colspan='5' class='r'>Total Harga</td><td class='r'>" . rupiah($p["total_harga"]) . "</td></tr>"
+        . "<tr class='total'><td colspan='5' class='r'>Dibayar (" . e($jenis) . ")</td><td class='r'>" . rupiah($pb["jumlah_bayar"]) . "</td></tr>"
+        . "<tr class='total'><td colspan='5' class='r'>Total Terbayar</td><td class='r'>" . rupiah($terbayar) . "</td></tr>"
+        . "<tr class='total'><td colspan='5' class='r'>Sisa Pembayaran</td><td class='r'>" . rupiah($sisa) . "</td></tr></table>"
         . "<p>Terima kasih telah menyewa di Famira Kebaya.</p>"
         . "<button onclick='window.print()'>Cetak / Simpan PDF</button></body></html>";
+}
+
+// ---------------------------------------------------------
+// ALUR STATUS PESANAN
+//   Belum Bayar  -> pelanggan sudah reservasi tapi belum bayar. Kalau lewat 24 jam tanpa bukti bayar, statusnya otomatis menjadi Gagal (data tetap tersimpan).
+//   Menunggu Verifikasi (nilai di database: "Menunggu Konfirmasi") -> pelanggan sudah upload bukti bayar.
+//   DP 50% / Lunas -> diubah admin setelah memeriksa bukti bayar.
+//   Gagal          -> pembayaran ditolak (stok kebaya dilepas lagi).
+// ---------------------------------------------------------
+const STATUS_MENUNGGU = "Menunggu Konfirmasi";   // nilai di database
+const BATAS_BELUM_BAYAR_JAM = 24;
+
+// Teks yang tampil di layar
+function label_status($status) {
+    return $status === STATUS_MENUNGGU ? "Menunggu Verifikasi" : $status;
+}
+
+// Pesanan "Belum Bayar" yang sudah punya bukti bayar otomatis menjadi "Menunggu Verifikasi"
+function sinkron_status_menunggu($conn) {
+    mysqli_query($conn, "UPDATE pemesanan o SET o.status_pemesanan = '" . STATUS_MENUNGGU . "'
+        WHERE o.status_pemesanan = 'Belum Bayar'
+        AND EXISTS (SELECT 1 FROM pembayaran pb WHERE pb.id_pemesanan = o.id_pemesanan
+                    AND pb.bukti_pembayaran IS NOT NULL AND pb.bukti_pembayaran <> '')");
+}
+
+// Ubah pesanan "Belum Bayar" yang lewat 24 jam dan belum ada bukti bayar menjadi "Gagal" (data tidak dihapus).
+// Pelanggan melihat statusnya "Gagal"; stok kebaya otomatis kembali karena stok dihitung dari pesanan yang tidak Gagal.
+// Mengembalikan ["digagalkan" => jumlah, "galat" => pesan atau ""].
+function gagalkan_pesanan_kedaluwarsa($conn) {
+    $c = ambil_satu($conn, "SELECT DATA_TYPE AS t FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pemesanan' AND COLUMN_NAME = 'tgl_pemesanan'");
+    if (!$c || strtolower($c["t"]) === "date") {
+        // Kolom hanya berisi tanggal (tanpa jam): batas 24 jam tidak bisa dihitung tepat, jadi tidak ada yang digagalkan
+        return ["digagalkan" => 0, "galat" => "Pembatalan otomatis pesanan belum bayar belum aktif: kolom pemesanan.tgl_pemesanan harus bertipe DATETIME. "
+            . "Jalankan di phpMyAdmin: ALTER TABLE pemesanan MODIFY tgl_pemesanan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP; "
+            . "lalu pastikan halaman pemesanan pelanggan menyimpan tanggal beserta jamnya."];
+    }
+
+    mysqli_query($conn, "UPDATE pemesanan o SET o.status_pemesanan = 'Gagal'
+        WHERE o.status_pemesanan = 'Belum Bayar'
+        AND o.tgl_pemesanan <= (NOW() - INTERVAL " . (int)BATAS_BELUM_BAYAR_JAM . " HOUR)
+        AND NOT EXISTS (SELECT 1 FROM pembayaran pb WHERE pb.id_pemesanan = o.id_pemesanan
+                        AND pb.bukti_pembayaran IS NOT NULL AND pb.bukti_pembayaran <> '')");
+    return ["digagalkan" => max(0, (int)mysqli_affected_rows($conn)), "galat" => ""];
+}
+
+// Dipanggil saat halaman transaksi dibuka dan oleh notif.php (setiap beberapa detik selama ada halaman admin yang terbuka)
+function jalankan_pemeliharaan($conn) {
+    try {
+        sinkron_status_menunggu($conn);
+        return gagalkan_pesanan_kedaluwarsa($conn);
+    } catch (Throwable $ex) {
+        error_log($ex->getMessage());
+        return ["digagalkan" => 0, "galat" => ""];
+    }
 }
 
 // Simpan status pemesanan + DP, lalu samakan status di tabel pembayaran.
@@ -265,7 +337,8 @@ function simpan_status($conn, $id_pemesanan, $status, $dp = null) {
                          SET status_pemesanan = '" . esc($conn, $status) . "', total_dp = $dp
                          WHERE id_pemesanan = $id");
 
-    $status_bayar = ($status === "Lunas") ? "Lunas" : "Belum Lunas";
+    // Nilai harus persis salah satu enum kolom pembayaran.status_pembayaran: 'Belum Bayar', 'DP 50%', 'Lunas'
+    $status_bayar = ($status === "Lunas") ? "Lunas" : (($status === "DP 50%") ? "DP 50%" : "Belum Bayar");
     mysqli_query($conn, "UPDATE pembayaran
                          SET status_pembayaran = '$status_bayar'
                          WHERE id_pemesanan = $id");

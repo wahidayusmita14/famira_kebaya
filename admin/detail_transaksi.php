@@ -290,7 +290,7 @@ $id_nota    = $nota ? (int)$nota["id_nota"] : 0;
 
             <!-- Status hanya ditampilkan (diubah lewat halaman Edit) -->
             <span class="label-kecil">Status Transaksi:</span>
-            <div class="pilih-status penuh status-statis" id="status"><?= e($t["status_pemesanan"]) ?></div>
+            <div class="pilih-status penuh status-statis" id="status"><?= e(label_status($t["status_pemesanan"])) ?></div>
 
             <span class="label-kecil">Metode Pembayaran :</span>
             <div class="kotak-metode">

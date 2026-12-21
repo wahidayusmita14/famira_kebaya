@@ -135,6 +135,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         // Cek isian
         if ($nama === "") throw new Exception("Nama penyewa wajib diisi.");
+        if (mb_strlen($nama) > 100)   throw new Exception("Nama penyewa maksimal 100 karakter.");
+        if (mb_strlen($email) > 50)   throw new Exception("Email maksimal 50 karakter.");
+        if (mb_strlen($alamat) > 150) throw new Exception("Alamat maksimal 150 karakter.");
         if (!preg_match("/^[0-9+ ]{8,15}$/", $telepon)) throw new Exception("Nomor telepon tidak valid (8-15 angka).");
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new Exception("Format email tidak valid.");
         if ($mulai === "" || $kembali === "") throw new Exception("Tanggal sewa wajib diisi.");
@@ -171,17 +174,30 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 AND ukuran = '" . esc($conn, $ukuran) . "'");
             if (!$v) throw new Exception("Kombinasi warna " . nama_warna_kebaya($warna) . " ukuran $ukuran tidak tersedia untuk kebaya ini.");
 
-            // Kebaya yang sedang disewa ("Berlangsung") sudah mengurangi stok tersedia,
-            // jadi stok varian lama dikembalikan dulu, lalu stok varian baru dikurangi.
+            // Kebaya yang sedang disewa ("Berlangsung") sudah mengurangi stok tersedia.
+            // Stok hanya disentuh kalau varian atau jumlahnya benar-benar berubah, dan
+            // stok tersedia tidak pernah dibiarkan melewati batas 0 .. stok total (aturan chk_stok di database).
             if ($d["status_kebaya"] === "Berlangsung") {
                 $varian_lama  = (int)$d["id_varian"];
                 $varian_baru  = (int)$v["id_varian"];
                 $jumlah_lama  = (int)$d["jumlah"];
 
-                mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia + $jumlah_lama WHERE id_varian = $varian_lama");
-                $cek = ambil_satu($conn, "SELECT stok_tersedia FROM varian_produk WHERE id_varian = $varian_baru");
-                if (!$cek || (int)$cek["stok_tersedia"] < $jumlah) throw new Exception("Stok kebaya tidak cukup untuk perubahan ini (tersedia: " . (int)$cek["stok_tersedia"] . ").");
-                mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia - $jumlah WHERE id_varian = $varian_baru");
+                if ($varian_lama === $varian_baru) {
+                    $selisih = $jumlah - $jumlah_lama;   // positif = butuh tambahan stok
+                    if ($selisih > 0) {
+                        $cek = ambil_satu($conn, "SELECT stok_tersedia FROM varian_produk WHERE id_varian = $varian_baru");
+                        if (!$cek || (int)$cek["stok_tersedia"] < $selisih) throw new Exception("Stok kebaya tidak cukup untuk perubahan ini (tersedia: " . (int)($cek["stok_tersedia"] ?? 0) . ").");
+                        mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia - $selisih WHERE id_varian = $varian_baru");
+                    } elseif ($selisih < 0) {
+                        mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = LEAST(stok_total, stok_tersedia + " . (-$selisih) . ") WHERE id_varian = $varian_baru");
+                    }
+                } else {
+                    // Ganti varian: kembalikan stok varian lama, lalu kurangi stok varian baru
+                    mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = LEAST(stok_total, stok_tersedia + $jumlah_lama) WHERE id_varian = $varian_lama");
+                    $cek = ambil_satu($conn, "SELECT stok_tersedia FROM varian_produk WHERE id_varian = $varian_baru");
+                    if (!$cek || (int)$cek["stok_tersedia"] < $jumlah) throw new Exception("Stok kebaya tidak cukup untuk perubahan ini (tersedia: " . (int)($cek["stok_tersedia"] ?? 0) . ").");
+                    mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia - $jumlah WHERE id_varian = $varian_baru");
+                }
             }
 
             mysqli_query($conn, "UPDATE detail_pemesanan SET
@@ -300,8 +316,8 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
             <div class="kotak-status">
               <label for="status">Status Transaksi *</label>
               <select class="isian" id="status" name="status" required>
-                <?php foreach (["Belum Bayar", "DP 50%", "Lunas", "Menunggu Konfirmasi", "Gagal"] as $s): ?>
-                  <option value="<?= e($s) ?>" <?= $t["status_pemesanan"] === $s ? "selected" : "" ?>><?= e($s) ?></option>
+                <?php foreach (["Belum Bayar", "Menunggu Konfirmasi", "DP 50%", "Lunas", "Gagal"] as $s): ?>
+                  <option value="<?= e($s) ?>" <?= $t["status_pemesanan"] === $s ? "selected" : "" ?>><?= e(label_status($s)) ?></option>
                 <?php endforeach; ?>
               </select>
             </div>

@@ -80,6 +80,19 @@ try {
 }
 $tersedia = $totalStok;   // jumlah stok tersedia dari semua varian
 
+/* Pesanan yang menunggu verifikasi admin (stoknya sudah ditahan, jadi sudah mengurangi angka stok di atas) */
+$menungguTotal = 0; $menungguVarian = [];
+try {
+    $menungguTotal = (int) $conn->query("SELECT COUNT(*) FROM pemesanan WHERE status_pemesanan = 'Menunggu Konfirmasi'")->fetch_row()[0];
+    $m = $conn->query("SELECT d.id_varian, SUM(d.jumlah) AS qty FROM detail_pemesanan d
+                       JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
+                       WHERE o.status_pemesanan = 'Menunggu Konfirmasi' AND d.status_kebaya <> 'Selesai'
+                       GROUP BY d.id_varian");
+    foreach ($m as $x) $menungguVarian[(int) $x["id_varian"]] = (int) $x["qty"];
+} catch (Throwable $ex) {
+    error_log($ex->getMessage());
+}
+
 kepalaHtml("Kelola Kebaya");
 tampilSidebar();
 ?>
@@ -87,6 +100,9 @@ tampilSidebar();
   <?php kepalaHalaman("Kelola Kebaya", "Atur data kebaya yang tersedia di toko") ?>
   <?php tampilPesan() ?>
   <?php if ($galat): ?><p class="pesan-kebaya galat">Data kebaya gagal dimuat. Cek log error PHP.</p><?php endif ?>
+  <?php if ($menungguTotal > 0): ?>
+    <a class="pesan-kebaya menunggu-verif" href="kelola_transaksi.php"><b><?= $menungguTotal ?></b> pesanan menunggu verifikasi pembayaran. Kebaya yang dipesan sudah ditahan dari stok. Klik untuk memeriksa &rarr;</a>
+  <?php endif ?>
 
   <section class="ringkasan dua-kartu">
     <article><span class="bulat"><?= ikon("baju") ?></span><div>Total Kebaya<strong><?= e($totalKoleksi) ?></strong>Koleksi tersedia</div></article>
@@ -108,7 +124,7 @@ tampilSidebar();
             <td><?= e($r["nama_produk"]) ?></td>
             <td><span class="warna"><i style="background:<?= e(warnaAman($r["warna"])) ?>"></i><?= e(namaWarna($r["warna"])) ?></span></td>
             <td><?= e($r["ukuran"]) ?></td>
-            <td><?= e($r["stok"]) ?></td>
+            <td><?= e($r["stok"]) ?><?php if (!empty($menungguVarian[(int) $r["id_varian"]])): ?><small class="verif-kecil"><?= $menungguVarian[(int) $r["id_varian"]] ?> menunggu verifikasi</small><?php endif ?></td>
             <td><?= rupiah($r["harga_sewa"]) ?></td>
             <td>
               <span class="aksi">
