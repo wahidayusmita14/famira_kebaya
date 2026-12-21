@@ -14,6 +14,13 @@ if (empty($_SESSION["admin"])) {
 
 const BATAS_MENIPIS = 5;   // total stok 1 sampai angka ini = menipis, 0 = habis
 
+// Folder yang dicari untuk foto kebaya (dilihat dari folder admin), diperiksa berurutan.
+// Kalau foto kalian ada di folder lain, tambahkan di sini.
+const FOLDER_GAMBAR = [
+    "../", "", "../assets/img/kebaya/", "../uploads/", "../uploads/produk/", "../upload/", "../assets/img/", "../assets/images/",
+    "../assets/", "../img/", "../images/", "../foto/", "../gambar/", "../produk/",
+];
+
 $tahun = (int) date("Y");
 $bulan = (int) date("n");
 $namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -26,6 +33,29 @@ $namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "A
 function e($v)
 {
     return htmlspecialchars((string) $v);
+}
+
+// Mencari file foto sesuai isi kolom `gambar`.
+// Hasil: [alamat untuk browser, catatan]. Catatan terisi kalau foto tidak ditemukan.
+function cariGambar($g)
+{
+    if ($g === null || trim($g) === "") {
+        return ["", "Tidak ada foto (kolom gambar di tabel produk kosong)"];
+    }
+    $g = str_replace("\\", "/", trim($g));
+    if (preg_match('#^(https?:)?//#', $g)) {
+        return [$g, ""];
+    }
+    $nama = ltrim($g, "/");
+    foreach ([$nama, basename($nama)] as $calon) {
+        foreach (FOLDER_GAMBAR as $folder) {
+            if (is_file(__DIR__ . "/" . $folder . $calon)) {
+                $url = implode("/", array_map("rawurlencode", explode("/", $folder . $calon)));
+                return [$url, ""];
+            }
+        }
+    }
+    return ["", "File foto tidak ditemukan. Isi kolom gambar: " . $g];
 }
 
 function rupiah($n)
@@ -100,7 +130,7 @@ try {
         JOIN varian_produk v  ON v.id_varian = d.id_varian
         JOIN produk p         ON p.id_produk = v.id_produk
         WHERE YEAR(o.tgl_pemesanan) = ? AND MONTH(o.tgl_pemesanan) = ?
-          AND o.status_pemesanan IN ('DP 50%', 'Lunas')
+          AND o.status_pemesanan <> 'Belum Bayar'
         GROUP BY p.id_produk, p.nama_produk, p.gambar
         ORDER BY qty DESC LIMIT 3");
     $q->bind_param("ii", $tahun, $bulan);
@@ -196,7 +226,8 @@ $linkPdf   = "detail_laporan.php?" . http_build_query($dasar + ["cetak" => 1]);
     .terlaris h3 { display:inline-block; font:600 20px "Poppins",sans-serif; border-bottom:1px solid #FDACCF; padding-bottom:4px; margin-bottom:14px; }
     .terlaris article { display:flex; align-items:center; gap:16px; padding:10px 0; color:#000; border-bottom:1px solid #FBA0C7; }
     .terlaris article:last-child { border:0; }
-    .terlaris .foto-k { width:74px; height:77px; flex:none; border-radius:10px 0 10px 0; background:#FFDBEA; object-fit:cover; display:grid; place-items:center; color:var(--garis); }
+    .terlaris .foto-k { position:relative; overflow:hidden; width:74px; height:77px; flex:none; border-radius:10px 0 10px 0; background:#FFDBEA; object-fit:cover; display:grid; place-items:center; color:var(--garis); }
+    .terlaris .foto-k img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .terlaris b { display:block; font-size:18px; font-weight:500; }
     .terlaris span { font-size:15px; font-weight:400; }
     .terlaris .uang { margin-left:auto; font-weight:600; font-size:18px; }
@@ -269,9 +300,11 @@ $linkPdf   = "detail_laporan.php?" . http_build_query($dasar + ["cetak" => 1]);
     <h3>Kebaya Terlaris</h3>
     <?php foreach ($terlaris as $t): ?>
       <article>
-        <?php if (!empty($t["gambar"])): ?>
-          <img class="foto-k" src="../<?= e(ltrim($t["gambar"], "/")) ?>" alt="" onerror="this.style.visibility='hidden'">
-        <?php else: ?><div class="foto-k"><?= ikon("baju") ?></div><?php endif ?>
+        <?php [$urlFoto, $infoFoto] = cariGambar($t["gambar"] ?? null); ?>
+        <div class="foto-k"<?= $infoFoto ? ' title="' . e($infoFoto) . '"' : "" ?>>
+          <?= ikon("baju") ?>
+          <?php if ($urlFoto): ?><img src="<?= e($urlFoto) ?>" alt="Foto <?= e($t["nama_produk"]) ?>" onerror="this.remove()"><?php endif ?>
+        </div>
         <div><b><?= e($t["nama_produk"]) ?></b><span><?= (int) $t["qty"] ?> kebaya tersewa</span></div>
         <div class="uang"><?= rupiah($t["uang"]) ?></div>
       </article>
@@ -317,7 +350,7 @@ function gambar() {
     s += `<line x1="${kiri}" x2="${W - kanan}" y1="${yy}" y2="${yy}" stroke="#ddd"/><text x="${kiri - 8}" y="${yy + 4}" text-anchor="end">${(unit * k).toLocaleString("id-ID")}</text>`;
   }
   D.bulan.forEach((b, i) => {
-    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${atas}" y2="${H - bawah}" stroke="#eee"/><text x="${x(i)}" y="${H - 15}" text-anchor="middle">${b}</text>`;
+    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${atas}" y2="${H - bawah}" stroke="#eee"/><text x="${x(i)}" y="${H - 15}" text-anchor="${i === 11 ? "end" : "middle"}">${b}</text>`;
   });
   const garis = (data, warna, label) => {
     const titik = data.map((v, i) => v === null ? null : [x(i), y(v)]).filter(Boolean);
