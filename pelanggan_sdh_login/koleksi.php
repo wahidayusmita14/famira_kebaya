@@ -1105,6 +1105,301 @@ if ($resultStok) {
           animation: none !important;
         }
       }
+
+      /* ===== Penyesuaian popup Koleksi agar sama dengan popup Beranda ===== */
+      .kebaya-modal {
+        /* Popup harus berada di atas header include yang sticky */
+        z-index: 5000 !important;
+        padding: 16px;
+        background: transparent;
+        pointer-events: auto;
+      }
+      .size-guide-modal {
+        z-index: 5100 !important;
+        pointer-events: auto;
+      }
+      .kebaya-modal__backdrop {
+        background: rgba(90, 40, 60, 0.45);
+        backdrop-filter: blur(4px);
+      }
+      .kebaya-modal__box {
+        width: 100%;
+        max-width: 1014px;
+        height: auto;
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+        border: 0;
+        border-radius: 30px;
+        background: rgba(255, 242, 242, 0.97);
+        box-shadow: 0 30px 70px rgba(60, 20, 40, 0.4);
+        display: block;
+      }
+      .kebaya-modal__head {
+        height: 84px;
+        padding: 0 45px;
+        background: #fff;
+        border: 0;
+      }
+      .kebaya-modal__head h2 {
+        font: 600 24px var(--font-main);
+        color: var(--rose);
+      }
+      .kebaya-modal__close {
+        display: grid;
+        place-items: center;
+        width: 33px;
+        height: 33px;
+        border-radius: 50%;
+        background: #ffe9e9;
+        color: var(--wine);
+        font-size: 23px;
+        transition: background .3s, color .3s, transform .3s;
+      }
+      .kebaya-modal__close:hover {
+        background: var(--wine);
+        color: #fff;
+        transform: rotate(90deg) scale(1.1);
+        box-shadow: 0 4px 10px rgba(147, 46, 46, .4);
+      }
+      .kebaya-modal__main {
+        grid-template-columns: 330px minmax(0, 1fr);
+        gap: 73px;
+        padding: 43px 66px 50px 37px;
+      }
+      .kebaya-modal__image {
+        width: 330px;
+        height: 407px;
+        aspect-ratio: 330 / 407;
+        object-fit: cover;
+        padding: 0;
+        border-radius: 25px;
+        background: #f1e3e3;
+        box-shadow: 0 8px 20px rgba(147, 46, 46, .18);
+      }
+      .kebaya-modal__content {
+        overflow: visible;
+        padding: 0;
+        color: var(--wine);
+      }
+      .kebaya-modal__stock {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        padding: 5px 22px;
+        border-radius: 25px;
+        background: #a4ebc5;
+        color: #1d8143;
+        font: 600 14px var(--font-main);
+      }
+      .kebaya-modal__price {
+        margin-top: 6px;
+        font: 700 32px var(--font-serif);
+        color: #ff6078;
+      }
+      .kebaya-modal__description {
+        margin: 12px 0 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: #ff6178;
+      }
+      .kebaya-modal__label {
+        margin: 22px 0 12px;
+        font: 600 16px var(--font-main);
+        color: #ff6178;
+      }
+      .kebaya-modal__colors { gap: 8px 12px; }
+      .kebaya-modal__color {
+        width: 176px;
+        min-height: 41px;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 4px 14px;
+        border: 1px solid #ffa3a3;
+        border-radius: 30px;
+        box-shadow: 0 2px 2px #ffc6c6;
+        color: #a6a6a6;
+        font: 500 15px var(--font-main);
+        transition: transform .25s, box-shadow .25s, color .25s, border-color .25s, background .25s;
+      }
+      .kebaya-modal__color:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 12px rgba(255, 127, 146, .35);
+      }
+      .kebaya-modal__dot {
+        width: 27px;
+        height: 27px;
+      }
+      .kebaya-modal__color[aria-pressed="true"] {
+        border-color: #ff6178;
+        color: #ff6178;
+        background: #fff5f5;
+        box-shadow: 0 0 0 2px #ffc6c6, 0 6px 10px rgba(255, 127, 146, .35);
+      }
+      .kebaya-modal__sizes { gap: 12px; }
+      .kebaya-modal__size {
+        width: 40px;
+        min-width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid #ffa3a3;
+        border-radius: 10px;
+        color: #ff6178;
+        font: 600 17px var(--font-main);
+        transition: transform .2s, background .2s, color .2s, box-shadow .2s;
+      }
+      .kebaya-modal__size:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 10px rgba(255, 127, 146, .35);
+      }
+      .kebaya-modal__size[aria-pressed="true"] {
+        outline: 0;
+        border-color: #ff6078;
+        background: #ff6078;
+        color: #fff;
+      }
+      .kebaya-modal__quantity {
+        margin-top: 28px;
+        padding: 14px 0 8px;
+        border-top: 1px solid #d9a9ae;
+        color: #ff6178;
+        font-size: 14px;
+      }
+      .quantity-control { gap: 12px; }
+      .quantity-control button {
+        width: 30px;
+        height: 30px;
+        border: 1px solid #ffa3a3;
+        border-radius: 50%;
+        background: #fff;
+        color: #ff6178;
+        font-size: 20px;
+      }
+      .quantity-control output { font-size: 16px; color: var(--wine); }
+      .quantity-control,
+      .quantity-control button {
+        position: relative;
+        z-index: 10002;
+        pointer-events: auto !important;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .kebaya-modal__guide {
+        margin-top: 15px;
+        color: var(--text-rose);
+        font: 600 15px var(--font-main);
+      }
+      .kebaya-modal__actions {
+        position: relative;
+        z-index: 10010 !important;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 14px;
+        margin-top: 22px;
+        padding-top: 15px;
+        border-top: 1px solid #d9a9ae;
+        pointer-events: auto;
+      }
+      .kebaya-modal__actions button {
+        position: relative;
+        z-index: 10011 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto !important;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .kebaya-modal__cart,
+      .kebaya-modal__submit {
+        pointer-events: auto !important;
+        cursor: pointer;
+      }
+      .kebaya-modal__cart svg { pointer-events: none; }
+      .kebaya-modal__cart {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+        border: 1px solid #b97884;
+        background: #c58b94;
+        box-shadow: 0 3px 0 #965967, 0 5px 8px rgba(0,0,0,.16);
+      }
+      .kebaya-modal__cart svg { width: 22px; height: 22px; }
+      .kebaya-modal__description {
+        font-size: 13px;
+        line-height: 1.7;
+        color: #956b73;
+        margin: 8px 0 16px;
+      }
+      .kebaya-modal__submit {
+        min-width: 140px;
+        min-height: 46px;
+        padding: 0 28px;
+        border-radius: 30px;
+        background: var(--rose);
+        color: #fff;
+        font: 600 16px var(--font-main);
+        box-shadow: 0 3px 0 #a65d5d, 0 5px 8px rgba(0,0,0,.2);
+        transition: .25s;
+      }
+      .kebaya-modal__submit:hover {
+        background: #a65d5d;
+        transform: translateY(-3px);
+        box-shadow: 0 7px 0 #7a4444, 0 12px 18px rgba(122,68,68,.35);
+      }
+      @media (max-width: 850px) {
+        .kebaya-modal__main {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+          padding: 24px;
+        }
+        .kebaya-modal__image {
+          width: min(100%, 330px);
+          height: auto;
+          max-height: 360px;
+          justify-self: center;
+          aspect-ratio: 330 / 300;
+        }
+      }
+      @media (max-width: 520px) {
+        .kebaya-modal__head { height: 62px; padding: 0 20px; }
+        .kebaya-modal__head h2 { font-size: 18px; }
+        .kebaya-modal__main { padding: 18px; }
+        .kebaya-modal__price { font-size: 25px; }
+        .kebaya-modal__color { width: auto; min-width: 130px; }
+        .kebaya-modal__actions { justify-content: stretch; }
+        .kebaya-modal__submit { flex: 1; min-width: 0; }
+      }
+
+          .kebaya-modal__description { color: #ff6178 !important; }
+
+      /* ===== Keranjang langsung di halaman koleksi ===== */
+      .inline-cart { display:none; margin:42px auto 38px; max-width:1330px; width:calc(100% - 7%); scroll-margin-top:110px; }
+      .inline-cart.is-open { display:block; animation:cartReveal .28s ease both; }
+      @keyframes cartReveal { from {opacity:0; transform:translateY(18px)} to {opacity:1; transform:translateY(0)} }
+      .inline-cart__panel { border:1px solid #e6aab5; border-radius:12px; background:#ffebeb; box-shadow:0 2px 6px #e8c2c8; padding:26px 4.2% 20px; }
+      .inline-cart__title { font-family:'Cardo',serif; color:#8f4f6f; font-size:30px; margin:0 0 14px; }
+      .inline-cart__summary { display:inline-flex; padding:7px 17px; margin-bottom:16px; border:1px solid #efc4ca; border-radius:20px; background:#fff; color:#95616a; font-size:12px; }
+      .inline-cart__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 6.5%; }
+      .inline-cart__item-title { width:min(225px,72%); min-height:33px; padding:5px 13px; border:1px solid #e6aab5; border-radius:10px 10px 10px 0; background:#fff; color:#b47e89; font-size:14px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+      .inline-cart__item { position:relative; display:grid; grid-template-columns:130px minmax(0,1fr); gap:13px; min-height:207px; padding:8px; border:1px solid #e6aab5; border-radius:11px; background:#fff; }
+      .inline-cart__image { width:100%; height:190px; object-fit:cover; border-radius:9px; background:#f4e9e9; }
+      .inline-cart__body { min-width:0; padding:5px 22px 3px 0; }
+      .inline-cart__price { display:inline-block; padding:5px 8px; margin-bottom:8px; border-radius:5px; background:#f8dada; color:#a66d78; font-size:11px; }
+      .inline-cart__desc { color:#b47e89; font-size:10px; line-height:1.55; margin-bottom:9px; }
+      .inline-cart__options { display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center; color:#a77b83; font-size:10px; }
+      .inline-cart__pill { min-width:24px; min-height:24px; padding:3px 7px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #d7aab0; border-radius:15px; color:#9c737a; background:#fff; }
+      .inline-cart__remove { position:absolute; top:6px; right:7px; width:23px; height:23px; border:1px solid #b96e78; border-radius:50%; background:#fff0f0; color:#9c5362; font-size:17px; line-height:18px; }
+      .inline-cart__empty { grid-column:1/-1; padding:35px 15px; text-align:center; border:1px dashed #d9a3ad; border-radius:10px; background:#fff8f8; color:#b47e89; font-size:13px; }
+      .inline-cart__actions { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-top:26px; }
+      .inline-cart__submit { min-width:130px; padding:10px 28px; border:1px solid #b96e78; border-radius:22px; background:#ffb9b9; color:#8b3d46; font-weight:600; font-size:16px; box-shadow:0 3px 0 #d28c94; }
+      .inline-cart__submit:disabled { opacity:.5; cursor:not-allowed; }
+      .floating-cart { position:fixed; z-index:1200; right:25px; bottom:25px; width:58px; height:58px; display:flex; align-items:center; justify-content:center; border:1px solid #b96e78; border-radius:50%; background:#ffb9c5; color:#8f4f6f; box-shadow:0 4px 14px #9c536255; cursor:pointer; }
+      .floating-cart svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+      .floating-cart__count { position:absolute; top:-5px; right:-4px; min-width:21px; height:21px; padding:0 5px; display:flex; align-items:center; justify-content:center; border-radius:20px; background:#914d70; color:white; font-size:11px; font-weight:600; }
+      @media(max-width:850px){ .inline-cart__panel{padding:20px 18px}.inline-cart__grid{gap:18px}.inline-cart__item{grid-template-columns:105px minmax(0,1fr)}.inline-cart__image{height:170px} }
+      @media(max-width:620px){ .inline-cart{width:calc(100% - 28px)}.inline-cart__grid{grid-template-columns:1fr}.inline-cart__item{grid-template-columns:100px minmax(0,1fr);min-height:160px}.inline-cart__image{height:145px}.inline-cart__options{gap:7px}.inline-cart__title{font-size:25px}.floating-cart{right:16px;bottom:18px;width:54px;height:54px} }
     </style>
   </head>
   <body>
@@ -1124,6 +1419,7 @@ if ($resultStok) {
     <main class="catalog">
       <div class="grid" id="productGrid" aria-live="polite"></div>
     </main>
+
 
     <?php include __DIR__ . '/../include_login/footer.php'; ?>
 
@@ -1688,7 +1984,7 @@ if ($resultStok) {
           }
         }
       });
-      /* ===== Simpan pilihan dan pindah ke halaman Keranjang Multiple ===== */
+      /* ===== Penyimpanan pilihan kebaya ===== */
       const CART_STORAGE_KEY = "famira_cart_multiple_v1";
       let cartItems = [];
       try {
@@ -1703,10 +1999,15 @@ if ($resultStok) {
       }
 
       function addActiveProductToCart() {
+        if (!activeProduct) {
+          showToast("Pilih kebaya terlebih dahulu.");
+          return false;
+        }
         if (!activeSize) {
           showToast("Pilih ukuran terlebih dahulu.");
           return false;
         }
+
         const selectedColor = activeProduct.colors[activeColor];
         if (stockFor(activeProduct, selectedColor.name, activeSize) < activeQty) {
           showToast("Stok untuk warna dan ukuran ini tidak mencukupi.");
@@ -1718,17 +2019,16 @@ if ($resultStok) {
           normalizeText(item.color) === normalizeText(selectedColor.name) &&
           normalizeText(item.size) === normalizeText(activeSize)
         );
+        const variant = selectedColor.sizes.find(v => normalizeText(v.size) === normalizeText(activeSize));
 
         if (existing) {
-          const variant = selectedColor.sizes.find(v => normalizeText(v.size) === normalizeText(activeSize));
           const stock = variant ? Number(variant.stock) : 0;
           if (Number(existing.quantity) + activeQty > stock) {
             showToast("Jumlah gabungan melebihi stok yang tersedia.");
             return false;
           }
-          existing.quantity = Number(existing.quantity) + activeQty;
+          existing.quantity = Number(existing.quantity) + Number(activeQty);
         } else {
-          const variant = selectedColor.sizes.find(v => normalizeText(v.size) === normalizeText(activeSize));
           cartItems.push({
             id: activeProduct.id,
             variantId: variant ? variant.id : null,
@@ -1743,23 +2043,36 @@ if ($resultStok) {
             quantity: Number(activeQty)
           });
         }
+
         saveCart();
         return true;
       }
 
-      // Ikon keranjang pada popup: simpan produk lalu buka halaman keranjang terpisah.
-      document.getElementById("modalCart").addEventListener("click", () => {
-        if (!addActiveProductToCart()) return;
-        closeKebayaModal();
-        window.location.href = "keranjang_multiple.php";
+      /* Ikon keranjang: simpan pilihan lalu buka halaman Keranjang Multiple. */
+      const modalCartButton = document.getElementById("modalCart");
+      const modalSubmitButton = document.getElementById("modalConfirm");
+
+      modalCartButton.addEventListener("click", function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (addActiveProductToCart()) {
+          window.location.href = "keranjang_multiple.php";
+        }
       });
 
-      // Tombol Submit pada popup tetap menambahkan pilihan ke keranjang tanpa panel di Koleksi.
-      document.getElementById("modalConfirm").addEventListener("click", () => {
-        if (!addActiveProductToCart()) return;
-        closeKebayaModal();
-        showToast("Kebaya berhasil ditambahkan. Klik ikon keranjang untuk melihat keranjang.");
-      });
+      /* Submit: simpan pilihan lalu langsung buka halaman Pemesanan.
+         Delegasi capture memastikan klik tetap tertangkap walau ada handler
+         lain pada elemen popup yang menghentikan bubbling. */
+      document.addEventListener("click", function(event) {
+        const submit = event.target.closest("#modalConfirm");
+        if (!submit) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        if (addActiveProductToCart()) {
+          window.location.assign("pemesanan.php");
+        }
+      }, true);
 
       grid.append(...PRODUCTS.map(renderCard));
     </script>
