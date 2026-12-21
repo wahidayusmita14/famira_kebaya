@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . "/../config.php";
+require_once __DIR__ . "/soft_delete.php";   // soft delete: kolom deleted_at
+pastikan_kolom_soft_delete($conn);
 header("Cache-Control: no-store");
 if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
 if (empty($_SESSION["token"])) $_SESSION["token"] = bin2hex(random_bytes(32));
@@ -12,7 +14,7 @@ function baris($conn, $sql, $tipe, ...$nilai) {
     return $q->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
-$admin = baris($conn, "SELECT id_admin, username, role FROM admin WHERE username = ?", "s", $_SESSION["admin"])[0] ?? null;
+$admin = baris($conn, "SELECT id_admin, username, role FROM admin WHERE username = ? AND deleted_at IS NULL", "s", $_SESSION["admin"])[0] ?? null;
 if (!$admin) { header("Location: logout.php"); exit; }
 // Cocok untuk "super_admin", "superadmin", atau "Super Admin"
 $isSuper = str_replace(["_", " "], "", strtolower($admin["role"])) === "superadmin";
@@ -30,13 +32,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             } elseif ($id === (int) $admin["id_admin"]) {
                 $pesan = "Akun sendiri tidak bisa dihapus.";
             } else {
-                $q = $conn->prepare("DELETE FROM admin WHERE id_admin = ?");
+                // SOFT DELETE: hanya diberi tanda deleted_at, barisnya tetap ada di database
+                $q = $conn->prepare("UPDATE admin SET deleted_at = NOW() WHERE id_admin = ? AND deleted_at IS NULL");
                 $q->bind_param("i", $id);
                 $q->execute();
                 $pesan = "Admin dihapus.";
             }
         } elseif (($_POST["aksi"] ?? "") === "hapus") {
-            $q = $conn->prepare("DELETE FROM pelanggan WHERE id_pelanggan = ?");
+            // SOFT DELETE: pelanggan hilang dari halaman admin, tetapi data & riwayat transaksinya tetap utuh
+            $q = $conn->prepare("UPDATE pelanggan SET deleted_at = NOW() WHERE id_pelanggan = ? AND deleted_at IS NULL");
             $q->bind_param("i", $id);
             $q->execute();
             $pesan = "Pelanggan dihapus.";
@@ -57,9 +61,9 @@ unset($_SESSION["pesan"]);
 /* ===== AMBIL DATA ===== */
 
 $cari = trim($_GET["q"] ?? "");
-$pelanggan = baris($conn, "SELECT id_pelanggan, nama_lengkap, email, no_hp, alamat, berat_badan, tinggi_badan, rekomendasi_ukuran FROM pelanggan WHERE nama_lengkap LIKE ? ORDER BY id_pelanggan", "s", "%" . addcslashes($cari, "%_\\") . "%");
+$pelanggan = baris($conn, "SELECT id_pelanggan, nama_lengkap, email, no_hp, alamat, berat_badan, tinggi_badan, rekomendasi_ukuran FROM pelanggan WHERE deleted_at IS NULL AND nama_lengkap LIKE ? ORDER BY id_pelanggan", "s", "%" . addcslashes($cari, "%_\\") . "%");
 
-$daftarAdmin = $isSuper ? $conn->query("SELECT id_admin, username, no_hp, role FROM admin ORDER BY id_admin")->fetch_all(MYSQLI_ASSOC) : [];
+$daftarAdmin = $isSuper ? $conn->query("SELECT id_admin, username, no_hp, role FROM admin WHERE deleted_at IS NULL ORDER BY id_admin")->fetch_all(MYSQLI_ASSOC) : [];
 
 // 50.00 -> "50 kg"; kosong -> "-"
 function angka($nilai, $satuan) {

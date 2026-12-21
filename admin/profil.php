@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . "/../config.php";
+require_once __DIR__ . "/soft_delete.php";
+pastikan_kolom_soft_delete($conn);
 header("Cache-Control: no-store");
 if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
 
 function e($v) { return htmlspecialchars((string) $v); }
 function cariAdmin($conn, $username) {
-    $q = $conn->prepare("SELECT id_admin, username, password, no_hp, role FROM admin WHERE username = ? LIMIT 1");
+    $q = $conn->prepare("SELECT id_admin, username, password, no_hp, role FROM admin WHERE username = ? AND deleted_at IS NULL LIMIT 1");
     $q->bind_param("s", $username);
     $q->execute();
     return $q->get_result()->fetch_assoc();
