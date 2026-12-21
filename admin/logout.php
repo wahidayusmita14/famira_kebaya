@@ -13,4 +13,4 @@ session_destroy();                                // hapus session di server
 
 header("Cache-Control: no-store");
 header("Location: login.php");
-exit;
+exit; 

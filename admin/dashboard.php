@@ -94,7 +94,7 @@ $tahun = (int) date("Y");
 $kartu = [
     ["baju", "Total Kebaya",       hitung($conn, "produk"),                    "Koleksi tersedia"],
     ["nota", "Total Transaksi",    hitung($conn, "pemesanan"),                 "Seluruh pemesanan"],
-    ["nota", "Verifikasi Pesanan", hitung($conn, "pemesanan", "Belum Bayar"),  "Menunggu verifikasi"],
+    ["nota", "Verifikasi Pesanan", hitung($conn, "pemesanan", "Menunggu Konfirmasi"),  "Menunggu verifikasi"],
     ["user", "Pelanggan",          hitung($conn, "pelanggan"),                 "Pelanggan terdaftar"],
 ];
 
@@ -136,7 +136,7 @@ try {
             "total"   => $r["total_harga"],
             "mulai"   => tanggal($r["tgl_mulai_sewa"]),
             "kembali" => tanggal($r["tgl_pengembalian"]),
-            "status"  => $r["status_pemesanan"],
+            "status"  => $r["status_pemesanan"] === "Menunggu Konfirmasi" ? "Menunggu Verifikasi" : $r["status_pemesanan"],
             "metode"  => $r["metode"] ? ucfirst($r["metode"]) : "Belum ada",
             "foto"    => fotoKebayaDashboard($r["gambar"] ?? ""),
         ];
@@ -163,7 +163,7 @@ try {
         JOIN varian_produk v ON v.id_varian = d.id_varian
         JOIN produk p        ON p.id_produk = v.id_produk
         WHERE YEAR(o.tgl_pemesanan) = ? AND MONTH(o.tgl_pemesanan) = ?
-          AND o.status_pemesanan <> 'Belum Bayar'
+          AND o.status_pemesanan IN ('DP 50%', 'Lunas')
         GROUP BY p.id_produk, p.nama_produk
         ORDER BY qty DESC LIMIT 8");
     $q->bind_param("ii", $tahun, $bulanSql);

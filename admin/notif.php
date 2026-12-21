@@ -1,0 +1,53 @@
+<?php
+// notif.php - dipanggil otomatis oleh notif.js setiap beberapa detik selama halaman admin terbuka.
+// Hasilnya JSON: jumlah pesanan yang perlu perhatian admin + daftar pesanan terbaru.
+require "../config.php";
+require "fungsi.php";
+
+header("Content-Type: application/json; charset=UTF-8");
+header("Cache-Control: no-store");
+
+if (empty($_SESSION["admin"])) {
+    http_response_code(401);
+    echo json_encode(["galat" => "login"]);
+    exit;
+}
+session_write_close();   // supaya polling tidak menahan halaman lain yang sedang dibuka
+
+try {
+    // Sekalian: "Belum Bayar" + bukti -> "Menunggu Verifikasi", dan ubah yang belum bayar > 24 jam menjadi Gagal
+    jalankan_pemeliharaan($conn);
+
+    $hitung = ambil_satu($conn, "SELECT
+        SUM(status_pemesanan = 'Belum Bayar') AS belum_bayar,
+        SUM(status_pemesanan = '" . STATUS_MENUNGGU . "') AS verifikasi
+        FROM pemesanan");
+
+    $baris = ambil_semua($conn, "SELECT o.id_pemesanan, o.status_pemesanan, o.total_harga, pl.nama_lengkap
+        FROM pemesanan o
+        JOIN pelanggan pl ON pl.id_pelanggan = o.id_pelanggan
+        WHERE o.status_pemesanan IN ('Belum Bayar', '" . STATUS_MENUNGGU . "')
+        ORDER BY o.id_pemesanan DESC
+        LIMIT 30");
+
+    $daftar = [];
+    foreach ($baris as $b) {
+        $daftar[] = [
+            "id"     => (int)$b["id_pemesanan"],
+            "kode"   => kode_transaksi((int)$b["id_pemesanan"]),
+            "nama"   => $b["nama_lengkap"],
+            "status" => $b["status_pemesanan"],
+            "total"  => rupiah($b["total_harga"]),
+        ];
+    }
+
+    echo json_encode([
+        "belum_bayar" => (int)($hitung["belum_bayar"] ?? 0),
+        "verifikasi"  => (int)($hitung["verifikasi"] ?? 0),
+        "daftar"      => $daftar,
+    ], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $ex) {
+    error_log($ex->getMessage());
+    http_response_code(500);
+    echo json_encode(["galat" => "server"]);
+}

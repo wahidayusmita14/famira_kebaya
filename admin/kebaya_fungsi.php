@@ -262,7 +262,7 @@ $presetWarna = ["Hitam" => "#000000", "Putih" => "#FFFFFF", "Merah" => "#E53935"
 </div>
 
 <label class="isian">Deskripsi kebaya
-  <textarea name="deskripsi" rows="3" maxlength="2000" placeholder="Masukkan deskripsi kebaya"><?= e($nilai["deskripsi"]) ?></textarea>
+  <textarea name="deskripsi" rows="3" maxlength="150" placeholder="Masukkan deskripsi kebaya"><?= e($nilai["deskripsi"]) ?></textarea>
 </label>
 
 <h2 class="judul-form">Varian Kebaya</h2>
