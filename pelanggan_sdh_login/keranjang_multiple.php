@@ -1438,7 +1438,7 @@ if ($resultStok) {
         <h2 class="inline-cart__title">Keranjang</h2>
         <div class="inline-cart__summary" id="inlineCartTotal">Total Harga : Rp. 0</div>
         <div class="inline-cart__grid" id="inlineCartGrid"></div>
-        <form class="inline-cart__actions" id="inlineCartForm" method="post" action="konfirmasi_multiple.php">
+        <form class="inline-cart__actions" id="inlineCartForm" method="post" action="pemesanan.php">
           <input type="hidden" name="cart_data" id="inlineCartData">
           <button class="inline-cart__submit" type="submit" id="inlineCartSubmit" disabled>Submit</button>
         </form>
@@ -2168,7 +2168,10 @@ if ($resultStok) {
       });
       modalSubmitButton.addEventListener("click", function(event) {
         event.preventDefault(); event.stopPropagation();
-        if (addActiveProductToCart()) closeKebayaModal();
+        if (addActiveProductToCart()) {
+          closeKebayaModal();
+          window.location.href = "pemesanan.php";
+        }
       });
 
       floatingCartButton.addEventListener("click", () => {

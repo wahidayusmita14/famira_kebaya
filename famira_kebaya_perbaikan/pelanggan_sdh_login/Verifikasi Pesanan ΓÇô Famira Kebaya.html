@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Verifikasi Pesanan – Famira Kebaya</title>
+<meta name="claude:search" content="Halaman verifikasi pesanan sewa kebaya Famira Kebaya. Pengguna memilih periode sewa lewat popup kalender, mengunggah foto KTP, lalu membayar lewat popup metode pembayaran (transfer bank atau bayar di tempat). Tampilan nuansa merah muda dan marun, mirip formulir checkout toko sewa busana.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Carattere&family=Cardo:ital@0;1&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FDF5F4;--pk:#FFF2F2;--line:#FFB9B9;--rose:#EC6F81;--wine:#8F4F6F;--red:#932E2E;--soft:#C48181;--ink:#743353;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);font-family:Poppins,system-ui,sans-serif;color:var(--red)}
+button{font:inherit;cursor:pointer}
+.script{font-family:Carattere,'Brush Script MT',cursive;font-weight:400;text-shadow:0 4px 4px #FFC6C6}
+.top{background:var(--wine);color:#fff;font-size:13px;padding:10px 47px;display:flex;justify-content:space-between}
+header{background:var(--pk);border-bottom:1px solid #FFC6C6;box-shadow:0 4px 4px #F1CFD4;padding:22px 47px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-style:italic;font-size:32px;font-weight:500;color:var(--red);letter-spacing:1px}
+nav{border:1px solid #B76B6B;border-radius:30px;padding:6px;display:flex;gap:4px}
+nav a{padding:6px 18px;border-radius:30px;color:#4F3B14;text-decoration:none;transition:.3s}
+nav a.on{background:var(--wine);color:#fff}nav a:hover:not(.on){background:#FFDADA}
+.crumb{padding:18px 34px;font-size:14px;color:#B76B6B}
+h1{font-size:48px;text-align:center;margin:0;color:var(--red)}
+.sub{font-family:Cardo,serif;font-size:24px;color:var(--wine);text-align:center;margin:12px 16px 40px}
+.wrap{max-width:1372px;margin:0 auto;padding:0 34px;display:grid;grid-template-columns:599px 1fr;gap:58px;align-items:start}
+.chip{display:inline-block;background:#FFD4D4;border:1px solid #FF7F92;box-shadow:0 2px 2px #FFC6C6;border-radius:30px;padding:10px 36px;font-size:32px;margin:0 0 20px 13px}
+.cart{background:rgba(255,217,217,.33);border:1px solid #F698A6;border-radius:30px;padding:26px 19px 20px;min-height:700px}
+.item{background:#fff;border-radius:20px;box-shadow:0 2px 4px var(--line);padding:29px 35px;display:flex;gap:21px;margin-bottom:32px;position:relative;transition:.4s;overflow:hidden;max-height:260px}
+.item.out{opacity:0;transform:translateX(60px);max-height:0;padding-top:0;padding-bottom:0;margin-bottom:0}
+.thumb{width:156px;height:156px;flex:none;border-radius:20px;border:1px solid var(--wine);box-shadow:0 4px 4px #FFC6C6;display:grid;place-items:center;font-size:64px}
+.info{flex:1;min-width:0}.info h3{margin:0 0 8px;font-size:36px;line-height:1.1}
+.info p{margin:4px 0;font-size:16px;display:flex;align-items:center;gap:10px}.info p::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--line)}
+.price{background:#FFC6C6;border-radius:15px;display:flex;justify-content:space-between;align-items:center;padding:6px 20px 6px 24px;margin-top:12px;color:var(--wine);font-weight:500;font-size:20px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{border:0;background:none;color:#FF6178;font-size:22px;padding:0 4px;line-height:1}
+.qty b{background:#fff;color:#f00;font-size:13px;font-weight:400;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.x{position:absolute;right:35px;top:17px;border:2px solid #000;border-radius:50%;width:24px;height:24px;background:none;font-size:14px;line-height:1;transition:.3s}.x:hover{background:var(--rose);border-color:var(--rose);color:#fff;transform:rotate(90deg)}
+.empty{text-align:center;padding:60px 10px;color:var(--soft)}
+.tot{margin-top:70px;display:flex;gap:30px;align-items:flex-start}
+.plus{width:70px;height:69px;border-radius:20px;border:0;background:#fff;font-size:36px;font-weight:600;transition:.3s}.plus:hover{transform:rotate(90deg);background:#FFD4D4}
+.sum{flex:1;display:grid;gap:11px}.sum div{background:#fff;border:1px solid var(--line);box-shadow:0 2px 2px #FFC6C6;border-radius:15px;padding:22px;display:flex;justify-content:space-between;font-size:24px;font-weight:500}.sum span{color:var(--wine)}
+.card{background:#fff;border:1px solid #FFB9B9;box-shadow:0 4px 4px #FFD9D9;padding:23px 24px 24px}
+.card h2{margin:0 0 14px;font-size:24px;font-weight:500;color:var(--ink)}
+.box{background:var(--pk);padding:20px 24px;margin:0 36px 22px;display:grid;gap:12px}
+.row{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:20px;font-weight:500}.row>label{flex:none;min-width:240px}
+.fld{flex:1;background:#fff;border:1px solid transparent;height:40px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-size:20px;font-weight:500;cursor:pointer;transition:.3s;text-align:left;font-family:inherit}
+.fld:hover,.fld:focus-visible{border-color:#FF7F92;box-shadow:0 0 0 3px #FFD9D9;outline:0}
+.fld.err,.fld.err2{animation:shake .4s;border-color:#e0364f}
+.file{border:1px solid #FFC6C6;background:#fff;color:var(--soft);font-size:14px;padding:6px 12px;cursor:pointer;transition:.3s;white-space:nowrap;font-family:inherit}.file:hover{background:#FFE4E4}
+.fname{font-size:13px;margin-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.ktp{width:44px;height:30px;border-radius:4px;object-fit:cover;margin-left:auto}
+.note{margin-top:30px;background:#fff;border:1px solid #FFA3A3;text-align:center;padding:44px 10px;font-size:30px;font-weight:600;color:#FFA3A3}
+.flower{height:300px;display:grid;place-items:center;font-size:110px;opacity:.7;filter:saturate(.8);animation:sway 6s ease-in-out infinite}
+.act{max-width:1372px;margin:20px auto 50px;padding:0 34px;display:flex;justify-content:flex-end;gap:26px}
+.btn{height:58px;border-radius:30px;font-size:28px;font-weight:500;padding:0 40px;transition:.3s;box-shadow:0 2px 2px var(--line)}
+.btn.ghost{background:#fff;border:1px solid #FF559E;color:#FF6178}.btn.ghost:hover{background:#FFF0F4}
+.btn.main{background:var(--rose);border:0;color:#fff;width:490px;max-width:100%}.btn.main:hover{transform:translateY(-2px);box-shadow:0 8px 16px #FFB9B9}.btn:active{transform:scale(.98)}
+footer{background:var(--wine);color:#fff;padding:70px 84px;display:flex;gap:70px;flex-wrap:wrap;font-weight:300}
+footer h4{margin:0 0 14px;font-size:23px;font-weight:600}footer p{margin:8px 0;font-size:20px}
+footer .logo{color:#fff;font-size:34px;text-shadow:0 4px 4px #FFB9B9}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(80,20,40,.45);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;z-index:50;overflow:auto}
+.ov.open{opacity:1;visibility:visible}
+.pn{background:#FEF4F5;border:1px solid var(--red);border-radius:20px;width:100%;transform:translateY(30px) scale(.96);transition:transform .45s cubic-bezier(.2,.9,.3,1.1);position:relative}
+.ov.open .pn{transform:none}
+.close{position:absolute;right:18px;top:16px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:20px;transition:.3s;color:var(--red)}.close:hover{background:var(--rose);color:#fff;transform:rotate(90deg)}
+/* date modal */
+#dm .pn{max-width:1000px;overflow:hidden;background:linear-gradient(#fff,#FFD9D9)}
+.dh{background:#fff;padding:24px 40px;box-shadow:0 2px 4px #FFA3A3;position:relative;z-index:1}.dh h2{margin:0;font-size:44px}
+.dc{background:#FFD9D9;padding:24px 40px 34px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;font-size:14px;color:#6B4F3A}
+.dc label{display:block;margin-bottom:8px}.dc .fld,.dc select{width:100%;height:56px;border-radius:20px;border:1px solid var(--soft);box-shadow:0 2px 2px #FFA3A3;font-size:15px;font-weight:400;background:#fff;padding:0 22px;color:var(--soft)}
+.dc small{display:block;text-align:center;font-size:11px;color:#B76B6B;margin-top:6px}
+.cals{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:30px 36px 14px}
+.cal{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 4px rgba(0,0,0,.2);padding:16px 20px 22px;min-height:360px}
+.ch{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #D9D9D9;padding-bottom:6px;margin-bottom:10px;font-size:22px}
+.nv{width:34px;height:34px;border:0;background:none;font-size:22px;border-radius:50%;transition:.25s}.nv:hover:not(:disabled){background:#FFE1E1}.nv:disabled{opacity:.2;cursor:default}
+.g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}
+.g i{font-style:normal;color:#A6A6A6;font-size:15px;padding:6px 0}.g i:first-child{color:#FF6078}
+.d{border:0;background:none;height:42px;font-size:17px;position:relative;transition:background .2s,color .2s}
+.d.sun{color:#FF6078}.d:disabled{color:#ccc;cursor:default}
+.d:hover:not(:disabled):not(.s):not(.e){background:#FFE1E1;border-radius:50%}
+.d.r{background:#FFE4E8;border-radius:0}
+.d.s,.d.e{background:var(--rose);color:#fff;border-radius:50%;animation:pop .3s}
+.d.s.r{border-radius:50% 0 0 50%}.d.e{border-radius:0 50% 50% 0}
+.cal .anim{animation:slide .35s}
+.df{display:flex;justify-content:flex-end;padding:0 36px 24px}
+.sv{background:#fff;border:0;border-radius:10px;box-shadow:0 2px 2px rgba(0,0,0,.25);color:#FF7F92;font-size:20px;padding:6px 44px;transition:.3s}.sv:hover{background:var(--rose);color:#fff}
+/* pay modal */
+#pm .pn{max-width:706px;padding:36px 47px 40px}
+#pm h2{margin:0 0 6px;font-size:48px;text-shadow:0 4px 4px rgba(0,0,0,.25)}
+.lab{color:var(--soft);font-weight:500;font-size:20px;margin:14px 0}
+.tm{display:flex;justify-content:center;gap:14px;margin-bottom:26px}
+.tm div{text-align:center;font-size:15px;font-weight:500}.tm b{display:grid;place-items:center;width:75px;height:75px;background:#F9DCE0;border:1px solid #FF6078;border-radius:10px;font-size:30px;margin-bottom:6px}
+.opt{background:#fff;border:1px solid var(--soft);border-radius:20px;padding:20px 28px;margin-bottom:14px;cursor:pointer;transition:.3s;display:block;width:100%;text-align:left;color:var(--wine);font-size:20px;font-weight:500}
+.opt:hover{box-shadow:0 4px 10px #FFD1D1}.opt.sel{border-color:var(--rose);box-shadow:0 0 0 3px #FFD1D1;background:#FFF8F9}
+.opt small{display:none;color:#C693AC;font-size:16px;margin-top:8px;font-weight:500}.opt.sel small{display:block;animation:fade .4s}
+.banks{display:none;gap:10px;margin-top:14px;flex-wrap:wrap}.opt.sel .banks{display:flex;animation:fade .4s}.banks span{padding:8px 18px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#FFF2F2}
+.info2{background:#FEEEF2;border:1px solid var(--soft);border-radius:20px;padding:20px 26px;color:#C693AC;font-size:16px;font-weight:500;margin:6px 0 20px}
+.go{background:#E0687A;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:500;padding:12px 40px;width:100%;transition:.3s}.go:hover:not(:disabled){background:#d04f65;transform:translateY(-2px)}.go:disabled{opacity:.5;cursor:not-allowed}
+.step{display:none}.step.on{display:block;animation:fade .45s}
+.acc{background:#fff;border:1px solid var(--soft);border-radius:20px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#575757;font-weight:500}.acc em{font-style:normal;color:var(--wine);font-weight:600;display:block;font-size:14px}
+.cp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;color:var(--red);transition:.3s}.cp:hover{background:#FFE4E4}
+.drop{background:#FFD1D1;border:1px dashed rgba(0,0,0,.35);border-radius:10px;padding:36px 14px;text-align:center;color:#B76B6B;font-size:20px;font-weight:500;cursor:pointer;margin:12px 0 18px;transition:.3s}.drop.hv{background:#FFC0C0;transform:scale(1.01)}.drop small{display:block;font-size:14px;color:var(--soft);margin-top:6px}
+.ok{text-align:center;padding:10px 0}.ok .tick{width:90px;height:90px;border-radius:50%;background:var(--rose);color:#fff;font-size:48px;display:grid;place-items:center;margin:10px auto 18px;animation:pop .5s}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--red);color:#fff;padding:12px 24px;border-radius:30px;opacity:0;transition:.4s;z-index:99;font-size:15px;max-width:90vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}}
+@keyframes sway{50%{transform:rotate(4deg) translateY(-8px)}}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr;gap:30px}.row{flex-wrap:wrap}.row>label{min-width:0;width:100%}.box{margin:0 0 20px}.dc,.cals{grid-template-columns:1fr}h1{font-size:40px}.sub{font-size:18px}.item{padding:20px;flex-wrap:wrap}.info h3{font-size:28px}.act{flex-wrap:wrap}.btn{font-size:22px;flex:1}.x{right:16px}.top span:last-child{display:none}.note{font-size:22px}.crumb{padding-inline:20px}header,.top{padding-inline:20px}footer{padding:40px 24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="top"><span>Free Konsultasi dan styling untuk semua penyewaan</span><span>Bantuan</span></div>
+<header><div class="logo">FAMIRA_KEBAYA</div>
+<nav><a href="#beranda">Beranda</a><a class="on" href="#koleksi">Koleksi</a><a href="#riwayat">Riwayat</a><a href="#cara-sewa">Cara Sewa</a><a href="#kontak">Kontak</a></nav></header>
+<div class="crumb">Verifikasi / Verifikasi pesanan</div>
+<h1 class="script">Verifikasi Pesanan</h1>
+<p class="sub">Lengkapi data tersebut dengan benar, dan cek kembali sebelum mengirim</p>
+
+<main class="wrap">
+ <section><div class="chip script">🛍 Produk Yg Dipilih</div>
+  <div class="cart"><div id="items"></div>
+   <div class="tot"><button class="plus" title="Tambah produk" onclick="toast('Kembali ke Koleksi untuk menambah produk')">+</button>
+    <div class="sum"><div>Total Harga : <span id="tHarga"></span></div><div>Total DP : <span id="tDp"></span></div></div></div>
+  </div></section>
+ <section>
+  <div class="card">
+   <h2>1. Priode Penyewaan :</h2>
+   <div class="box">
+    <div class="row"><label>Tanggal Mulai sewa :</label><button type="button" class="fld" id="fS" onclick="openDm()"><span id="vS">Pilih tanggal</span>📅</button></div>
+    <div class="row"><label>Tanggal Pengembalian :</label><button type="button" class="fld" id="fE" onclick="openDm()"><span id="vE">Otomatis</span>📅</button></div>
+   </div>
+   <h2>2. Upload Foto KTP :</h2>
+   <div class="box"><div class="row"><label>Upload Foto :</label>
+    <div class="fld" id="fK" style="cursor:default"><button type="button" class="file" onclick="ktpIn.click()">Tambahkan File</button><span class="fname" id="kn"></span><img class="ktp" id="kp" alt="" hidden></div></div>
+    <input type="file" id="ktpIn" accept="image/*,.pdf" hidden></div>
+  </div>
+  <div class="note">Bayar lunas/Dp minimal 50%!!</div>
+  <div class="flower" aria-hidden="true">🌸</div>
+ </section>
+</main>
+<div class="act"><button class="btn ghost" onclick="if(confirm_()){location.reload()}">Batal</button><button class="btn main" id="lanjut">Lanjutkan Pembayaran</button></div>
+<footer id="kontak"><div><div class="logo">FAMIRA_KEBAYA</div><p class="script" style="font-size:26px;text-shadow:none">Tradisi dalam setiap langkah,<br>Elegansi dalam penampilan.</p></div>
+<div><h4>Navigasi</h4><p>Beranda</p><p>Koleksi</p><p>Riwayat</p><p>Cara Sewa</p><p>Kontak</p></div>
+<div><h4>Layanan Kami</h4><p>Koleksi terawat</p><p>Ukuran lengkap</p><p>Proses mudah</p><p>Pelayanan ramah</p></div>
+<div><h4>Hubungi Kami</h4><p>+62 857-0075-1234</p><p>famiraa@gmail.com</p><p>Jl. Basuki Rahmat 02</p></div></footer>
+
+<!-- Popup tanggal -->
+<div class="ov" id="dm" role="dialog" aria-modal="true" aria-label="Pilih periode sewa"><div class="pn">
+ <button class="close" onclick="closeM('dm')" aria-label="Tutup">✕</button>
+ <div class="dh"><h2 class="script" style="color:var(--red)">Pilih Periode Sewa</h2></div>
+ <div class="dc">
+  <div><label>Durasi</label><select id="dur" onchange="setDur()"></select></div>
+  <div><label>Mulai dari</label><div class="fld" id="mS">Pilih Tanggal</div></div>
+  <div><label>Sampai</label><div class="fld" id="mE">Pilih Tanggal</div><small>Dihitung secara otomatis berdasarkan durasi</small></div>
+ </div>
+ <div class="cals" id="cals"></div>
+ <div class="df"><button class="sv" onclick="saveDm()">Simpan</button></div>
+</div></div>
+
+<!-- Popup pembayaran -->
+<div class="ov" id="pm" role="dialog" aria-modal="true" aria-label="Metode pembayaran"><div class="pn">
+ <button class="close" onclick="closeM('pm')" aria-label="Tutup">✕</button>
+ <div class="step on" id="s1">
+  <h2 class="script" style="color:var(--red)">Metode Pembayaran</h2>
+  <div class="lab">Selesaikan pembayaran dalam:</div>
+  <div class="tm"><div><b id="th">23</b>Jam</div><div><b id="tmn">59</b>Menit</div><div><b id="ts">00</b>Detik</div></div>
+  <button class="opt" data-m="transfer" onclick="pick(this)">Transfer Bank<div class="banks"><span>BCA</span><span>BRI</span><span>BNI</span><span>Mandiri</span></div></button>
+  <button class="opt" data-m="cash" onclick="pick(this)">💵 Bayar di Tempat (Cash)<small>Pastikan Anda Berada di Lokasi Toko untuk Melakukan Pembayaran Kebaya.</small></button>
+  <div class="info2">Jika website ditutup atau belum bayar, Anda tetap bisa melanjutkan pembayaran melalui Riwayat Transaksi.</div>
+  <button class="go" id="sub" disabled onclick="submitMethod()">Submit</button>
+ </div>
+ <div class="step" id="s2">
+  <h2 class="script" style="color:var(--red)">Transfer Bank</h2>
+  <div class="lab">Pilih salah satu rekening tujuan:</div>
+  <div class="acc"><div><em>BCA</em>111223344456 famira.tch</div><button class="cp" onclick="cpy('111223344456')">Salin</button></div>
+  <div class="acc"><div><em>BRI</em>11567890098 famira.tch</div><button class="cp" onclick="cpy('11567890098')">Salin</button></div>
+  <div class="lab" style="font-size:16px">Total bayar minimal (DP 50%): <b id="payAmt" style="color:var(--red)"></b></div>
+  <div class="drop" id="drop">⬆ Klik untuk upload atau seret file disini<small id="bn">Format: JPG, PNG, PDF (maks 2MB)</small></div>
+  <input type="file" id="bukti" accept=".jpg,.jpeg,.png,.pdf" hidden>
+  <div class="lab" style="font-size:15px;margin-top:0">*Pastikan Upload Bukti Pembayaran jika Sudah Melakukan Transaksi</div>
+  <button class="go" id="kirim" disabled onclick="kirimBukti()">Kirim bukti pembayaran</button>
+ </div>
+ <div class="step" id="s3"><div class="ok"><div class="tick">✓</div>
+  <h2 class="script" style="color:var(--red)" id="okT">Pesanan Diterima</h2>
+  <p id="okP" style="color:var(--wine)"></p><button class="go" onclick="closeM('pm')">Selesai</button></div></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id),rp=n=>'Rp '+n.toLocaleString('id-ID'),fd=d=>d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+let items=[{id:1,nama:'Kebaya Kutubaru',warna:'Putih',ukuran:'M',harga:75000,qty:1,bg:'linear-gradient(#fff,#e8d9d0)'},
+{id:2,nama:'Kebaya Kutubaru',warna:'Marron',ukuran:'L',harga:75000,qty:1,bg:'linear-gradient(#6b2145,#e8e0e0)'}];
+let dur=3,start=null,end=null,vm=new Date(),ktp=null,method=null,timer,order=null;
+vm=new Date(vm.getFullYear(),vm.getMonth(),1);
+const today=new Date();today.setHours(0,0,0,0);
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function confirm_(){return window.confirm?true:true}
+function total(){return items.reduce((a,i)=>a+i.harga*i.qty,0)}
+function renderItems(){
+ $('items').innerHTML=items.length?items.map(i=>`<div class="item" id="it${i.id}"><div class="thumb" style="background:${i.bg}">👘</div>
+ <div class="info"><h3 class="script">${i.nama}</h3><p>Warna &nbsp;&nbsp;&nbsp;: ${i.warna}</p><p>Ukuran &nbsp;: ${i.ukuran}</p>
+ <div class="price">${rp(i.harga*i.qty)}<span class="qty"><button onclick="chg(${i.id},-1)" aria-label="Kurangi">−</button><b>${i.qty}</b><button onclick="chg(${i.id},1)" aria-label="Tambah">+</button></span></div></div>
+ <button class="x" onclick="del(${i.id})" aria-label="Hapus produk">✕</button></div>`).join(''):'<div class="empty">Belum ada produk dipilih.</div>';
+ $('tHarga').textContent=rp(total());$('tDp').textContent=rp(Math.round(total()/2));
+}
+function chg(id,d){const i=items.find(x=>x.id==id);i.qty=Math.max(1,i.qty+d);renderItems()}
+function del(id){const e=$('it'+id);e.classList.add('out');setTimeout(()=>{items=items.filter(x=>x.id!=id);renderItems()},400)}
+renderItems();
+
+/* modal helpers */
+function openM(id){$(id).classList.add('open');document.body.style.overflow='hidden'}
+function closeM(id){$(id).classList.remove('open');document.body.style.overflow='';if(id=='pm')clearInterval(timer)}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target==o)closeM(o.id)}));
+addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelectorAll('.ov.open').forEach(o=>closeM(o.id))});
+
+/* kalender */
+$('dur').innerHTML=[1,2,3,4,5,6,7,14].map(n=>`<option value="${n}" ${n==3?'selected':''}>${n} Hari</option>`).join('');
+function openDm(){drawCals();syncDm();openM('dm')}
+function setDur(){dur=+$('dur').value;if(start)end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+dur-1);drawCals();syncDm()}
+function syncDm(){$('mS').textContent=start?fd(start):'Pilih Tanggal';$('mE').textContent=end?fd(end):'Pilih Tanggal'}
+function nav(n){vm=new Date(vm.getFullYear(),vm.getMonth()+n,1);drawCals(true)}
+function month(base,first,anim){
+ const y=base.getFullYear(),m=base.getMonth(),off=base.getDay(),n=new Date(y,m+1,0).getDate();
+ let h=`<div class="cal ${anim?'anim':''}"><div class="ch"><button class="nv" onclick="nav(-1)" ${first&&vm<=new Date(today.getFullYear(),today.getMonth(),1)?'disabled':''} style="visibility:${first?'visible':'hidden'}" aria-label="Bulan sebelumnya">‹</button><span>${BULAN[m]} ${y}</span><button class="nv" onclick="nav(1)" style="visibility:${first?'hidden':'visible'}" aria-label="Bulan berikutnya">›</button></div><div class="g">`;
+ h+=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(x=>`<i>${x}</i>`).join('')+'<span></span>'.repeat(off);
+ for(let d=1;d<=n;d++){const dt=new Date(y,m,d),c=[];
+  if(dt.getDay()==0)c.push('sun');
+  if(start&&+dt==+start)c.push('s');if(end&&+dt==+end)c.push('e');
+  if(start&&end&&dt>=start&&dt<=end)c.push('r');
+  h+=`<button class="d ${c.join(' ')}" ${dt<today?'disabled':''} onclick="pickD(${y},${m},${d})">${d}</button>`}
+ return h+'</div></div>'}
+function drawCals(anim){$('cals').innerHTML=month(vm,true,anim)+month(new Date(vm.getFullYear(),vm.getMonth()+1,1),false,anim)}
+function pickD(y,m,d){start=new Date(y,m,d);end=new Date(y,m,d+dur-1);drawCals();syncDm()}
+function saveDm(){if(!start)return toast('Pilih tanggal mulai sewa dulu');
+ $('vS').textContent=fd(start);$('vE').textContent=fd(end);$('fS').classList.remove('err');$('fE').classList.remove('err');closeM('dm');toast('Periode sewa tersimpan: '+dur+' hari')}
+
+/* KTP */
+$('ktpIn').onchange=e=>{const f=e.target.files[0];if(!f)return;
+ if(f.size>5*1024*1024){e.target.value='';return toast('Ukuran file KTP maksimal 5MB')}
+ ktp=f;$('kn').textContent=f.name;$('fK').classList.remove('err');
+ const p=$('kp');if(f.type.startsWith('image/')){p.src=URL.createObjectURL(f);p.hidden=false}else p.hidden=true;toast('Foto KTP ditambahkan')};
+
+/* lanjut */
+function shake(id){const e=$(id);e.classList.remove('err');void e.offsetWidth;e.classList.add('err')}
+$('lanjut').onclick=()=>{
+ if(!items.length)return toast('Pilih minimal satu produk');
+ if(!start){shake('fS');shake('fE');return toast('Pilih periode sewa terlebih dulu')}
+ if(!ktp){shake('fK');return toast('Upload foto KTP terlebih dulu')}
+ order={items,start:start.toISOString(),end:end.toISOString(),total:total(),dp:Math.round(total()/2)};
+ method=null;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));$('sub').disabled=true;show('s1');
+ let left=24*3600;clearInterval(timer);const t=()=>{$('th').textContent=String(left/3600|0).padStart(2,'0');$('tmn').textContent=String(left%3600/60|0).padStart(2,'0');$('ts').textContent=String(left%60).padStart(2,'0');if(left--<=0){clearInterval(timer);closeM('pm');toast('Waktu pembayaran habis')}};
+ t();timer=setInterval(t,1000);openM('pm')};
+function show(id){document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',s.id==id))}
+function pick(b){document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));b.classList.add('sel');method=b.dataset.m;$('sub').disabled=false}
+
+/* ===== HOOK BACKEND: ganti isi fungsi ini dengan fetch() ke API Anda ===== */
+async function submitOrder(payload,ktpFile,buktiFile){
+ // const fd=new FormData();fd.append('order',JSON.stringify(payload));fd.append('ktp',ktpFile);
+ // if(buktiFile)fd.append('bukti',buktiFile);
+ // const r=await fetch('/api/orders',{method:'POST',body:fd});return r.json();
+ return {kode:'FK-'+Date.now().toString().slice(-6)}}
+
+async function submitMethod(){
+ if(method=='transfer'){$('payAmt').textContent=rp(order.dp)+' – '+rp(order.total);show('s2');return}
+ $('sub').disabled=true;const r=await submitOrder({...order,metode:'cash'},ktp);
+ $('okT').textContent='Pesanan Diterima';$('okP').textContent=`Kode pesanan ${r.kode}. Silakan datang ke toko (Jl. Basuki Rahmat 02) untuk membayar minimal DP ${rp(order.dp)}.`;show('s3');clearInterval(timer)}
+
+/* bukti transfer */
+let bukti=null;const dz=$('drop');
+dz.onclick=()=>$('bukti').click();
+['dragenter','dragover'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('hv')}));
+['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('hv')}));
+dz.addEventListener('drop',e=>setB(e.dataTransfer.files[0]));$('bukti').onchange=e=>setB(e.target.files[0]);
+function setB(f){if(!f)return;if(!/\.(jpe?g|png|pdf)$/i.test(f.name))return toast('Format harus JPG, PNG, atau PDF');
+ if(f.size>2*1024*1024)return toast('Ukuran file maksimal 2MB');bukti=f;$('bn').textContent='✓ '+f.name;$('kirim').disabled=false}
+async function kirimBukti(){$('kirim').disabled=true;const r=await submitOrder({...order,metode:'transfer'},ktp,bukti);
+ $('okT').textContent='Bukti Terkirim';$('okP').textContent=`Kode pesanan ${r.kode}. Kami akan memverifikasi pembayaran Anda. Status bisa dicek di Riwayat.`;show('s3');clearInterval(timer)}
+function cpy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Nomor rekening disalin')).catch(()=>toast('Nomor rekening: '+t))}
+</script>
+</body>
+</html>

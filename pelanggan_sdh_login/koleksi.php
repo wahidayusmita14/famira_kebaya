@@ -311,7 +311,6 @@ if ($resultStok) {
           transform 0.25s,
           box-shadow 0.25s;
       }
-      .hero__actions { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; }
       .btn-guide:hover {
         transform: translateY(-3px);
         box-shadow: 0 10px 18px rgba(255, 127, 146, 0.35);
@@ -1109,9 +1108,15 @@ if ($resultStok) {
 
       /* ===== Penyesuaian popup Koleksi agar sama dengan popup Beranda ===== */
       .kebaya-modal {
-        z-index: 100;
+        /* Popup harus berada di atas header include yang sticky */
+        z-index: 5000 !important;
         padding: 16px;
         background: transparent;
+        pointer-events: auto;
+      }
+      .size-guide-modal {
+        z-index: 5100 !important;
+        pointer-events: auto;
       }
       .kebaya-modal__backdrop {
         background: rgba(90, 40, 60, 0.45);
@@ -1286,7 +1291,7 @@ if ($resultStok) {
       }
       .kebaya-modal__actions {
         position: relative;
-        z-index: 5;
+        z-index: 10010 !important;
         display: flex;
         justify-content: flex-end;
         align-items: center;
@@ -1298,13 +1303,18 @@ if ($resultStok) {
       }
       .kebaya-modal__actions button {
         position: relative;
-        z-index: 10002;
+        z-index: 10011 !important;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         pointer-events: auto !important;
         cursor: pointer;
         touch-action: manipulation;
+      }
+      .kebaya-modal__cart,
+      .kebaya-modal__submit {
+        pointer-events: auto !important;
+        cursor: pointer;
       }
       .kebaya-modal__cart svg { pointer-events: none; }
       .kebaya-modal__cart {
@@ -1363,6 +1373,33 @@ if ($resultStok) {
       }
 
           .kebaya-modal__description { color: #ff6178 !important; }
+
+      /* ===== Keranjang langsung di halaman koleksi ===== */
+      .inline-cart { display:none; margin:42px auto 38px; max-width:1330px; width:calc(100% - 7%); scroll-margin-top:110px; }
+      .inline-cart.is-open { display:block; animation:cartReveal .28s ease both; }
+      @keyframes cartReveal { from {opacity:0; transform:translateY(18px)} to {opacity:1; transform:translateY(0)} }
+      .inline-cart__panel { border:1px solid #e6aab5; border-radius:12px; background:#ffebeb; box-shadow:0 2px 6px #e8c2c8; padding:26px 4.2% 20px; }
+      .inline-cart__title { font-family:'Cardo',serif; color:#8f4f6f; font-size:30px; margin:0 0 14px; }
+      .inline-cart__summary { display:inline-flex; padding:7px 17px; margin-bottom:16px; border:1px solid #efc4ca; border-radius:20px; background:#fff; color:#95616a; font-size:12px; }
+      .inline-cart__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 6.5%; }
+      .inline-cart__item-title { width:min(225px,72%); min-height:33px; padding:5px 13px; border:1px solid #e6aab5; border-radius:10px 10px 10px 0; background:#fff; color:#b47e89; font-size:14px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+      .inline-cart__item { position:relative; display:grid; grid-template-columns:130px minmax(0,1fr); gap:13px; min-height:207px; padding:8px; border:1px solid #e6aab5; border-radius:11px; background:#fff; }
+      .inline-cart__image { width:100%; height:190px; object-fit:cover; border-radius:9px; background:#f4e9e9; }
+      .inline-cart__body { min-width:0; padding:5px 22px 3px 0; }
+      .inline-cart__price { display:inline-block; padding:5px 8px; margin-bottom:8px; border-radius:5px; background:#f8dada; color:#a66d78; font-size:11px; }
+      .inline-cart__desc { color:#b47e89; font-size:10px; line-height:1.55; margin-bottom:9px; }
+      .inline-cart__options { display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center; color:#a77b83; font-size:10px; }
+      .inline-cart__pill { min-width:24px; min-height:24px; padding:3px 7px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #d7aab0; border-radius:15px; color:#9c737a; background:#fff; }
+      .inline-cart__remove { position:absolute; top:6px; right:7px; width:23px; height:23px; border:1px solid #b96e78; border-radius:50%; background:#fff0f0; color:#9c5362; font-size:17px; line-height:18px; }
+      .inline-cart__empty { grid-column:1/-1; padding:35px 15px; text-align:center; border:1px dashed #d9a3ad; border-radius:10px; background:#fff8f8; color:#b47e89; font-size:13px; }
+      .inline-cart__actions { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-top:26px; }
+      .inline-cart__submit { min-width:130px; padding:10px 28px; border:1px solid #b96e78; border-radius:22px; background:#ffb9b9; color:#8b3d46; font-weight:600; font-size:16px; box-shadow:0 3px 0 #d28c94; }
+      .inline-cart__submit:disabled { opacity:.5; cursor:not-allowed; }
+      .floating-cart { position:fixed; z-index:1200; right:25px; bottom:25px; width:58px; height:58px; display:flex; align-items:center; justify-content:center; border:1px solid #b96e78; border-radius:50%; background:#ffb9c5; color:#8f4f6f; box-shadow:0 4px 14px #9c536255; cursor:pointer; }
+      .floating-cart svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+      .floating-cart__count { position:absolute; top:-5px; right:-4px; min-width:21px; height:21px; padding:0 5px; display:flex; align-items:center; justify-content:center; border-radius:20px; background:#914d70; color:white; font-size:11px; font-weight:600; }
+      @media(max-width:850px){ .inline-cart__panel{padding:20px 18px}.inline-cart__grid{gap:18px}.inline-cart__item{grid-template-columns:105px minmax(0,1fr)}.inline-cart__image{height:170px} }
+      @media(max-width:620px){ .inline-cart{width:calc(100% - 28px)}.inline-cart__grid{grid-template-columns:1fr}.inline-cart__item{grid-template-columns:100px minmax(0,1fr);min-height:160px}.inline-cart__image{height:145px}.inline-cart__options{gap:7px}.inline-cart__title{font-size:25px}.floating-cart{right:16px;bottom:18px;width:54px;height:54px} }
     </style>
   </head>
   <body>
@@ -1376,14 +1413,13 @@ if ($resultStok) {
         Temukan siluet, warna pastel, dan ukuran yang paling pas untuk menemani
         momen istimewamu.
       </p>
-      <div class="hero__actions">
-        <a class="btn-guide" href="cara_sewa.php">Panduan Ukuran</a>
-      </div>
+      <a class="btn-guide" href="cara_sewa.php">Panduan Ukuran</a>
     </section>
 
     <main class="catalog">
       <div class="grid" id="productGrid" aria-live="polite"></div>
     </main>
+
 
     <?php include __DIR__ . '/../include_login/footer.php'; ?>
 
@@ -1971,7 +2007,7 @@ if ($resultStok) {
           }
         }
       });
-      /* ===== Simpan pilihan dan pindah ke halaman Keranjang Multiple ===== */
+      /* ===== Penyimpanan pilihan kebaya ===== */
       const CART_STORAGE_KEY = "famira_cart_multiple_v1";
       let cartItems = [];
       try {
@@ -1986,10 +2022,15 @@ if ($resultStok) {
       }
 
       function addActiveProductToCart() {
+        if (!activeProduct) {
+          showToast("Pilih kebaya terlebih dahulu.");
+          return false;
+        }
         if (!activeSize) {
           showToast("Pilih ukuran terlebih dahulu.");
           return false;
         }
+
         const selectedColor = activeProduct.colors[activeColor];
         if (stockFor(activeProduct, selectedColor.name, activeSize) < activeQty) {
           showToast("Stok untuk warna dan ukuran ini tidak mencukupi.");
@@ -2001,17 +2042,16 @@ if ($resultStok) {
           normalizeText(item.color) === normalizeText(selectedColor.name) &&
           normalizeText(item.size) === normalizeText(activeSize)
         );
+        const variant = selectedColor.sizes.find(v => normalizeText(v.size) === normalizeText(activeSize));
 
         if (existing) {
-          const variant = selectedColor.sizes.find(v => normalizeText(v.size) === normalizeText(activeSize));
           const stock = variant ? Number(variant.stock) : 0;
           if (Number(existing.quantity) + activeQty > stock) {
             showToast("Jumlah gabungan melebihi stok yang tersedia.");
             return false;
           }
-          existing.quantity = Number(existing.quantity) + activeQty;
+          existing.quantity = Number(existing.quantity) + Number(activeQty);
         } else {
-          const variant = selectedColor.sizes.find(v => normalizeText(v.size) === normalizeText(activeSize));
           cartItems.push({
             id: activeProduct.id,
             variantId: variant ? variant.id : null,
@@ -2026,36 +2066,36 @@ if ($resultStok) {
             quantity: Number(activeQty)
           });
         }
+
         saveCart();
         return true;
       }
 
-      // Ikon keranjang: simpan pilihan lalu buka halaman keranjang multiple.
+      /* Ikon keranjang: simpan pilihan lalu buka halaman Keranjang Multiple. */
       const modalCartButton = document.getElementById("modalCart");
       const modalSubmitButton = document.getElementById("modalConfirm");
 
-      modalCartButton.addEventListener("click", function (event) {
+      modalCartButton.addEventListener("click", function(event) {
         event.preventDefault();
         event.stopPropagation();
-        if (!activeProduct) {
-          showToast("Pilih kebaya terlebih dahulu.");
-          return;
+        if (addActiveProductToCart()) {
+          window.location.href = "keranjang_multiple.php";
         }
-        if (!addActiveProductToCart()) return;
-        window.location.assign("keranjang_multiple.php");
       });
 
-      // Submit menyimpan pilihan yang sama ke keranjang dan memberi konfirmasi.
-      modalSubmitButton.addEventListener("click", function (event) {
+      /* Submit: simpan pilihan lalu langsung buka halaman Pemesanan.
+         Delegasi capture memastikan klik tetap tertangkap walau ada handler
+         lain pada elemen popup yang menghentikan bubbling. */
+      document.addEventListener("click", function(event) {
+        const submit = event.target.closest("#modalConfirm");
+        if (!submit) return;
         event.preventDefault();
         event.stopPropagation();
-        if (!activeProduct) {
-          showToast("Pilih kebaya terlebih dahulu.");
-          return;
+        event.stopImmediatePropagation();
+        if (addActiveProductToCart()) {
+          window.location.assign("pemesanan.php");
         }
-        if (!addActiveProductToCart()) return;
-        showToast("Pilihan kebaya berhasil disimpan ke keranjang.");
-      });
+      }, true);
 
       grid.append(...PRODUCTS.map(renderCard));
     </script>

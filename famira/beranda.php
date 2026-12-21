@@ -297,16 +297,7 @@ body.modal-open{overflow:hidden}
   </div>
 </div>
 
-<header class="header">
-  <a class="logo" href="beranda.html">FAMIRA_KEBAYA</a>
-  <nav class="nav" aria-label="Navigasi utama">
-    <a href="beranda.html" class="is-active" aria-current="page">Beranda</a>
-    <a href="koleksi.html">Koleksi</a>
-    <a href="ukuran.html">Cara Sewa</a>
-    <a href="kontak.html">Kontak</a>
-  </nav>
-  <a class="btn-login" href="login.html">Login</a>
-</header>
+<?php $activePage = 'beranda'; require __DIR__ . '/includes/navbar.php'; ?>
 
 <main>
   <section class="hero">
@@ -314,7 +305,7 @@ body.modal-open{overflow:hidden}
     <div class="hero__copy">
       <h1 class="hero__title">Pesona Kebaya, Untuk Setiap Momen Istimewa</h1>
       <p class="hero__text">Temukan koleksi kebaya pilihan dengan beragam warna dan ukuran untuk melengkapi penampilanmu di setiap acara spesial.</p>
-      <a class="btn-dark shine" href="koleksi.html">Jelajah koleksi
+      <a class="btn-dark shine" href="koleksi.php">Jelajah koleksi
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a>
     </div>
   </section>
@@ -346,7 +337,7 @@ body.modal-open{overflow:hidden}
     <h2 class="gallery__title" id="galTitle">GALERI KEBAYA</h2>
     <span class="gallery__label" aria-hidden="true">Galeri Kebaya</span>
     <div class="collage" id="collage"></div>
-    <a class="btn-ghost gallery__cta shine" href="koleksi.html">Jelajahi Koleksi</a>
+    <a class="btn-ghost gallery__cta shine" href="koleksi.php">Jelajahi Koleksi</a>
   </section>
 
   <section class="testi" aria-labelledby="testiTitle">
@@ -355,27 +346,7 @@ body.modal-open{overflow:hidden}
   </section>
 </main>
 
-<footer class="footer">
- <div class="footer__inner">
-  <div>
-   <div class="logo">FAMIRA_KEBAYA</div>
-   <p class="footer__tag">Tradisi dalam setiap langkah,<br>Elegansi dalam penampilan.</p>
-   <div class="footer__social">
-    <a href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
-    <a href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3v11a3.5 3.5 0 1 1-3.5-3.5v-2.2A5.7 5.7 0 1 0 16.2 14V8.6a6.5 6.5 0 0 0 4 1.3V7.6A4.3 4.3 0 0 1 16.2 3z"/></svg></a>
-    <a href="https://wa.me/6285700751234" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.2-4A8 8 0 1 1 8 18.8z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z" fill="currentColor" stroke="none"/></svg></a>
-   </div>
-  </div>
-  <div><h3>Navigasi</h3><ul><li><a href="beranda.html">Beranda</a></li><li><a href="koleksi.html">Koleksi</a></li><li><a href="ukuran.html">Cara Sewa</a></li><li><a href="kontak.html">Kontak</a></li></ul></div>
-  <div><h3>Layanan Kami</h3><ul><li><a href="koleksi.html">Koleksi terawat</a></li><li><a href="ukuran.html">Ukuran lengkap</a></li><li><a href="ukuran.html">Proses mudah</a></li><li><a href="#informasi-kontak">Pelayanan ramah</a></li></ul></div>
-  <div class="contact"><h3>Hubungi Kami</h3><ul>
-   <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3.5 9.3 3l1.6 4-1.8 1.3a11 11 0 0 0 5.6 5.6L16 12l4 1.6-.5 2.7A2.5 2.5 0 0 1 17 18.5 14.5 14.5 0 0 1 5.5 7 2.5 2.5 0 0 1 6.6 3.5z"/></svg><a href="https://wa.me/6285700751234" target="_blank" rel="noopener noreferrer">+62 857-0075-1234</a></li>
-   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/></svg><a href="mailto:famiraaa334@gmail.com">famiraa334@gmail.com</a></li>
-   <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><a href="https://www.google.com/maps/search/?api=1&query=Jl.%20Basuki%20Rahmat%20No.%202%2C%20Batang" target="_blank" rel="noopener noreferrer">Jl. Basuki Rahmat No. 2</a></li>
-  </ul></div>
- </div>
- <div class="footer-bottom">© 2026 Famira Kebaya. Semua hak dilindungi.</div>
-</footer>
+<?php require __DIR__ . '/includes/footer.php'; ?>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
   <div class="modal__backdrop" data-close></div>
@@ -400,7 +371,7 @@ body.modal-open{overflow:hidden}
           <div class="suggest">Ukuran yang disarankan<div><button class="size size--suggest" type="button" id="mSuggest"></button></div></div>
         </div>
         <div class="meta-row">
-          <a href="ukuran.html" id="openGuide">Panduan ukuran :</a>
+          <a href="ukuran.php" id="openGuide">Panduan ukuran :</a>
           <div class="qty"><button type="button" id="qMinus" aria-label="Kurangi">&minus;</button><output id="qVal">1</output><button type="button" id="qPlus" aria-label="Tambah">+</button></div>
         </div>
         <div class="actions">
