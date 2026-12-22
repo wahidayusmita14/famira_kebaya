@@ -48,6 +48,7 @@
       <button type="submit" class="btn-login" id="btnLogin">Masuk ke Dashboard</button>
 
       <p class="message" id="message" role="status"></p>
+      <p style="text-align:center;font-size:12px"><a href="register.php" style="color:var(--maroon)">Daftar akun admin baru</a></p>
     </form>
   </main>
 
