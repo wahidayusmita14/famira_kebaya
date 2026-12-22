@@ -1,5 +1,5 @@
 <?php
-// notif.php - dipanggil otomatis oleh notif.js setiap beberapa detik selama halaman admin terbuka.
+// notif.php - dipanggil otomatis oleh app.js setiap beberapa detik selama halaman admin terbuka.
 // Hasilnya JSON: jumlah pesanan yang perlu perhatian admin + daftar pesanan terbaru.
 require "../config.php";
 require "fungsi.php";

@@ -20,75 +20,6 @@ $menu = [
 $halaman = basename($_SERVER["SCRIPT_NAME"]);
 ?>
 <!-- Tampilan layar kecil (HP/tablet): bar atas + tombol garis tiga. Desktop tidak berubah. -->
-<style>
-.bar-hp, .latar-menu { display: none; }
-
-/* bunga tanpa garis tepi, supaya ukurannya sama di semua halaman */
-.merek .ikon g, .merek .ikon circle, .bar-hp .ikon g, .bar-hp .ikon circle { stroke: none; }
-
-/* Laptop: samakan sidebar di semua halaman (transaksi.css punya ukuran sendiri) */
-@media screen and (min-width: 901px) {
-  .sidebar { line-height: normal; background: linear-gradient(#fdbcd2, #ffe5ee 42%); }
-  .sidebar .ikon { stroke-linecap: butt; stroke-linejoin: miter; }
-  .sidebar nav a { transition: none; }
-  .sidebar nav a:hover, .sidebar nav a.aktif, .sidebar nav a.aktif:hover { background: #f288b6; box-shadow: none; }
-  .sidebar .bawah { color: #d43b51; }
-  .sidebar .bawah a:not(.profil), .sidebar .bawah a:not(.profil):hover { display: inline; padding: 0; color: inherit; }
-}
-
-/* Gaya menu HP ditulis lengkap di sini supaya sama di semua halaman,
-   walaupun tiap halaman memakai file CSS yang berbeda. */
-@media screen and (max-width: 900px) {
-  body { flex-direction: column; }
-
-  /* bar atas */
-  .bar-hp { display: flex; flex: none; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 95; width: 100%; height: 56px; padding: 0 14px; background: linear-gradient(90deg, #fdbcd2, #ffe5ee); border-bottom: 1px solid #f288b6; color: #ff559e; line-height: 1.4; }
-  .bar-hp a { display: flex; align-items: center; gap: 8px; font: italic 500 16px "Poltawski Nowy", serif; }
-  .bar-hp a .ikon { width: 22px; height: 22px; }
-  .tombol-menu { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #f288b6; border-radius: 10px; background: #fff; color: #ff559e; cursor: pointer; }
-  .tombol-menu .ikon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  .tombol-menu .silang, body.menu-buka .tombol-menu .garis { display: none; }
-  body.menu-buka .tombol-menu .silang { display: inline; }
-
-  /* menu kecil yang turun di bawah bar, judul tidak diulang */
-  .sidebar { display: block; position: fixed; top: 62px; right: 10px; left: auto; z-index: 90; width: min(250px, calc(100% - 20px)); height: auto; max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; padding: 10px; background: #fff0f5; border: 1px solid #f288b6; border-radius: 14px; color: #ff559e; font: 500 13px/1.4 "Poppins", sans-serif; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .2s, transform .2s, visibility .2s; }
-  .sidebar .merek { display: none; }
-  .sidebar nav a { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 4px; padding: 8px 10px; border: 0; border-radius: 9px; box-shadow: none; }
-  .sidebar nav a .ikon { width: 17px; height: 17px; }
-  .sidebar .bawah { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 0; padding: 8px 4px 0; border-top: 1px solid #f288b6; color: #d43b51; }
-  .sidebar .bawah a.profil { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; font-size: 12px; }
-  .sidebar .bawah .avatar { width: 28px; height: 28px; font-size: 13px; }
-  .sidebar .bawah a:not(.profil) { padding: 4px; font-size: 12px; white-space: nowrap; }
-  body.menu-buka .sidebar { opacity: 1; visibility: visible; transform: none; box-shadow: 0 8px 20px rgba(120, 40, 80, .2); }
-  body.menu-buka .latar-menu { display: block; position: fixed; inset: 0; z-index: 80; background: rgba(120, 40, 80, .2); }
-
-  /* isi halaman menyesuaikan lebar layar */
-  main { width: 100%; min-width: 0; padding: 16px; }
-  main header, main .page-head, main .judul, main .sambutan { flex-wrap: wrap; }
-  .daftar, .dua, .detail-grid { grid-template-columns: minmax(0, 1fr); }
-  .dua > *, .detail-grid > * { min-width: 0; }
-  .panel { padding: 16px; }
-  .transaksi { flex-wrap: wrap; }
-
-  /* kelola user */
-  .isi .akun-admin, .isi .data { width: 100%; flex: 1 1 100%; }
-  /* profil */
-  .atas { grid-template-columns: minmax(0, 1fr); }
-  .simpan label { width: 100%; }
-}
-
-@media screen and (max-width: 560px) {
-  main .sambutan { padding: 20px; }
-  .batang, .grafik { gap: 3px; }
-  .btn-print { padding: 10px 24px !important; font-size: 18px !important; }
-  .terlaris { padding: 16px !important; }
-  .terlaris article { flex-wrap: wrap; }
-  .ringkasan-box { padding: 14px !important; }
-  .filter select { flex: 1 1 100%; }
-}
-
-@media (prefers-reduced-motion: reduce) { .sidebar { transition: none !important; } }
-</style>
 
 <div class="bar-hp">
   <a href="dashboard.php"><?= ikon("bunga") ?>FAMIRA⌢KEBAYA</a>
@@ -114,18 +45,4 @@ $halaman = basename($_SERVER["SCRIPT_NAME"]);
     <a href="logout.php">↪ Keluar</a>
   </div>
 </aside>
-<script>
-// Buka dan tutup menu di layar kecil
-(function () {
-  var tombol = document.querySelector(".tombol-menu");
-  function atur(buka) {
-    document.body.classList.toggle("menu-buka", buka);
-    tombol.setAttribute("aria-expanded", buka);
-  }
-  tombol.addEventListener("click", function () { atur(!document.body.classList.contains("menu-buka")); });
-  document.querySelector(".latar-menu").addEventListener("click", function () { atur(false); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") atur(false); });
-  window.matchMedia("(min-width: 901px)").addEventListener("change", function (m) { if (m.matches) atur(false); });
-})();
-</script>
-<script src="notif.js?v=<?= (int) @filemtime(__DIR__ . "/notif.js") ?>" defer></script>
+<script src="app.js?v=<?= (int) @filemtime(__DIR__ . "/app.js") ?>" defer></script>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="pg-auth pg-register">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,13 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 
-  <style>
-    .login-form .field + .field { margin-top: 10px; }
-    .tautan { text-align: center; font-size: 12px; color: var(--maroon-soft); }
-    .tautan a { color: var(--maroon); }
-  </style>
 </head>
 <body>
 
@@ -64,45 +59,8 @@
     </form>
   </main>
 
-  <script>
-    const form = document.getElementById("registerForm");
-    const button = document.getElementById("btnDaftar");
-    const message = document.getElementById("message");
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const data = Object.fromEntries(new FormData(form));
-
-      if (data.password !== data.konfirmasi) {
-        message.textContent = "Konfirmasi password tidak sama.";
-        return;
-      }
-
-      button.disabled = true;
-      button.textContent = "Memproses...";
-      message.textContent = "";
-      let berhasil = false;
-
-      try {
-        const response = await fetch("proses_register.php", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(data)
-        });
-        const result = await response.json();
-        message.textContent = result.message;
-        berhasil = response.ok && result.success;
-        if (berhasil) setTimeout(() => window.location.href = "login.php", 1500);
-      } catch (error) {
-        message.textContent = "Tidak bisa terhubung ke server. Coba lagi.";
-      } finally {
-        if (!berhasil) {
-          button.disabled = false;
-          button.textContent = "Daftar";
-        }
-      }
-    });
-  </script>
+  <script src="app.js?v=<?= (int) @filemtime(__DIR__ . "/app.js") ?>" defer></script>
 
 </body>
 </html>

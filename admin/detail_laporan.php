@@ -142,42 +142,13 @@ if (isset($_GET["cetak"])): ?>
 $menuAktif = "cetak_laporan.php";
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="pg-admin pg-dash pg-detlap">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Detail Laporan | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css">
-  <style>
-    .atas { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
-    .atas h1 { color:#FF559E; } .atas p { color:#EA7888; font-size:16px; }
-    .unduh { display:flex; gap:14px; }
-    .unduh a { padding:5px 30px; font:600 20px "Poppins",sans-serif; color:#fff; background:#FF559E; border-radius:15px; }
-    .filter { display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:16px 24px; background:#FED6E4; border-radius:15px; color:#FA377C; }
-    select { padding:5px 12px; font:400 14px "Poppins",sans-serif; color:#FF7F92; background:#fff; border:1px solid #FF7F92; border-radius:10px; }
-    .terapkan { display:inline-flex; align-items:center; gap:8px; padding:5px 18px; font:400 14px "Poppins",sans-serif; color:#fff; background:#FF559E; border:0; border-radius:10px; cursor:pointer; }
-    .terapkan .ikon { width:18px; height:18px; }
-    .sembunyi { display:none; }
-    .status { display:flex; justify-content:flex-end; }
-    .status select { width:185px; color:#FF559E; border-color:#FF559E; }
-    .tabel { border:1px solid #FF559E; border-radius:20px; overflow:hidden; background:#fff; overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; color:#000; }
-    th { background:#FFA8C5; color:#fff; font-weight:500; font-size:17px; padding:15px 12px; }
-    th, td { border:1px solid #FF559E; text-align:center; padding:14px 12px; }
-    tr > :first-child { border-left:0; font-weight:600; } tr > :last-child { border-right:0; }
-    thead th { border-top:0; } tbody tr:last-child td { border-bottom:0; }
-    .badge { display:inline-block; padding:6px 24px; border-radius:20px; font:600 14px "Poppins",sans-serif; }
-    .badge.lunas { background:#B8FDB3; color:#1BA532; }
-    .badge.dp { background:#FFF0A8; color:#9A7B00; }
-    .badge.belum { background:#FFC6CF; color:#C0213A; }
-    .ringkasan-box { max-width:822px; background:#FFDBEA; border:1px solid var(--garis); border-radius:20px; padding:18px 26px 26px; }
-    .ringkasan-box h3 { font:600 20px "Poppins",sans-serif; margin-bottom:12px; }
-    .angka { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); text-align:center; }
-    .angka div { padding:6px 12px; border-left:1px solid var(--pink); } .angka div:first-child { border:0; }
-    .angka span { display:block; font-size:19px; } .angka b { font:500 32px "Poppins",sans-serif; }
-    .galat { padding:10px 16px; border:1px solid var(--garis); border-radius:10px; background:#fff; color:#932E2E; }
-  </style>
+  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 </head>
 <body>
 <?php include __DIR__ . "/sidebar.php"; ?>
@@ -241,15 +212,5 @@ $menuAktif = "cetak_laporan.php";
   </section>
 </main>
 
-<script>
-// Tampilkan dropdown bulan/minggu sesuai jenis periode
-const jenis = document.getElementById("jenis");
-function atur() {
-  document.querySelectorAll("[data-untuk]").forEach(el =>
-    el.classList.toggle("sembunyi", !el.dataset.untuk.split(" ").includes(jenis.value)));
-}
-jenis.addEventListener("change", atur);
-atur();
-</script>
 </body>
 </html>
