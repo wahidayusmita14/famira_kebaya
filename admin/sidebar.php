@@ -18,6 +18,13 @@ $menu = [
     ["kelola_user.php", "user", "Kelola User"],
 ];
 $halaman = basename($_SERVER["SCRIPT_NAME"]);
+// Halaman turunan tetap menandai menu induknya
+$induk = [
+    "detail_transaksi.php" => "kelola_transaksi.php", "edit_transaksi.php" => "kelola_transaksi.php",
+    "detail_kebaya.php" => "kelola_kebaya.php", "edit_kebaya.php" => "kelola_kebaya.php", "tambah_kebaya.php" => "kelola_kebaya.php",
+    "detail_laporan.php" => "cetak_laporan.php",
+];
+$halaman = $induk[$halaman] ?? $halaman;
 ?>
 <!-- Tampilan layar kecil (HP/tablet): bar atas + tombol garis tiga. Desktop tidak berubah. -->
 
