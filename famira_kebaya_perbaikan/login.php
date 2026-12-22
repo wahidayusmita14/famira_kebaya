@@ -7,13 +7,23 @@ if($_SERVER['REQUEST_METHOD']==='POST'){ cek_csrf();
     elseif(q('SELECT 1 FROM pelanggan WHERE email=?',[$email])->fetch()) $err='Email sudah terdaftar. Silakan masuk.';
     else q('INSERT INTO pelanggan(nama_lengkap,email,no_hp,password) VALUES(?,?,?,?)',[$nama,$email,$hp,password_hash($pw,PASSWORD_DEFAULT)]);
   }
-  if(!$err){
-    $u=q('SELECT * FROM pelanggan WHERE email=?',[$email])->fetch();
-    if($u && password_verify($pw,$u['password'])){
-      session_regenerate_id(true);
-      $_SESSION['id_pelanggan']=$u['id_pelanggan']; $_SESSION['nama_pelanggan']=$u['nama_lengkap'];
-      header('Location: pelanggan_sdh_login/beranda.php'); exit;
-    }
+  if ($u && password_verify($pw, $u['password'])) {
+
+    session_regenerate_id(true);
+
+    $_SESSION['id_pelanggan'] = (int) $u['id_pelanggan'];
+    $_SESSION['user_id'] = (int) $u['id_pelanggan'];
+    $_SESSION['nama_pelanggan'] = $u['nama_lengkap'];
+    $_SESSION['nama_lengkap'] = $u['nama_lengkap'];
+    $_SESSION['email'] = $u['email'];
+    $_SESSION['role'] = 'pelanggan';
+
+    // Pastikan session tersimpan sebelum pindah halaman
+    session_write_close();
+
+    header('Location: pelanggan_sdh_login/beranda.php');
+    exit;
+}
     $err='Email atau password salah.';
   }
 } ?>
