@@ -3,14 +3,14 @@ require_once __DIR__ . '/../config.php';
 
 $pesanError = '';
 
-/* Simpan bukti pembayaran dari popup Transfer Bank */
+/* Simpan bukti pembayaran ke tabel pembayaran */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayaran'])) {
-    if (!empty($_SESSION['famira_checkout_pending']['batas_pembayaran']) &&
-        time() >= (int)$_SESSION['famira_checkout_pending']['batas_pembayaran']) {
+    $pending = $_SESSION['famira_checkout_pending'] ?? [];
+    if (empty($pending['id_pemesanan'])) {
+        $pesanError = 'Data pemesanan belum tersimpan di database. Silakan ulangi proses pemesanan.';
+    } elseif (!empty($pending['batas_pembayaran']) && time() >= (int)$pending['batas_pembayaran']) {
         $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Gagal - batas waktu pembayaran habis';
         $pesanError = 'Pembayaran gagal karena batas waktu 24 jam telah habis.';
-    } elseif (empty($_SESSION['famira_checkout_pending'])) {
-        $pesanError = 'Data pemesanan belum tersedia. Silakan lanjutkan pemesanan terlebih dahulu.';
     } elseif (empty($_FILES['bukti_pembayaran']['name']) || $_FILES['bukti_pembayaran']['error'] !== UPLOAD_ERR_OK) {
         $pesanError = 'Silakan pilih bukti pembayaran terlebih dahulu.';
     } else {
@@ -20,15 +20,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
             $pesanError = 'Bukti pembayaran harus JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB.';
         } else {
             $buktiDir = __DIR__ . '/../uploads/bukti_pembayaran/';
-            if (!is_dir($buktiDir)) mkdir($buktiDir, 0775, true);
-            $namaBukti = 'bukti_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $extBukti;
-            if (move_uploaded_file($_FILES['bukti_pembayaran']['tmp_name'], $buktiDir . $namaBukti)) {
-                $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = 'uploads/bukti_pembayaran/' . $namaBukti;
-                $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
-                header('Location: pemesanan.php?bukti=1');
-                exit;
+            if (!is_dir($buktiDir) && !mkdir($buktiDir, 0775, true) && !is_dir($buktiDir)) {
+                $pesanError = 'Folder upload bukti pembayaran tidak dapat dibuat.';
             } else {
-                $pesanError = 'Upload bukti pembayaran gagal. Periksa izin folder uploads/bukti_pembayaran.';
+                $namaBukti = 'bukti_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $extBukti;
+                $relativeBukti = 'uploads/bukti_pembayaran/' . $namaBukti;
+                if (move_uploaded_file($_FILES['bukti_pembayaran']['tmp_name'], $buktiDir . $namaBukti)) {
+                    $idPemesanan = (int)$pending['id_pemesanan'];
+                    $pilihanBayar = strtolower(trim((string)($_POST['pilihan_pembayaran'] ?? '')));
+                    $totalPesanan = (int)($pending['total'] ?? 0);
+                    $nominalDp = (int)($pending['dp'] ?? (int)ceil($totalPesanan / 2));
+                    if (!in_array($pilihanBayar, ['dp', 'lunas'], true)) {
+                        @unlink($buktiDir . $namaBukti);
+                        $pesanError = 'Pilih DP 50% atau Lunas terlebih dahulu.';
+                    } else {
+                    $jumlahBayar = $pilihanBayar === 'lunas' ? $totalPesanan : $nominalDp;
+                    $jenisPembayaran = $pilihanBayar === 'lunas' ? 'Pelunasan - Transfer Bank' : 'DP 50% - Transfer Bank';
+                    $statusPembayaran = $pilihanBayar === 'lunas' ? 'Lunas' : 'Belum Lunas';
+                    $statusPemesananBaru = $pilihanBayar === 'lunas' ? 'Lunas' : 'DP 50%';
+                    $metode = 'transfer';
+
+                    // Jika bukti pernah dikirim, perbarui baris pembayaran yang sama.
+                    $cekBayar = $conn->prepare("SELECT id_pembayaran FROM pembayaran WHERE id_pemesanan = ? ORDER BY id_pembayaran DESC LIMIT 1");
+                    if (!$cekBayar) {
+                        $pesanError = 'Gagal menyiapkan penyimpanan pembayaran: ' . $conn->error;
+                    } else {
+                        $cekBayar->bind_param('i', $idPemesanan);
+                        $cekBayar->execute();
+                        $hasilBayar = $cekBayar->get_result();
+                        $barisBayar = $hasilBayar ? $hasilBayar->fetch_assoc() : null;
+                        $cekBayar->close();
+
+                        if ($barisBayar) {
+                            $idPembayaran = (int)$barisBayar['id_pembayaran'];
+                            $stmtBayar = $conn->prepare("UPDATE pembayaran SET jenis_pembayaran = ?, metode = ?, jumlah_bayar = ?, bukti_pembayaran = ?, status_pembayaran = ? WHERE id_pembayaran = ?");
+                            if ($stmtBayar) {
+                                $stmtBayar->bind_param('ssissi', $jenisPembayaran, $metode, $jumlahBayar, $relativeBukti, $statusPembayaran, $idPembayaran);
+                                $okBayar = $stmtBayar->execute();
+                                $errBayar = $stmtBayar->error;
+                                $stmtBayar->close();
+                            } else {
+                                $okBayar = false;
+                                $errBayar = $conn->error;
+                            }
+                        } else {
+                            $stmtBayar = $conn->prepare("INSERT INTO pembayaran (id_pemesanan, jenis_pembayaran, metode, jumlah_bayar, bukti_pembayaran, status_pembayaran) VALUES (?, ?, ?, ?, ?, ?)");
+                            if ($stmtBayar) {
+                                $stmtBayar->bind_param('ississ', $idPemesanan, $jenisPembayaran, $metode, $jumlahBayar, $relativeBukti, $statusPembayaran);
+                                $okBayar = $stmtBayar->execute();
+                                $errBayar = $stmtBayar->error;
+                                $stmtBayar->close();
+                            } else {
+                                $okBayar = false;
+                                $errBayar = $conn->error;
+                            }
+                        }
+
+                        if ($okBayar) {
+                            $stmtStatus = $conn->prepare("UPDATE pemesanan SET status_pemesanan = ? WHERE id_pemesanan = ?");
+                            if ($stmtStatus) {
+                                $stmtStatus->bind_param('si', $statusPemesananBaru, $idPemesanan);
+                                $okStatus = $stmtStatus->execute();
+                                $errStatus = $stmtStatus->error;
+                                $stmtStatus->close();
+                            } else {
+                                $okStatus = false;
+                                $errStatus = $conn->error;
+                            }
+                            if ($okStatus) {
+                                $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
+                                $_SESSION['famira_checkout_pending']['pilihan_pembayaran'] = $pilihanBayar;
+                                $_SESSION['famira_checkout_pending']['jumlah_bayar'] = $jumlahBayar;
+                                $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
+                                header('Location: riwayat.php?bukti=1');
+                                exit;
+                            } else {
+                                @unlink($buktiDir . $namaBukti);
+                                $pesanError = 'Status pemesanan gagal diperbarui: ' . $errStatus;
+                            }
+                        } else {
+                            @unlink($buktiDir . $namaBukti);
+                            $pesanError = 'Bukti gagal disimpan ke database: ' . $errBayar;
+                        }
+                    }
+                    }
+                } else {
+                    $pesanError = 'Upload bukti pembayaran gagal. Periksa izin folder uploads/bukti_pembayaran.';
+                }
             }
         }
     }
@@ -55,31 +133,144 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
             if (!in_array($ext, $allowed, true) || $_FILES['foto_ktp']['size'] > 5 * 1024 * 1024) {
                 $pesanError = 'File harus JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB.';
             } else {
-                $uploadDir = __DIR__ . '/../uploads/ktp/';
-                if (!is_dir($uploadDir)) mkdir($uploadDir, 0775, true);
-                $namaFile = 'ktp_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $ext;
-                if (move_uploaded_file($_FILES['foto_ktp']['tmp_name'], $uploadDir . $namaFile)) {
-                    $_SESSION['famira_checkout_pending'] = [
-                        'items' => $items,
-                        'tanggal_mulai' => $mulai,
-                        'tanggal_selesai' => $selesai,
-                        'foto_ktp' => 'uploads/ktp/' . $namaFile,
-                        'total' => (int)($_POST['total_harga'] ?? 0),
-                        'dp' => (int)($_POST['total_dp'] ?? 0),
-                        'dibuat_pada' => date('Y-m-d H:i:s'),
-                        'batas_pembayaran' => time() + 86400,
-                        'status_pembayaran' => 'Menunggu pembayaran'
-                    ];
-                    header('Location: pemesanan.php?tersimpan=1');
-                    exit;
+                // Ambil ID pelanggan dari session login. Fallback nama hanya jika cocok tepat di database.
+                $idPelanggan = (int)(
+                    $_SESSION['id_pelanggan']
+                    ?? $_SESSION['user_id']
+                    ?? 0
+                );
+                if ($idPelanggan <= 0 && !empty($_SESSION['email'])) {
+                    $stmtUser = $conn->prepare("SELECT id_pelanggan FROM pelanggan WHERE email = ? LIMIT 1");
+                    if ($stmtUser) {
+                        $emailLogin = (string)$_SESSION['email'];
+                        $stmtUser->bind_param('s', $emailLogin);
+                        $stmtUser->execute();
+                        $userResult = $stmtUser->get_result();
+                        if ($userRow = ($userResult ? $userResult->fetch_assoc() : null)) $idPelanggan = (int)$userRow['id_pelanggan'];
+                        $stmtUser->close();
+                    }
+                }
+                if ($idPelanggan <= 0 && !empty($_SESSION['nama_pelanggan'])) {
+                    $stmtUser = $conn->prepare("SELECT id_pelanggan FROM pelanggan WHERE nama_lengkap = ? LIMIT 2");
+                    if ($stmtUser) {
+                        $namaLogin = (string)$_SESSION['nama_pelanggan'];
+                        $stmtUser->bind_param('s', $namaLogin);
+                        $stmtUser->execute();
+                        $userResult = $stmtUser->get_result();
+                        if ($userResult && $userResult->num_rows === 1 && ($userRow = $userResult->fetch_assoc())) {
+                            $idPelanggan = (int)$userRow['id_pelanggan'];
+                        }
+                        $stmtUser->close();
+                    }
+                }
+
+                if ($idPelanggan <= 0) {
+                    $pesanError = 'ID pelanggan dari sesi login belum ditemukan. Pastikan login menyimpan $_SESSION["id_pelanggan"] sesuai akun pelanggan.';
                 } else {
-                    $pesanError = 'Upload gagal. Periksa izin folder uploads/ktp.';
+                    $uploadDir = __DIR__ . '/../uploads/ktp/';
+                    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
+                        $pesanError = 'Folder upload KTP tidak dapat dibuat.';
+                    } else {
+                        $namaFile = 'ktp_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $ext;
+                        if (move_uploaded_file($_FILES['foto_ktp']['tmp_name'], $uploadDir . $namaFile)) {
+                            $relativeKtp = 'uploads/ktp/' . $namaFile;
+                            $detailSiap = [];
+                            $totalDatabase = 0;
+                            $errorItem = '';
+
+                            // Harga dan ID varian diambil dari database, bukan mempercayai harga dari browser.
+                            foreach ($items as $item) {
+                                $namaProduk = trim((string)($item['name'] ?? ''));
+                                $warna = trim((string)($item['color'] ?? ''));
+                                $ukuran = trim((string)($item['size'] ?? ''));
+                                $jumlah = (int)($item['quantity'] ?? 1);
+                                if ($namaProduk === '' || $warna === '' || $ukuran === '' || $jumlah < 1) {
+                                    $errorItem = 'Data nama, warna, ukuran, atau jumlah kebaya tidak lengkap.';
+                                    break;
+                                }
+                                $stmtVarian = $conn->prepare("SELECT v.id_varian, p.harga_sewa FROM varian_produk v INNER JOIN produk p ON p.id_produk = v.id_produk WHERE p.nama_produk = ? AND v.warna = ? AND v.ukuran = ? LIMIT 1");
+                                if (!$stmtVarian) {
+                                    $errorItem = 'Gagal memeriksa varian produk: ' . $conn->error;
+                                    break;
+                                }
+                                $stmtVarian->bind_param('sss', $namaProduk, $warna, $ukuran);
+                                $stmtVarian->execute();
+                                $varianResult = $stmtVarian->get_result();
+                                $varianRow = $varianResult ? $varianResult->fetch_assoc() : null;
+                                $stmtVarian->close();
+                                if (!$varianRow) {
+                                    $errorItem = 'Varian ' . $namaProduk . ' (' . $warna . ', ukuran ' . $ukuran . ') tidak ditemukan di database.';
+                                    break;
+                                }
+                                $hargaDb = (int)$varianRow['harga_sewa'];
+                                $subtotalDb = $hargaDb * $jumlah;
+                                $totalDatabase += $subtotalDb;
+                                $detailSiap[] = [
+                                    'id_varian' => (int)$varianRow['id_varian'],
+                                    'jumlah' => $jumlah,
+                                    'harga_sewa' => $hargaDb,
+                                    'subtotal' => $subtotalDb
+                                ];
+                            }
+
+                            if ($errorItem !== '') {
+                                @unlink($uploadDir . $namaFile);
+                                $pesanError = $errorItem;
+                            } else {
+                                $dpDatabase = (int)ceil($totalDatabase / 2);
+                                $tglPemesanan = date('Y-m-d');
+                                $statusPemesanan = 'Belum Bayar';
+                                $conn->begin_transaction();
+                                try {
+                                    $stmtOrder = $conn->prepare("INSERT INTO pemesanan (id_pelanggan, tgl_pemesanan, tgl_mulai_sewa, tgl_pengembalian, total_harga, total_dp, foto_ktp, status_pemesanan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                                    if (!$stmtOrder) throw new Exception('Gagal menyiapkan data pemesanan: ' . $conn->error);
+                                    $stmtOrder->bind_param('isssiiss', $idPelanggan, $tglPemesanan, $mulai, $selesai, $totalDatabase, $dpDatabase, $relativeKtp, $statusPemesanan);
+                                    if (!$stmtOrder->execute()) throw new Exception('Gagal menyimpan pemesanan: ' . $stmtOrder->error);
+                                    $idPemesananBaru = (int)$conn->insert_id;
+                                    $stmtOrder->close();
+
+                                    $stmtDetail = $conn->prepare("INSERT INTO detail_pemesanan (id_pemesanan, id_varian, jumlah, harga_sewa, subtotal) VALUES (?, ?, ?, ?, ?)");
+                                    if (!$stmtDetail) throw new Exception('Gagal menyiapkan detail pemesanan: ' . $conn->error);
+                                    foreach ($detailSiap as $detail) {
+                                        $idVarian = $detail['id_varian'];
+                                        $jumlahDetail = $detail['jumlah'];
+                                        $hargaDetail = $detail['harga_sewa'];
+                                        $subtotalDetail = $detail['subtotal'];
+                                        $stmtDetail->bind_param('iiiid', $idPemesananBaru, $idVarian, $jumlahDetail, $hargaDetail, $subtotalDetail);
+                                        if (!$stmtDetail->execute()) throw new Exception('Gagal menyimpan detail kebaya: ' . $stmtDetail->error);
+                                    }
+                                    $stmtDetail->close();
+                                    $conn->commit();
+
+                                    $_SESSION['famira_checkout_pending'] = [
+                                        'id_pemesanan' => $idPemesananBaru,
+                                        'items' => $items,
+                                        'tanggal_mulai' => $mulai,
+                                        'tanggal_selesai' => $selesai,
+                                        'foto_ktp' => $relativeKtp,
+                                        'total' => $totalDatabase,
+                                        'dp' => $dpDatabase,
+                                        'dibuat_pada' => date('Y-m-d H:i:s'),
+                                        'batas_pembayaran' => time() + 86400,
+                                        'status_pembayaran' => 'Menunggu pembayaran'
+                                    ];
+                                    header('Location: pemesanan.php?tersimpan=1');
+                                    exit;
+                                } catch (Throwable $e) {
+                                    $conn->rollback();
+                                    @unlink($uploadDir . $namaFile);
+                                    $pesanError = $e->getMessage();
+                                }
+                            }
+                        } else {
+                            $pesanError = 'Upload gagal. Periksa izin folder uploads/ktp.';
+                        }
+                    }
                 }
             }
         }
     }
 }
-
 $checkoutTersimpan = !empty($_GET['tersimpan']) && !empty($_SESSION['famira_checkout_pending']);
 $checkoutPending = $_SESSION['famira_checkout_pending'] ?? [];
 $batasPembayaran = (int)($checkoutPending['batas_pembayaran'] ?? 0);
@@ -134,6 +325,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 .proof-file-name{display:block;font-size:10px;color:#9b737b;margin-top:6px}
 .payment-expired{padding:13px 15px;margin:12px 0;border-radius:10px;background:#ffe4e4;border:1px solid #e5a5a5;color:#a22d3d;font-size:12px;font-weight:600;text-align:center}.proof-upload[hidden]{display:none!important}
 .payment-success{padding:10px 12px;background:#edf8ef;color:#36724b;border-radius:8px;font-size:11px;margin:12px 0}
+.pay-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.pay-type-option{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #efd6da;border-radius:9px;background:#fff;cursor:pointer;color:#80505d}.pay-type-option:has(input:checked){border-color:#bd8589;background:#fff0f2}.pay-type-option input{accent-color:#914d70}.pay-type-option strong,.pay-type-option small{display:block}.pay-type-option strong{font-size:12px}.pay-type-option small{font-size:10px;color:#a77b80;margin-top:3px}
 @media(max-width:560px){.payment-dialog,.payment-dialog.transfer-dialog{padding:20px 16px}.bank-grid{grid-template-columns:1fr}.transfer-deadline{justify-content:center}}
 
 @media(max-width:800px){.order-layout{grid-template-columns:1fr}.order-page{margin-top:24px}.form-row{grid-template-columns:1fr}.page-title{font-size:30px}}@media(max-width:480px){.order-item{grid-template-columns:68px 1fr auto}.order-item img{width:68px;height:82px}.actions{flex-wrap:wrap}.btn{flex:1;text-align:center}}
@@ -204,7 +396,13 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
   <section class="payment-dialog transfer-dialog" role="dialog" aria-modal="true" aria-labelledby="bankTransferTitle">
     <button class="payment-close" type="button" data-payment-close aria-label="Tutup">×</button>
     <h2 class="payment-heading" id="bankTransferTitle">Transfer Bank</h2>
-    <p class="payment-subtitle">Pilih salah satu rekening tujuan</p>
+    <p class="payment-subtitle">Pilih nominal pembayaran terlebih dahulu</p>
+    <div class="pay-type-grid">
+      <label class="pay-type-option"><input type="radio" name="pilihan_pembayaran_ui" value="dp" checked><span><strong>DP 50%</strong><small id="labelNominalDp">50% dari total</small></span></label>
+      <label class="pay-type-option"><input type="radio" name="pilihan_pembayaran_ui" value="lunas"><span><strong>Lunas</strong><small id="labelNominalLunas">Bayar seluruh total</small></span></label>
+    </div>
+    <div class="payment-note" id="nominalTerpilih">Nominal yang harus dibayar: DP 50%</div>
+    <p class="payment-subtitle" style="margin-top:16px">Pilih salah satu rekening tujuan</p>
     <div class="bank-grid">
       <div class="bank-card"><span class="bank-name">🏦 BCA</span><span class="bank-number">0000000000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="0000000000" aria-label="Salin nomor BCA" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
       <div class="bank-card"><span class="bank-name">🔵 DANA</span><span class="bank-number">0812 0000 0000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="081200000000" aria-label="Salin nomor DANA" title="Salin nomor DANA"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
@@ -219,6 +417,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
       <div class="payment-success">Bukti pembayaran berhasil diunggah dan menunggu verifikasi.</div>
     <?php endif; ?>
     <form class="proof-upload" id="proofUploadForm" method="post" enctype="multipart/form-data" <?php if ($pembayaranKedaluwarsa): ?>hidden<?php endif; ?>>
+      <input type="hidden" name="pilihan_pembayaran" id="pilihanPembayaranInput" value="dp">
       <label class="proof-drop" for="buktiPembayaran">Klik untuk upload bukti pembayaran
         <input type="file" id="buktiPembayaran" name="bukti_pembayaran" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
       </label>
@@ -272,6 +471,19 @@ document.querySelectorAll('[data-payment-close]').forEach(btn=>btn.addEventListe
 paymentMethodModal.addEventListener('click',e=>{if(e.target===paymentMethodModal)closePaymentModals();});
 bankTransferModal.addEventListener('click',e=>{if(e.target===bankTransferModal)closePaymentModals();});
 document.getElementById('chooseBankTransfer').addEventListener('click',()=>{paymentMethodModal.hidden=true;bankTransferModal.hidden=false;startPaymentCountdown();});
+const pendingTotal = <?= (int)($checkoutPending['total'] ?? 0) ?>;
+const pendingDp = <?= (int)($checkoutPending['dp'] ?? 0) ?>;
+const moneyPayment = n => 'Rp ' + Number(n||0).toLocaleString('id-ID');
+const paymentChoiceInput = document.getElementById('pilihanPembayaranInput');
+function updatePaymentChoice(){
+ const selected=document.querySelector('input[name="pilihan_pembayaran_ui"]:checked')?.value||'dp';
+ paymentChoiceInput.value=selected;
+ document.getElementById('nominalTerpilih').textContent='Nominal yang harus dibayar: '+(selected==='lunas'?'Lunas ':'DP 50% ')+moneyPayment(selected==='lunas'?pendingTotal:pendingDp);
+}
+document.getElementById('labelNominalDp').textContent=moneyPayment(pendingDp);
+document.getElementById('labelNominalLunas').textContent=moneyPayment(pendingTotal);
+document.querySelectorAll('input[name="pilihan_pembayaran_ui"]').forEach(r=>r.addEventListener('change',updatePaymentChoice));
+updatePaymentChoice();
 document.getElementById('chooseCash').addEventListener('click',()=>{closePaymentModals();alert('Metode bayar di tempat dipilih. Silakan konfirmasi langsung kepada pihak Famira Kebaya.');});
 document.getElementById('buktiPembayaran').addEventListener('change',e=>{document.getElementById('proofFileName').textContent=e.target.files[0]?.name||'JPG, PNG, WEBP, atau PDF (maks. 5 MB)';});
 async function copyBankNumber(button){

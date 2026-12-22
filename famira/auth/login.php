@@ -48,17 +48,23 @@ if (
 }
 
 // Membuat session pelanggan
+
+// Membuat session pelanggan
 session_regenerate_id(true);
 
 $_SESSION['user_id'] = (int) $pelanggan['id_pelanggan'];
+$_SESSION['id_pelanggan'] = (int) $pelanggan['id_pelanggan'];
+
 $_SESSION['nama_lengkap'] = $pelanggan['nama_lengkap'];
+$_SESSION['nama_pelanggan'] = $pelanggan['nama_lengkap'];
+
 $_SESSION['email'] = $pelanggan['email'];
 $_SESSION['role'] = 'pelanggan';
 
-// Mengirim respons berhasil ke halaman login
+// Mengirim respons berhasil
 respond([
     'message' => 'Login berhasil!',
-    'redirect' => 'beranda.html',
+    'redirect' => 'pelanggan_sdh_login/beranda.php',
     'user' => [
         'id_pelanggan' => (int) $pelanggan['id_pelanggan'],
         'nama_lengkap' => $pelanggan['nama_lengkap'],

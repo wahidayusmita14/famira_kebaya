@@ -74,9 +74,9 @@ if ($idPelanggan > 0) {
                 if (!isset($pesananList[$id])) {
                     $statusDb = $row['status_pemesanan'] ?? 'Belum Bayar';
                     $statusBayar = $row['status_pembayaran'] ?? '';
-                    if ($statusDb === 'Lunas' || $statusBayar === 'Lunas') {
+                    if ($statusDb === 'Lunas') {
                         $status = 'lunas';
-                    } elseif ($statusDb === 'DP 50%' || ($statusBayar !== '' && $statusBayar === 'Belum Lunas')) {
+                    } elseif ($statusDb === 'DP 50%') {
                         $status = 'dp';
                     } else {
                         $status = 'belum';
@@ -92,6 +92,7 @@ if ($idPelanggan > 0) {
                         'status' => $status,
                         'varian' => [],
                         'total' => (int)$row['total_harga'],
+                        'dibayar' => (int)($row['jumlah_bayar'] ?? 0),
                         'expiry' => ''
                     ];
                 }
@@ -684,12 +685,12 @@ body {
 
                             <div class="booking-total">
                                 <span>Sudah dibayar</span>
-                                <span><?= rupiah($p['total'] * 0.5); ?></span>
+                                <span><?= rupiah($p['dibayar']); ?></span>
                             </div>
 
                             <div class="booking-total">
                                 <span>Belum dibayar</span>
-                                <span><?= rupiah($p['total'] * 0.5); ?></span>
+                                <span><?= rupiah(max(0, $p['total'] - $p['dibayar'])); ?></span>
                             </div>
 
                         <?php endif; ?>
