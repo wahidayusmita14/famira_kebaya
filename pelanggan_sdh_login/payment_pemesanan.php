@@ -118,9 +118,18 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 .bank-logo{font-size:10px;font-weight:700;padding:3px 6px;border-radius:4px;background:#f3f1fa;color:#31538a}
 .payment-note{padding:11px 12px;border:1px solid #efd6da;border-radius:9px;background:#fff0f2;color:#9a7078;font-size:10px;line-height:1.6;margin-top:12px}
 .bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 20px}
+<<<<<<< HEAD:pelanggan_sdh_login/pelanggan_sdh_login/payment_pemesanan.php
 .bank-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #ead3d8;border-radius:9px;background:#fff;min-width:0}
 .bank-name{font-size:13px;font-weight:700;color:#34558b}
 .bank-number{font-size:10px;color:#795b61;overflow-wrap:anywhere}
+=======
+.bank-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid #ead3d8;border-radius:9px;background:#fff;min-width:0}
+.bank-name{font-size:13px;font-weight:700;color:#34558b}
+.bank-number{font-size:10px;color:#795b61;overflow-wrap:anywhere}
+.copy-bank{width:30px;height:30px;display:grid;place-items:center;border:1px solid #ead3d8;border-radius:7px;background:#fff7f8;color:#9d5969;cursor:pointer;flex-shrink:0}
+.copy-bank:hover{background:#ffe9ed;border-color:#d995a2}.copy-bank svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.copy-bank.copied{background:#edf8ef;color:#36724b;border-color:#b9ddc0}
+>>>>>>> 69367c8433ba6051c44b196f7ff8039365678bce:pelanggan_sdh_login/pemesanan.php
 .transfer-deadline{display:flex;justify-content:flex-end;align-items:center;gap:8px;color:#a46b76;font-size:10px;margin:14px 0}
 .countdown{display:flex;gap:5px}
 .countdown span{min-width:31px;padding:5px 4px;text-align:center;border-radius:5px;background:#ffe1e4;color:#8f4f5d;font-weight:600;font-size:12px}
@@ -143,7 +152,6 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
   <h1 class="page-title">Formulir Pemesanan</h1>
   <p class="page-sub">Lengkapi data sewa kebaya dengan benar, lalu cek kembali sebelum mengirim pesanan.</p>
   <?php if ($pesanError): ?><div class="notice"><?= htmlspecialchars($pesanError) ?></div><?php endif; ?>
-  <?php if ($checkoutTersimpan): ?><div class="notice success">Data pemesanan dan file KTP berhasil disimpan sementara. Tahap penyimpanan transaksi ke database perlu disambungkan ke tabel pesanan.</div><?php endif; ?>
   <form method="post" enctype="multipart/form-data" id="orderForm">
     <input type="hidden" name="items_json" id="itemsJson">
     <input type="hidden" name="total_harga" id="totalHargaInput">
@@ -180,7 +188,11 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 </main>
 
 <!-- Popup 1: Metode Pembayaran -->
+<<<<<<< HEAD:pelanggan_sdh_login/pelanggan_sdh_login/payment_pemesanan.php
 <div class="payment-modal" id="paymentMethodModal" hidden>
+=======
+<div class="payment-modal" id="paymentMethodModal" <?php if (!$checkoutTersimpan || $pembayaranKedaluwarsa): ?>hidden<?php endif; ?>>
+>>>>>>> 69367c8433ba6051c44b196f7ff8039365678bce:pelanggan_sdh_login/pemesanan.php
   <section class="payment-dialog" role="dialog" aria-modal="true" aria-labelledby="paymentMethodTitle">
     <button class="payment-close" type="button" data-payment-close aria-label="Tutup">×</button>
     <h2 class="payment-heading" id="paymentMethodTitle">Metode Pembayaran</h2>
@@ -204,10 +216,17 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
     <h2 class="payment-heading" id="bankTransferTitle">Transfer Bank</h2>
     <p class="payment-subtitle">Pilih salah satu rekening tujuan</p>
     <div class="bank-grid">
+<<<<<<< HEAD:pelanggan_sdh_login/pelanggan_sdh_login/payment_pemesanan.php
       <div class="bank-card"><span class="bank-name">🏦 BCA</span><span class="bank-number">0000000000 (CONTOH)</span></div>
       <div class="bank-card"><span class="bank-name">🔵 DANA</span><span class="bank-number">0812 0000 0000 (CONTOH)</span></div>
       <div class="bank-card"><span class="bank-name">🏦 BRI</span><span class="bank-number">1111111111 (CONTOH)</span></div>
       <div class="bank-card"><span class="bank-name">🏦 mandiri</span><span class="bank-number">2222222222 (CONTOH)</span></div>
+=======
+      <div class="bank-card"><span class="bank-name">🏦 BCA</span><span class="bank-number">0000000000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="0000000000" aria-label="Salin nomor BCA" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name">🔵 DANA</span><span class="bank-number">0812 0000 0000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="081200000000" aria-label="Salin nomor DANA" title="Salin nomor DANA"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name">🏦 BRI</span><span class="bank-number">1111111111 (CONTOH)</span><button class="copy-bank" type="button" data-copy="1111111111" aria-label="Salin nomor BRI" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name">🏦 mandiri</span><span class="bank-number">2222222222 (CONTOH)</span><button class="copy-bank" type="button" data-copy="2222222222" aria-label="Salin nomor Mandiri" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+>>>>>>> 69367c8433ba6051c44b196f7ff8039365678bce:pelanggan_sdh_login/pemesanan.php
     </div>
     <p class="payment-note">Nomor rekening di atas hanya contoh untuk tampilan tugas, bukan rekening aktif. Jangan melakukan transfer ke nomor tersebut.</p>
     <div class="transfer-deadline"><span>Selesaikan pembayaran dalam:</span><span class="countdown"><span id="countHours">23</span><span id="countMinutes">59</span><span id="countSeconds">23</span></span></div>
@@ -272,6 +291,23 @@ bankTransferModal.addEventListener('click',e=>{if(e.target===bankTransferModal)c
 document.getElementById('chooseBankTransfer').addEventListener('click',()=>{paymentMethodModal.hidden=true;bankTransferModal.hidden=false;startPaymentCountdown();});
 document.getElementById('chooseCash').addEventListener('click',()=>{closePaymentModals();alert('Metode bayar di tempat dipilih. Silakan konfirmasi langsung kepada pihak Famira Kebaya.');});
 document.getElementById('buktiPembayaran').addEventListener('change',e=>{document.getElementById('proofFileName').textContent=e.target.files[0]?.name||'JPG, PNG, WEBP, atau PDF (maks. 5 MB)';});
+<<<<<<< HEAD:pelanggan_sdh_login/pelanggan_sdh_login/payment_pemesanan.php
+=======
+async function copyBankNumber(button){
+ const value=button.dataset.copy||'';
+ try{
+   if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(value);}
+   else{
+     const temp=document.createElement('textarea');temp.value=value;temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();
+     const copied=document.execCommand('copy');temp.remove();if(!copied)throw new Error('Copy gagal');
+   }
+   const old=button.innerHTML;button.classList.add('copied');button.title='Berhasil disalin';button.setAttribute('aria-label','Berhasil disalin');
+   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+   setTimeout(()=>{button.innerHTML=old;button.classList.remove('copied');button.title='Salin nomor rekening';button.setAttribute('aria-label','Salin nomor rekening');},1400);
+ }catch(err){alert('Nomor tidak berhasil disalin. Silakan salin secara manual: '+value);}
+}
+document.querySelectorAll('.copy-bank').forEach(button=>button.addEventListener('click',()=>copyBankNumber(button)));
+>>>>>>> 69367c8433ba6051c44b196f7ff8039365678bce:pelanggan_sdh_login/pemesanan.php
 const paymentDeadline = <?= json_encode($batasPembayaran) ?>;
 const paymentExpiredOnLoad = <?= $pembayaranKedaluwarsa ? 'true' : 'false' ?>;
 let countdownTimer=null;
