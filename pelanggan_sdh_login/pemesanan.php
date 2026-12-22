@@ -27,12 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                 $relativeBukti = 'uploads/bukti_pembayaran/' . $namaBukti;
                 if (move_uploaded_file($_FILES['bukti_pembayaran']['tmp_name'], $buktiDir . $namaBukti)) {
                     $idPemesanan = (int)$pending['id_pemesanan'];
-<<<<<<< HEAD
-                    $jumlahBayar = (int)($pending['dp'] ?? 0);
-                    $jenisPembayaran = 'DP 50% - Transfer Bank';
-                    $metode = 'transfer';
-                    $statusPembayaran = 'Belum Lunas';
-=======
                     $pilihanBayar = strtolower(trim((string)($_POST['pilihan_pembayaran'] ?? '')));
                     $totalPesanan = (int)($pending['total'] ?? 0);
                     $nominalDp = (int)($pending['dp'] ?? (int)ceil($totalPesanan / 2));
@@ -45,7 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                     $statusPembayaran = $pilihanBayar === 'lunas' ? 'Lunas' : 'Belum Lunas';
                     $statusPemesananBaru = $pilihanBayar === 'lunas' ? 'Lunas' : 'DP 50%';
                     $metode = 'transfer';
->>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
 
                     // Jika bukti pernah dikirim, perbarui baris pembayaran yang sama.
                     $cekBayar = $conn->prepare("SELECT id_pembayaran FROM pembayaran WHERE id_pemesanan = ? ORDER BY id_pembayaran DESC LIMIT 1");
@@ -84,43 +77,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                         }
 
                         if ($okBayar) {
-<<<<<<< HEAD
                             $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
                             $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
                             header('Location: pemesanan.php?bukti=1');
                             exit;
-=======
-                            $stmtStatus = $conn->prepare("UPDATE pemesanan SET status_pemesanan = ? WHERE id_pemesanan = ?");
-                            if ($stmtStatus) {
-                                $stmtStatus->bind_param('si', $statusPemesananBaru, $idPemesanan);
-                                $okStatus = $stmtStatus->execute();
-                                $errStatus = $stmtStatus->error;
-                                $stmtStatus->close();
-                            } else {
-                                $okStatus = false;
-                                $errStatus = $conn->error;
-                            }
-                            if ($okStatus) {
-                                $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
-                                $_SESSION['famira_checkout_pending']['pilihan_pembayaran'] = $pilihanBayar;
-                                $_SESSION['famira_checkout_pending']['jumlah_bayar'] = $jumlahBayar;
-                                $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
-                                header('Location: riwayat.php?bukti=1');
-                                exit;
-                            } else {
-                                @unlink($buktiDir . $namaBukti);
-                                $pesanError = 'Status pemesanan gagal diperbarui: ' . $errStatus;
-                            }
->>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                         } else {
                             @unlink($buktiDir . $namaBukti);
                             $pesanError = 'Bukti gagal disimpan ke database: ' . $errBayar;
                         }
                     }
-<<<<<<< HEAD
-=======
                     }
->>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                 } else {
                     $pesanError = 'Upload bukti pembayaran gagal. Periksa izin folder uploads/bukti_pembayaran.';
                 }
@@ -151,15 +117,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
                 $pesanError = 'File harus JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB.';
             } else {
                 // Ambil ID pelanggan dari session login. Fallback nama hanya jika cocok tepat di database.
-<<<<<<< HEAD
-                $idPelanggan = (int)($_SESSION['id_pelanggan'] ?? 0);
-=======
                 $idPelanggan = (int)(
                     $_SESSION['id_pelanggan']
                     ?? $_SESSION['user_id']
                     ?? 0
                 );
->>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                 if ($idPelanggan <= 0 && !empty($_SESSION['email'])) {
                     $stmtUser = $conn->prepare("SELECT id_pelanggan FROM pelanggan WHERE email = ? LIMIT 1");
                     if ($stmtUser) {
