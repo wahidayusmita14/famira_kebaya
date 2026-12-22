@@ -33,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $pesan = "Akun sendiri tidak bisa dihapus.";
             } else {
                 // SOFT DELETE: hanya diberi tanda deleted_at, barisnya tetap ada di database
-                $q = $conn->prepare("UPDATE admin SET deleted_at = NOW() WHERE id_admin = ? AND deleted_at IS NULL");
+                $q = $conn->prepare("UPDATE admin SET deleted_at = NOW() WHERE id_admin = ? AND deleted_at IS NULL AND REPLACE(REPLACE(LOWER(role), '_', ''), ' ', '') <> 'superadmin'");
                 $q->bind_param("i", $id);
                 $q->execute();
                 $pesan = "Admin dihapus.";
@@ -63,7 +63,7 @@ unset($_SESSION["pesan"]);
 $cari = trim($_GET["q"] ?? "");
 $pelanggan = baris($conn, "SELECT id_pelanggan, nama_lengkap, email, no_hp, alamat, berat_badan, tinggi_badan, rekomendasi_ukuran FROM pelanggan WHERE deleted_at IS NULL AND nama_lengkap LIKE ? ORDER BY id_pelanggan", "s", "%" . addcslashes($cari, "%_\\") . "%");
 
-$daftarAdmin = $isSuper ? $conn->query("SELECT id_admin, username, no_hp, role FROM admin WHERE deleted_at IS NULL ORDER BY id_admin")->fetch_all(MYSQLI_ASSOC) : [];
+$daftarAdmin = $isSuper ? $conn->query("SELECT id_admin, username, no_hp, role FROM admin WHERE deleted_at IS NULL AND REPLACE(REPLACE(LOWER(role), '_', ''), ' ', '') <> 'superadmin' ORDER BY id_admin")->fetch_all(MYSQLI_ASSOC) : [];
 
 // 50.00 -> "50 kg"; kosong -> "-"
 function angka($nilai, $satuan) {
@@ -155,6 +155,8 @@ function gambar($n) {
     .kartu-admin .bulat { width:60px; height:60px; align-self:center; }
     .kartu-admin .aksi { margin-top:10px; }
     .kartu-admin .btn { padding:2px 10px; color:#fff; }
+    .kartu-admin .aksi button.btn { background:var(--pink); border:0; border-radius:15px; }
+    .kartu-admin .aksi .ikon { width:20px; height:20px; }
   </style>
 </head>
 <body>
@@ -171,20 +173,21 @@ function gambar($n) {
     <?php if ($isSuper): ?>
     <section class="kotak akun-admin">
       <h3>User Admin</h3>
-      <?php foreach ($daftarAdmin as $a): $ida = (int) $a["id_admin"]; ?>
+      <?php foreach ($daftarAdmin as $a):
+        $ida = (int) $a["id_admin"];
+        $roleLabel = str_replace(["_", " "], "", strtolower($a["role"])) === "superadmin" ? "Super Admin" : "Admin";
+      ?>
         <article class="kartu-admin">
           <div class="bulat"><?= ikon("user") ?></div>
           <div>
             <p>Id : <b><?= sprintf("FMR%03d", $ida) ?></b></p>
             <p>Username : <?= e($a["username"]) ?></p>
-            <?php if ((int) ($_GET["akun"] ?? 0) === $ida): ?>
-              <p>No. HP : <?= e($a["no_hp"]) ?></p>
-              <p>Role : <?= e($a["role"]) ?></p>
-            <?php endif ?>
             <div class="aksi">
-              <a class="btn" href="?akun=<?= $ida ?>" title="Detail"><?= gambar("lihat") ?></a>
+              <button type="button" class="btn" title="Detail" aria-label="Lihat data admin <?= e($a["username"]) ?>" data-detail-admin
+                data-id="<?= sprintf("FMR%03d", $ida) ?>" data-username="<?= e($a["username"]) ?>"
+                data-hp="<?= e($a["no_hp"] ?: "-") ?>" data-role="<?= e($roleLabel) ?>"><?= gambar("lihat") ?></button>
               <?php if ($ida !== (int) $admin["id_admin"]): ?>
-                <button type="button" class="btn" title="Hapus" aria-label="Hapus admin" data-hapus data-aksi="hapus_admin" data-id="<?= $ida ?>"><?= gambar("hapus") ?></button>
+                <button type="button" class="btn" title="Hapus" aria-label="Hapus admin <?= e($a["username"]) ?>" data-hapus data-aksi="hapus_admin" data-id="<?= $ida ?>"><?= gambar("hapus") ?></button>
               <?php endif ?>
             </div>
           </div>
@@ -282,9 +285,32 @@ function gambar($n) {
   </div>
 </dialog>
 
+<!-- Pop-up Detail Admin -->
+<dialog id="dlgAdmin" class="dlg-detail" aria-labelledby="judulAdmin">
+  <div class="dd-kepala">
+    <strong><?= ikon("user") ?><span id="judulAdmin">Detail Admin</span></strong>
+    <button type="button" class="dd-tutup" aria-label="Tutup" data-tutup>×</button>
+  </div>
+  <div class="dd-isi">
+    <div class="dd-kiri">
+      <div class="dd-avatar"><?= ikon("user") ?></div>
+      <h3 id="aUsernameJudul"></h3>
+      <span class="dd-badge"><?= ikon("user") ?><span id="aRoleBadge"></span></span>
+    </div>
+    <div class="dd-kanan">
+      <div class="dd-baris"><span class="lb"><?= ikonDetail("id") ?>ID</span><b class="titik">:</b><span id="aId"></span></div>
+      <div class="dd-baris"><span class="lb"><?= ikon("user") ?>Username</span><b class="titik">:</b><span id="aUsername"></span></div>
+      <div class="dd-baris"><span class="lb"><?= ikonDetail("hp") ?>No. Hp</span><b class="titik">:</b><span id="aHp"></span></div>
+      <div class="dd-baris"><span class="lb"><?= ikonDetail("kunci") ?>Password</span><b class="titik">:</b><span>••••••••</span></div>
+      <div class="dd-baris"><span class="lb"><?= ikon("baju") ?>Role</span><b class="titik">:</b><span id="aRole"></span></div>
+    </div>
+  </div>
+</dialog>
+
 <script>
 const dlgHapus = document.getElementById("dlgHapus");
 const dlgDetail = document.getElementById("dlgDetail");
+const dlgAdmin = document.getElementById("dlgAdmin");
 
 // Tombol hapus: isi id dan jenis aksi, lalu tampilkan pop-up konfirmasi
 document.querySelectorAll("[data-hapus]").forEach(tombol => tombol.addEventListener("click", () => {
@@ -300,9 +326,21 @@ document.querySelectorAll("[data-detail]").forEach(tombol => tombol.addEventList
   dlgDetail.showModal();
 }));
 
+// Tombol lihat admin: isi pop-up dari data pada tombol (textContent agar aman)
+document.querySelectorAll("[data-detail-admin]").forEach(tombol => tombol.addEventListener("click", () => {
+  const d = tombol.dataset;
+  document.getElementById("aId").textContent = d.id;
+  document.getElementById("aUsername").textContent = d.username;
+  document.getElementById("aUsernameJudul").textContent = d.username;
+  document.getElementById("aHp").textContent = d.hp;
+  document.getElementById("aRole").textContent = d.role;
+  document.getElementById("aRoleBadge").textContent = d.role;
+  dlgAdmin.showModal();
+}));
+
 // Tombol tutup, Esc, dan klik area gelap menutup pop-up
 document.querySelectorAll("[data-tutup]").forEach(t => t.addEventListener("click", () => t.closest("dialog").close()));
-[dlgHapus, dlgDetail].forEach(d => d.addEventListener("click", ev => { if (ev.target === d) d.close(); }));
+[dlgHapus, dlgDetail, dlgAdmin].forEach(d => d.addEventListener("click", ev => { if (ev.target === d) d.close(); }));
 </script>
 </body>
 </html>

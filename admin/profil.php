@@ -99,7 +99,7 @@ unset($_SESSION["pesan"], $_SESSION["sukses"]);
     <section class="kotak info">
       <h3><?= ikon("user") ?> Informasi Akun</h3>
       <div class="foto-admin"><?= ikon("user") ?></div>
-      <strong><?= e(ucfirst($admin["role"])) ?></strong><br>
+      <strong><?= str_replace(["_", " "], "", strtolower($admin["role"])) === "superadmin" ? "Super Admin" : "Admin" ?></strong><br>
       <span class="aktif-badge">● Aktif</span>
       <dl>
         <dt>Id Admin</dt><dd><?= sprintf("FMR%03d", $admin["id_admin"]) ?></dd>
