@@ -303,7 +303,7 @@ foreach ($daftar_nota as $n) {
           </button>
           <a class="akun" href="profil.php">
             <b class="avatar">A</b>
-            <div>Admin<small>Administrator</small></div>
+            <div><?= e($_SESSION["admin"] ?? "Admin") ?><small>Administrator</small></div>
           </a>
         </div>
       </header>
