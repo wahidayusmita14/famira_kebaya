@@ -27,10 +27,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                 $relativeBukti = 'uploads/bukti_pembayaran/' . $namaBukti;
                 if (move_uploaded_file($_FILES['bukti_pembayaran']['tmp_name'], $buktiDir . $namaBukti)) {
                     $idPemesanan = (int)$pending['id_pemesanan'];
+<<<<<<< HEAD
                     $jumlahBayar = (int)($pending['dp'] ?? 0);
                     $jenisPembayaran = 'DP 50% - Transfer Bank';
                     $metode = 'transfer';
                     $statusPembayaran = 'Belum Lunas';
+=======
+                    $pilihanBayar = strtolower(trim((string)($_POST['pilihan_pembayaran'] ?? '')));
+                    $totalPesanan = (int)($pending['total'] ?? 0);
+                    $nominalDp = (int)($pending['dp'] ?? (int)ceil($totalPesanan / 2));
+                    if (!in_array($pilihanBayar, ['dp', 'lunas'], true)) {
+                        @unlink($buktiDir . $namaBukti);
+                        $pesanError = 'Pilih DP 50% atau Lunas terlebih dahulu.';
+                    } else {
+                    $jumlahBayar = $pilihanBayar === 'lunas' ? $totalPesanan : $nominalDp;
+                    $jenisPembayaran = $pilihanBayar === 'lunas' ? 'Pelunasan - Transfer Bank' : 'DP 50% - Transfer Bank';
+                    $statusPembayaran = $pilihanBayar === 'lunas' ? 'Lunas' : 'Belum Lunas';
+                    $statusPemesananBaru = $pilihanBayar === 'lunas' ? 'Lunas' : 'DP 50%';
+                    $metode = 'transfer';
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
 
                     // Jika bukti pernah dikirim, perbarui baris pembayaran yang sama.
                     $cekBayar = $conn->prepare("SELECT id_pembayaran FROM pembayaran WHERE id_pemesanan = ? ORDER BY id_pembayaran DESC LIMIT 1");
@@ -69,15 +84,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                         }
 
                         if ($okBayar) {
+<<<<<<< HEAD
                             $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
                             $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
                             header('Location: pemesanan.php?bukti=1');
                             exit;
+=======
+                            $stmtStatus = $conn->prepare("UPDATE pemesanan SET status_pemesanan = ? WHERE id_pemesanan = ?");
+                            if ($stmtStatus) {
+                                $stmtStatus->bind_param('si', $statusPemesananBaru, $idPemesanan);
+                                $okStatus = $stmtStatus->execute();
+                                $errStatus = $stmtStatus->error;
+                                $stmtStatus->close();
+                            } else {
+                                $okStatus = false;
+                                $errStatus = $conn->error;
+                            }
+                            if ($okStatus) {
+                                $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
+                                $_SESSION['famira_checkout_pending']['pilihan_pembayaran'] = $pilihanBayar;
+                                $_SESSION['famira_checkout_pending']['jumlah_bayar'] = $jumlahBayar;
+                                $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
+                                header('Location: riwayat.php?bukti=1');
+                                exit;
+                            } else {
+                                @unlink($buktiDir . $namaBukti);
+                                $pesanError = 'Status pemesanan gagal diperbarui: ' . $errStatus;
+                            }
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                         } else {
                             @unlink($buktiDir . $namaBukti);
                             $pesanError = 'Bukti gagal disimpan ke database: ' . $errBayar;
                         }
                     }
+<<<<<<< HEAD
+=======
+                    }
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                 } else {
                     $pesanError = 'Upload bukti pembayaran gagal. Periksa izin folder uploads/bukti_pembayaran.';
                 }
@@ -108,7 +151,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
                 $pesanError = 'File harus JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB.';
             } else {
                 // Ambil ID pelanggan dari session login. Fallback nama hanya jika cocok tepat di database.
+<<<<<<< HEAD
                 $idPelanggan = (int)($_SESSION['id_pelanggan'] ?? 0);
+=======
+                $idPelanggan = (int)(
+                    $_SESSION['id_pelanggan']
+                    ?? $_SESSION['user_id']
+                    ?? 0
+                );
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                 if ($idPelanggan <= 0 && !empty($_SESSION['email'])) {
                     $stmtUser = $conn->prepare("SELECT id_pelanggan FROM pelanggan WHERE email = ? LIMIT 1");
                     if ($stmtUser) {
@@ -295,6 +346,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 .proof-file-name{display:block;font-size:10px;color:#9b737b;margin-top:6px}
 .payment-expired{padding:13px 15px;margin:12px 0;border-radius:10px;background:#ffe4e4;border:1px solid #e5a5a5;color:#a22d3d;font-size:12px;font-weight:600;text-align:center}.proof-upload[hidden]{display:none!important}
 .payment-success{padding:10px 12px;background:#edf8ef;color:#36724b;border-radius:8px;font-size:11px;margin:12px 0}
+.pay-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.pay-type-option{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #efd6da;border-radius:9px;background:#fff;cursor:pointer;color:#80505d}.pay-type-option:has(input:checked){border-color:#bd8589;background:#fff0f2}.pay-type-option input{accent-color:#914d70}.pay-type-option strong,.pay-type-option small{display:block}.pay-type-option strong{font-size:12px}.pay-type-option small{font-size:10px;color:#a77b80;margin-top:3px}
 @media(max-width:560px){.payment-dialog,.payment-dialog.transfer-dialog{padding:20px 16px}.bank-grid{grid-template-columns:1fr}.transfer-deadline{justify-content:center}}
 
 @media(max-width:800px){.order-layout{grid-template-columns:1fr}.order-page{margin-top:24px}.form-row{grid-template-columns:1fr}.page-title{font-size:30px}}@media(max-width:480px){.order-item{grid-template-columns:68px 1fr auto}.order-item img{width:68px;height:82px}.actions{flex-wrap:wrap}.btn{flex:1;text-align:center}}
@@ -365,7 +417,13 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
   <section class="payment-dialog transfer-dialog" role="dialog" aria-modal="true" aria-labelledby="bankTransferTitle">
     <button class="payment-close" type="button" data-payment-close aria-label="Tutup">×</button>
     <h2 class="payment-heading" id="bankTransferTitle">Transfer Bank</h2>
-    <p class="payment-subtitle">Pilih salah satu rekening tujuan</p>
+    <p class="payment-subtitle">Pilih nominal pembayaran terlebih dahulu</p>
+    <div class="pay-type-grid">
+      <label class="pay-type-option"><input type="radio" name="pilihan_pembayaran_ui" value="dp" checked><span><strong>DP 50%</strong><small id="labelNominalDp">50% dari total</small></span></label>
+      <label class="pay-type-option"><input type="radio" name="pilihan_pembayaran_ui" value="lunas"><span><strong>Lunas</strong><small id="labelNominalLunas">Bayar seluruh total</small></span></label>
+    </div>
+    <div class="payment-note" id="nominalTerpilih">Nominal yang harus dibayar: DP 50%</div>
+    <p class="payment-subtitle" style="margin-top:16px">Pilih salah satu rekening tujuan</p>
     <div class="bank-grid">
       <div class="bank-card"><span class="bank-name">🏦 BCA</span><span class="bank-number">0000000000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="0000000000" aria-label="Salin nomor BCA" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
       <div class="bank-card"><span class="bank-name">🔵 DANA</span><span class="bank-number">0812 0000 0000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="081200000000" aria-label="Salin nomor DANA" title="Salin nomor DANA"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
@@ -380,6 +438,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
       <div class="payment-success">Bukti pembayaran berhasil diunggah dan menunggu verifikasi.</div>
     <?php endif; ?>
     <form class="proof-upload" id="proofUploadForm" method="post" enctype="multipart/form-data" <?php if ($pembayaranKedaluwarsa): ?>hidden<?php endif; ?>>
+      <input type="hidden" name="pilihan_pembayaran" id="pilihanPembayaranInput" value="dp">
       <label class="proof-drop" for="buktiPembayaran">Klik untuk upload bukti pembayaran
         <input type="file" id="buktiPembayaran" name="bukti_pembayaran" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
       </label>
@@ -433,6 +492,19 @@ document.querySelectorAll('[data-payment-close]').forEach(btn=>btn.addEventListe
 paymentMethodModal.addEventListener('click',e=>{if(e.target===paymentMethodModal)closePaymentModals();});
 bankTransferModal.addEventListener('click',e=>{if(e.target===bankTransferModal)closePaymentModals();});
 document.getElementById('chooseBankTransfer').addEventListener('click',()=>{paymentMethodModal.hidden=true;bankTransferModal.hidden=false;startPaymentCountdown();});
+const pendingTotal = <?= (int)($checkoutPending['total'] ?? 0) ?>;
+const pendingDp = <?= (int)($checkoutPending['dp'] ?? 0) ?>;
+const moneyPayment = n => 'Rp ' + Number(n||0).toLocaleString('id-ID');
+const paymentChoiceInput = document.getElementById('pilihanPembayaranInput');
+function updatePaymentChoice(){
+ const selected=document.querySelector('input[name="pilihan_pembayaran_ui"]:checked')?.value||'dp';
+ paymentChoiceInput.value=selected;
+ document.getElementById('nominalTerpilih').textContent='Nominal yang harus dibayar: '+(selected==='lunas'?'Lunas ':'DP 50% ')+moneyPayment(selected==='lunas'?pendingTotal:pendingDp);
+}
+document.getElementById('labelNominalDp').textContent=moneyPayment(pendingDp);
+document.getElementById('labelNominalLunas').textContent=moneyPayment(pendingTotal);
+document.querySelectorAll('input[name="pilihan_pembayaran_ui"]').forEach(r=>r.addEventListener('change',updatePaymentChoice));
+updatePaymentChoice();
 document.getElementById('chooseCash').addEventListener('click',()=>{closePaymentModals();alert('Metode bayar di tempat dipilih. Silakan konfirmasi langsung kepada pihak Famira Kebaya.');});
 document.getElementById('buktiPembayaran').addEventListener('change',e=>{document.getElementById('proofFileName').textContent=e.target.files[0]?.name||'JPG, PNG, WEBP, atau PDF (maks. 5 MB)';});
 async function copyBankNumber(button){

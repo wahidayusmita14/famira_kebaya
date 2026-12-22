@@ -3,6 +3,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+<<<<<<< HEAD
 
 date_default_timezone_set('Asia/Jakarta');
 
@@ -99,6 +100,122 @@ $pesananList = $_SESSION['riwayat_pesanan_demo'];
 function rupiah($angka) {
     return 'Rp ' . number_format($angka, 0, ',', '.');
 }
+=======
+date_default_timezone_set('Asia/Jakarta');
+require_once __DIR__ . '/../config.php';
+
+function rupiah($angka) {
+    return 'Rp ' . number_format((float)$angka, 0, ',', '.');
+}
+
+/* Ambil ID pelanggan yang sedang login */
+$idPelanggan = (int)($_SESSION['id_pelanggan'] ?? 0);
+if ($idPelanggan <= 0 && !empty($_SESSION['email'])) {
+    $stmtUser = $conn->prepare("SELECT id_pelanggan FROM pelanggan WHERE email = ? LIMIT 1");
+    if ($stmtUser) {
+        $emailLogin = (string)$_SESSION['email'];
+        $stmtUser->bind_param('s', $emailLogin);
+        $stmtUser->execute();
+        $userRow = $stmtUser->get_result()->fetch_assoc();
+        if ($userRow) $idPelanggan = (int)$userRow['id_pelanggan'];
+        $stmtUser->close();
+    }
+}
+if ($idPelanggan <= 0 && !empty($_SESSION['nama_pelanggan'])) {
+    $stmtUser = $conn->prepare("SELECT id_pelanggan FROM pelanggan WHERE nama_lengkap = ? LIMIT 2");
+    if ($stmtUser) {
+        $namaLogin = (string)$_SESSION['nama_pelanggan'];
+        $stmtUser->bind_param('s', $namaLogin);
+        $stmtUser->execute();
+        $resUser = $stmtUser->get_result();
+        if ($resUser && $resUser->num_rows === 1 && ($userRow = $resUser->fetch_assoc())) {
+            $idPelanggan = (int)$userRow['id_pelanggan'];
+        }
+        $stmtUser->close();
+    }
+}
+
+$pesananList = [];
+$errorRiwayat = '';
+
+if ($idPelanggan > 0) {
+    $sqlRiwayat = "
+        SELECT
+            p.id_pemesanan, p.tgl_mulai_sewa, p.tgl_pengembalian,
+            p.total_harga, p.total_dp, p.status_pemesanan,
+            d.jumlah, d.harga_sewa, d.subtotal,
+            pr.nama_produk, pr.gambar,
+            v.warna, v.ukuran,
+            pay.status_pembayaran, pay.jumlah_bayar
+        FROM pemesanan p
+        LEFT JOIN detail_pemesanan d ON d.id_pemesanan = p.id_pemesanan
+        LEFT JOIN varian_produk v ON v.id_varian = d.id_varian
+        LEFT JOIN produk pr ON pr.id_produk = v.id_produk
+        LEFT JOIN (
+            SELECT pb1.*
+            FROM pembayaran pb1
+            INNER JOIN (
+                SELECT id_pemesanan, MAX(id_pembayaran) AS max_id
+                FROM pembayaran GROUP BY id_pemesanan
+            ) pb2 ON pb2.max_id = pb1.id_pembayaran
+        ) pay ON pay.id_pemesanan = p.id_pemesanan
+        WHERE p.id_pelanggan = ?
+        ORDER BY p.id_pemesanan DESC
+    ";
+    $stmtRiwayat = $conn->prepare($sqlRiwayat);
+    if ($stmtRiwayat) {
+        $stmtRiwayat->bind_param('i', $idPelanggan);
+        if ($stmtRiwayat->execute()) {
+            $hasil = $stmtRiwayat->get_result();
+            while ($row = $hasil->fetch_assoc()) {
+                $id = (int)$row['id_pemesanan'];
+                if (!isset($pesananList[$id])) {
+                    $statusDb = $row['status_pemesanan'] ?? 'Belum Bayar';
+                    $statusBayar = $row['status_pembayaran'] ?? '';
+                    if ($statusDb === 'Lunas') {
+                        $status = 'lunas';
+                    } elseif ($statusDb === 'DP 50%') {
+                        $status = 'dp';
+                    } else {
+                        $status = 'belum';
+                    }
+                    $mulai = !empty($row['tgl_mulai_sewa']) ? date('d M Y', strtotime($row['tgl_mulai_sewa'])) : '-';
+                    $akhir = !empty($row['tgl_pengembalian']) ? date('d M Y', strtotime($row['tgl_pengembalian'])) : '-';
+                    $pesananList[$id] = [
+                        'id' => 'FMR-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT),
+                        'id_db' => $id,
+                        'nama' => $row['nama_produk'] ?: 'Detail produk tidak tersedia',
+                        'tanggal' => $mulai . ' - ' . $akhir,
+                        'pengembalian' => $akhir,
+                        'status' => $status,
+                        'varian' => [],
+                        'total' => (int)$row['total_harga'],
+                        'dibayar' => (int)($row['jumlah_bayar'] ?? 0),
+                        'expiry' => ''
+                    ];
+                }
+                if (!empty($row['nama_produk'])) {
+                    $pesananList[$id]['varian'][] = [
+                        'nama' => $row['warna'] ?? '-',
+                        'ukuran' => $row['ukuran'] ?? '-',
+                        'jumlah' => (int)$row['jumlah'],
+                        'harga' => (int)$row['subtotal']
+                    ];
+                    if (count($pesananList[$id]['varian']) === 1 && !empty($row['gambar'])) {
+                        $pesananList[$id]['gambar'] = $row['gambar'];
+                    }
+                }
+            }
+        } else {
+            $errorRiwayat = 'Data riwayat gagal dibaca: ' . $stmtRiwayat->error;
+        }
+        $stmtRiwayat->close();
+    } else {
+        $errorRiwayat = 'Query riwayat gagal disiapkan: ' . $conn->error;
+    }
+}
+$pesananList = array_values($pesananList);
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
 ?>
 
 <!DOCTYPE html>
@@ -563,6 +680,15 @@ body {
         <!-- DAFTAR BOOKING -->
         <section id="booking-list">
 
+<<<<<<< HEAD
+=======
+            <?php if ($errorRiwayat !== ''): ?>
+                <div class="empty-state show"><?= htmlspecialchars($errorRiwayat); ?></div>
+            <?php elseif (!$pesananList): ?>
+                <div class="empty-state show">Belum ada riwayat pemesanan.</div>
+            <?php endif; ?>
+
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
             <?php foreach ($pesananList as $p): ?>
 
             <article class="booking-card"
@@ -596,8 +722,13 @@ body {
 
                 <div class="booking-content">
 
+<<<<<<< HEAD
                     <img src="kebaya.png"
                          alt="Kebaya Jagan"
+=======
+                    <img src="<?= htmlspecialchars(!empty($p['gambar']) ? '../' . ltrim($p['gambar'], '/') : 'kebaya.png'); ?>"
+                         alt="<?= htmlspecialchars($p['nama']); ?>"
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                          class="booking-photo">
 
                     <div class="booking-info">
@@ -661,12 +792,20 @@ body {
 
                             <div class="booking-total">
                                 <span>Sudah dibayar</span>
+<<<<<<< HEAD
                                 <span><?= rupiah($p['total'] * 0.5); ?></span>
+=======
+                                <span><?= rupiah($p['dibayar']); ?></span>
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                             </div>
 
                             <div class="booking-total">
                                 <span>Belum dibayar</span>
+<<<<<<< HEAD
                                 <span><?= rupiah($p['total'] * 0.5); ?></span>
+=======
+                                <span><?= rupiah(max(0, $p['total'] - $p['dibayar'])); ?></span>
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                             </div>
 
                         <?php endif; ?>
@@ -678,13 +817,21 @@ body {
 
                     <div class="booking-actions">
 
+<<<<<<< HEAD
                         <a href="detail_pesanan.php?id=<?= urlencode($p['id']); ?>">
+=======
+                        <a href="detail_pesanan.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>">
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                             Lihat Detail
                         </a>
 
                         <?php if ($p['status'] === 'dp'): ?>
 
+<<<<<<< HEAD
                             <a href="pembayaran.php?id=<?= urlencode($p['id']); ?>">
+=======
+                            <a href="pembayaran.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>">
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                                 Bukti Transaksi
                             </a>
 
@@ -692,7 +839,11 @@ body {
 
                         <?php if ($p['status'] === 'lunas'): ?>
 
+<<<<<<< HEAD
                             <a href="nota.php?id=<?= urlencode($p['id']); ?>">
+=======
+                            <a href="nota.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>">
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                                 Cetak Nota
                             </a>
 
@@ -702,14 +853,22 @@ body {
 
                     <?php if ($p['status'] === 'belum'): ?>
 
+<<<<<<< HEAD
                         <a href="pembayaran.php?id=<?= urlencode($p['id']); ?>"
+=======
+                        <a href="pembayaran.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>"
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                            class="payment-main">
                             Lakukan Pembayaran
                         </a>
 
                     <?php elseif ($p['status'] === 'dp'): ?>
 
+<<<<<<< HEAD
                         <a href="pembayaran.php?id=<?= urlencode($p['id']); ?>"
+=======
+                        <a href="pembayaran.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>"
+>>>>>>> 91196352371c3deee8397c5bb172c95e442644b9
                            class="payment-main">
                             Lunasi Pembayaran
                         </a>

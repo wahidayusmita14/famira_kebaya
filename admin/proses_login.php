@@ -26,7 +26,7 @@ try {
     require_once __DIR__ . "/soft_delete.php";
     pastikan_kolom_soft_delete($conn);
 
-    $stmt = $conn->prepare("SELECT username, password FROM admin WHERE username = ? AND deleted_at IS NULL LIMIT 1");
+    $stmt = $conn->prepare("SELECT id_admin, username, password FROM admin WHERE username = ? AND deleted_at IS NULL LIMIT 1");
     $stmt->bind_param("s", $username);
     $stmt->execute();
     $admin = $stmt->get_result()->fetch_assoc();
@@ -40,5 +40,6 @@ if (!$admin || !password_verify($password, $admin["password"])) {
 
 session_regenerate_id(true);
 $_SESSION["admin"] = $admin["username"];
+$_SESSION["id_admin"] = (int) $admin["id_admin"];
 
 balas(200, ["success" => true, "redirect" => "dashboard.php"]);

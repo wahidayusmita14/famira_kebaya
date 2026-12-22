@@ -1,6 +1,6 @@
 /* notif.js - notifikasi pesanan untuk admin (dipasang lewat sidebar.php, jadi aktif di semua halaman admin).
  * - Mengecek notif.php tiap 20 detik.
- * - Lonceng di pojok kanan atas (halaman transaksi): angka merah + daftar pesanan yang perlu ditindaklanjuti.
+ * - Lonceng di pojok kanan atas (semua halaman admin): angka merah + daftar pesanan yang perlu ditindaklanjuti.
  * - Pesanan baru / pembayaran masuk -> kotak pemberitahuan di layar + bunyi + notifikasi sistem (laptop & HP).
  * - Angka di menu Kelola Transaksi & Kelola Kebaya = jumlah pesanan menunggu verifikasi.
  * Catatan: notifikasi sistem butuh HTTPS (atau localhost) dan izin dari browser. Halaman admin harus masih terbuka (boleh di tab lain). */
@@ -42,6 +42,13 @@
     ".notif-toast span{display:block;color:#555;font-size:13px;line-height:1.4}" +
     ".notif-aktif{position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;align-items:center;gap:8px;padding:9px 14px;background:#ff7fb1;color:#fff;border:0;border-radius:22px;box-shadow:0 4px 12px rgba(255,127,177,.5);font:500 13px Poppins,sans-serif;cursor:pointer}" +
     ".notif-aktif i{font-style:normal;opacity:.8;padding-left:6px;border-left:1px solid rgba(255,255,255,.5)}" +
+    ".notif-grup{display:flex;align-items:center;gap:16px}" +
+    ".notif-baris{justify-content:flex-end}" +
+    ".notif-tombol,.icon-btn.notif-lonceng{display:grid;place-items:center;flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#ffcfe1;color:#ff559e;box-shadow:none;cursor:pointer;transition:background-color .2s,color .2s}" +
+    ".notif-tombol:hover,.icon-btn.notif-lonceng:hover{background:#f288b6;color:#fff}" +
+    ".notif-tombol svg,.icon-btn.notif-lonceng svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    "@media (max-width:900px){.notif-panel{position:fixed;top:62px;left:12px;right:12px;width:auto}}" +
+    "@media print{.notif-tombol,.notif-baris{display:none}}" +
     "@keyframes notif-masuk{from{opacity:0;transform:translateY(-8px)}}";
   document.head.appendChild(gaya);
 
@@ -132,8 +139,23 @@
   }
 
   /* ---------- lonceng di pojok kanan atas ---------- */
+  /* halaman yang belum punya lonceng dibuatkan: di sebelah kiri nama admin / tombol Print, atau di kanan atas */
+  function buatLonceng() {
+    var isi = document.querySelector("main");
+    if (!isi) return null;
+    var tombol = document.createElement("button");
+    tombol.type = "button"; tombol.className = "notif-tombol"; tombol.setAttribute("aria-label", "Notifikasi");
+    tombol.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+    var grup = document.createElement("div"); grup.className = "notif-grup";
+    grup.appendChild(tombol);
+    var akun = isi.querySelector(".akun, .btn-print, .unduh");   // nama admin, tombol Print, atau Excel/PDF
+    if (akun) { akun.parentNode.insertBefore(grup, akun); grup.appendChild(akun); }
+    else { grup.className += " notif-baris"; isi.insertBefore(grup, isi.firstChild); }
+    return tombol;
+  }
+
   function pasangLonceng() {
-    lonceng = document.querySelector('.icon-btn[aria-label="Notifikasi"]');
+    lonceng = document.querySelector('.icon-btn[aria-label="Notifikasi"]') || buatLonceng();
     if (!lonceng) return false;
     lonceng.classList.add("notif-lonceng");
     lonceng.setAttribute("aria-haspopup", "true");
