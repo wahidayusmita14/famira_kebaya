@@ -77,27 +77,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                         }
 
                         if ($okBayar) {
-                            $stmtStatus = $conn->prepare("UPDATE pemesanan SET status_pemesanan = ? WHERE id_pemesanan = ?");
-                            if ($stmtStatus) {
-                                $stmtStatus->bind_param('si', $statusPemesananBaru, $idPemesanan);
-                                $okStatus = $stmtStatus->execute();
-                                $errStatus = $stmtStatus->error;
-                                $stmtStatus->close();
-                            } else {
-                                $okStatus = false;
-                                $errStatus = $conn->error;
-                            }
-                            if ($okStatus) {
-                                $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
-                                $_SESSION['famira_checkout_pending']['pilihan_pembayaran'] = $pilihanBayar;
-                                $_SESSION['famira_checkout_pending']['jumlah_bayar'] = $jumlahBayar;
-                                $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
-                                header('Location: riwayat.php?bukti=1');
-                                exit;
-                            } else {
-                                @unlink($buktiDir . $namaBukti);
-                                $pesanError = 'Status pemesanan gagal diperbarui: ' . $errStatus;
-                            }
+                            $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
+                            $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
+                            header('Location: pemesanan.php?bukti=1');
+                            exit;
                         } else {
                             @unlink($buktiDir . $namaBukti);
                             $pesanError = 'Bukti gagal disimpan ke database: ' . $errBayar;

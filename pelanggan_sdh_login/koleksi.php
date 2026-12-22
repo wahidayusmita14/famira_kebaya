@@ -535,7 +535,7 @@ if ($resultStok) {
         position: fixed;
         left: 50%;
         bottom: 28px;
-        z-index: 50;
+        z-index: 10001;
         transform: translate(-50%, 30px);
         opacity: 0;
         pointer-events: none;
@@ -1485,6 +1485,7 @@ if ($resultStok) {
                 type="button"
                 id="modalCart"
                 aria-label="Tambahkan ke keranjang"
+                title="Tambahkan ke keranjang"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.5L21 8H6"></path>
@@ -1726,6 +1727,20 @@ if ($resultStok) {
           ],
         },
       ];
+
+      // Deskripsi tiap produk ditampilkan pada popup detail kebaya.
+      const PRODUCT_DESCRIPTIONS = {
+        "Kebaya Kutubaru Putih": "Kebaya dengan detail bordir floral yang menghiasi bagian dada hingga depan pakaian. Memiliki aksen kain penghubung pada bagian tengah dada, lengan panjang, serta potongan bawah bermotif scallop yang dihiasi sulaman dekoratif.",
+        "Kebaya Modern Navy": "Kebaya dengan desain kontemporer yang memadukan unsur tradisional dan sentuhan modern. Memiliki variasi potongan, detail dekoratif, serta pilihan bahan dan motif yang beragam sehingga memberikan tampilan unik dan elegan.",
+        "Kebaya Queen Hijau Tua": "Kebaya dengan detail payet berkilau, hiasan motif bunga, bordir dekoratif pada bagian depan dan lengan, kerah tinggi, serta potongan lengan panjang yang memberikan kesan anggun dan elegan.",
+        "Kebaya Encim Hijau": "Kebaya dengan ciri khas bordir bermotif bunga pada bagian tepi dan depan pakaian. Memiliki potongan sederhana dengan detail hiasan yang halus serta perpaduan warna yang khas, memberikan tampilan anggun dan feminin.",
+        "Kebaya Payet Navy": "Kebaya dengan detail taburan payet berkilau yang menghiasi bagian permukaan kain. Memiliki tekstur dekoratif dengan perpaduan bordir dan ornamen payet yang memberikan tampilan mewah dan elegan.",
+        "Kebaya Jagan Navy": "Kebaya dengan ciri khas kerah tinggi yang menutupi bagian leher, memiliki potongan ramping dan desain yang sederhana. Memberikan tampilan klasik dengan siluet yang tegas dan elegan."
+      };
+      PRODUCTS.forEach(product => {
+        product.description = PRODUCT_DESCRIPTIONS[product.name] || "Kebaya pilihan Famira dengan tampilan anggun untuk menemani momen istimewamu.";
+      });
+
       const STOCK_BY_NAME = <?= json_encode($stokKoleksi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
       const SIZES = ["S", "M", "L", "XL", "XXL"];
       const normalizeText = (value) => String(value || "").trim().toLocaleLowerCase("id-ID");
@@ -1961,18 +1976,26 @@ if ($resultStok) {
           sizeGuideModal.hidden = true;
         }),
       );
-      document.getElementById("qtyMinus").addEventListener("click", () => {
+      document.getElementById("qtyMinus").addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
         activeQty = Math.max(1, activeQty - 1);
         document.getElementById("modalQty").textContent = activeQty;
       });
-      document.getElementById("qtyPlus").addEventListener("click", () => {
-        const varianAktif = activeProduct.colors[activeColor].sizes.find(v => v.size === activeSize);
-        const stokAktif = varianAktif ? Number(varianAktif.stock) : 0;
-        if (activeSize && activeQty < stokAktif) {
+      document.getElementById("qtyPlus").addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!activeProduct) return;
+        const varianAktif = activeSize
+          ? activeProduct.colors[activeColor].sizes.find(v => normalizeText(v.size) === normalizeText(activeSize))
+          : null;
+        // Sebelum ukuran dipilih, tombol jumlah tetap aktif mengikuti stok warna.
+        const stokAktif = varianAktif ? Number(varianAktif.stock) : stockFor(activeProduct, activeProduct.colors[activeColor].name, null);
+        if (activeQty < stokAktif) {
           activeQty++;
           document.getElementById("modalQty").textContent = activeQty;
         } else {
-          showToast("Jumlah melebihi stok yang tersedia.");
+          showToast("Jumlah sudah mencapai stok tersedia.");
         }
       });
       document.addEventListener("keydown", (e) => {

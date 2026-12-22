@@ -1,126 +1,198 @@
 
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-date_default_timezone_set('Asia/Jakarta');
 require_once __DIR__ . '/../config.php';
 
-function rupiah($angka) {
-    return 'Rp ' . number_format((float)$angka, 0, ',', '.');
+date_default_timezone_set('Asia/Jakarta');
+
+if (!function_exists('rupiah')) {
+    function rupiah($angka) {
+        return 'Rp ' . number_format((float)$angka, 0, ',', '.');
+    }
 }
 
-/* Ambil ID pelanggan yang sedang login */
+/* =====================================================
+   AMBIL ID PELANGGAN YANG SEDANG LOGIN
+===================================================== */
+
 $idPelanggan = (int)($_SESSION['id_pelanggan'] ?? 0);
-if ($idPelanggan <= 0 && !empty($_SESSION['email'])) {
-    $stmtUser = $conn->prepare("SELECT id_pelanggan FROM pelanggan WHERE email = ? LIMIT 1");
-    if ($stmtUser) {
-        $emailLogin = (string)$_SESSION['email'];
-        $stmtUser->bind_param('s', $emailLogin);
-        $stmtUser->execute();
-        $userRow = $stmtUser->get_result()->fetch_assoc();
-        if ($userRow) $idPelanggan = (int)$userRow['id_pelanggan'];
-        $stmtUser->close();
-    }
-}
-if ($idPelanggan <= 0 && !empty($_SESSION['nama_pelanggan'])) {
-    $stmtUser = $conn->prepare("SELECT id_pelanggan FROM pelanggan WHERE nama_lengkap = ? LIMIT 2");
-    if ($stmtUser) {
-        $namaLogin = (string)$_SESSION['nama_pelanggan'];
-        $stmtUser->bind_param('s', $namaLogin);
-        $stmtUser->execute();
-        $resUser = $stmtUser->get_result();
-        if ($resUser && $resUser->num_rows === 1 && ($userRow = $resUser->fetch_assoc())) {
-            $idPelanggan = (int)$userRow['id_pelanggan'];
-        }
-        $stmtUser->close();
-    }
-}
 
 $pesananList = [];
 $errorRiwayat = '';
 
+/* =====================================================
+   AMBIL PESANAN DARI DATABASE
+   HANYA PESANAN MILIK PELANGGAN YANG LOGIN
+===================================================== */
+
 if ($idPelanggan > 0) {
-    $sqlRiwayat = "
+
+    $sql = "
         SELECT
-            p.id_pemesanan, p.tgl_mulai_sewa, p.tgl_pengembalian,
-            p.total_harga, p.total_dp, p.status_pemesanan,
-            d.jumlah, d.harga_sewa, d.subtotal,
-            pr.nama_produk, pr.gambar,
-            v.warna, v.ukuran,
-            pay.status_pembayaran, pay.jumlah_bayar
+            p.id_pemesanan,
+            p.tgl_pemesanan,
+            p.tgl_mulai_sewa,
+            p.tgl_pengembalian,
+            p.total_harga,
+            p.total_dp,
+            p.status_pemesanan,
+
+            d.id_detail,
+            d.id_varian,
+            d.jumlah,
+            d.harga_sewa,
+            d.subtotal,
+
+            v.warna,
+            v.ukuran,
+
+            pr.nama_produk,
+            pr.gambar,
+
+            COALESCE(pay.total_dibayar, 0) AS total_dibayar
+
         FROM pemesanan p
-        LEFT JOIN detail_pemesanan d ON d.id_pemesanan = p.id_pemesanan
-        LEFT JOIN varian_produk v ON v.id_varian = d.id_varian
-        LEFT JOIN produk pr ON pr.id_produk = v.id_produk
+
+        LEFT JOIN detail_pemesanan d
+            ON d.id_pemesanan = p.id_pemesanan
+
+        LEFT JOIN varian_produk v
+            ON v.id_varian = d.id_varian
+
+        LEFT JOIN produk pr
+            ON pr.id_produk = v.id_produk
+
         LEFT JOIN (
-            SELECT pb1.*
-            FROM pembayaran pb1
-            INNER JOIN (
-                SELECT id_pemesanan, MAX(id_pembayaran) AS max_id
-                FROM pembayaran GROUP BY id_pemesanan
-            ) pb2 ON pb2.max_id = pb1.id_pembayaran
-        ) pay ON pay.id_pemesanan = p.id_pemesanan
+            SELECT
+                id_pemesanan,
+                SUM(jumlah_bayar) AS total_dibayar
+            FROM pembayaran
+            GROUP BY id_pemesanan
+        ) pay
+            ON pay.id_pemesanan = p.id_pemesanan
+
         WHERE p.id_pelanggan = ?
-        ORDER BY p.id_pemesanan DESC
+
+        ORDER BY p.id_pemesanan DESC, d.id_detail ASC
     ";
-    $stmtRiwayat = $conn->prepare($sqlRiwayat);
-    if ($stmtRiwayat) {
-        $stmtRiwayat->bind_param('i', $idPelanggan);
-        if ($stmtRiwayat->execute()) {
-            $hasil = $stmtRiwayat->get_result();
+
+    $stmt = $conn->prepare($sql);
+
+    if ($stmt) {
+
+        $stmt->bind_param('i', $idPelanggan);
+
+        if ($stmt->execute()) {
+
+            $hasil = $stmt->get_result();
+
             while ($row = $hasil->fetch_assoc()) {
-                $id = (int)$row['id_pemesanan'];
-                if (!isset($pesananList[$id])) {
-                    $statusDb = $row['status_pemesanan'] ?? 'Belum Bayar';
-                    $statusBayar = $row['status_pembayaran'] ?? '';
-                    if ($statusDb === 'Lunas') {
+
+                $idPesanan = (int)$row['id_pemesanan'];
+
+                /* Buat kartu pesanan satu kali */
+                if (!isset($pesananList[$idPesanan])) {
+
+                    $statusDatabase = $row['status_pemesanan'];
+
+                    if ($statusDatabase === 'Lunas') {
                         $status = 'lunas';
-                    } elseif ($statusDb === 'DP 50%') {
+                    } elseif ($statusDatabase === 'DP 50%') {
                         $status = 'dp';
                     } else {
                         $status = 'belum';
                     }
-                    $mulai = !empty($row['tgl_mulai_sewa']) ? date('d M Y', strtotime($row['tgl_mulai_sewa'])) : '-';
-                    $akhir = !empty($row['tgl_pengembalian']) ? date('d M Y', strtotime($row['tgl_pengembalian'])) : '-';
-                    $pesananList[$id] = [
-                        'id' => 'FMR-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT),
-                        'id_db' => $id,
-                        'nama' => $row['nama_produk'] ?: 'Detail produk tidak tersedia',
-                        'tanggal' => $mulai . ' - ' . $akhir,
-                        'pengembalian' => $akhir,
+
+                    $tanggalMulai = !empty($row['tgl_mulai_sewa'])
+                        ? date('d M Y', strtotime($row['tgl_mulai_sewa']))
+                        : '-';
+
+                    $tanggalKembali = !empty($row['tgl_pengembalian'])
+                        ? date('d M Y', strtotime($row['tgl_pengembalian']))
+                        : '-';
+
+                    $pesananList[$idPesanan] = [
+                        'id' => 'FMR-' . str_pad(
+                            (string)$idPesanan,
+                            6,
+                            '0',
+                            STR_PAD_LEFT
+                        ),
+
+                        'id_db' => $idPesanan,
+
+                        'nama' => 'Detail Kebaya',
+
+                        'tanggal' => $tanggalMulai . ' - ' . $tanggalKembali,
+
+                        'pengembalian' => $tanggalKembali,
+
                         'status' => $status,
+
                         'varian' => [],
-                        'total' => (int)$row['total_harga'],
-                        'dibayar' => (int)($row['jumlah_bayar'] ?? 0),
+
+                        'gambar' => '',
+
+                        'total' => (float)$row['total_harga'],
+
+                        'dibayar' => (float)$row['total_dibayar'],
+
                         'expiry' => ''
                     ];
                 }
-                if (!empty($row['nama_produk'])) {
-                    $pesananList[$id]['varian'][] = [
+
+                /* Masukkan detail produk */
+                if (!empty($row['id_detail'])) {
+
+                    $namaProduk = $row['nama_produk'] ?? 'Kebaya';
+
+                    if ($pesananList[$idPesanan]['nama'] === 'Detail Kebaya') {
+                        $pesananList[$idPesanan]['nama'] = $namaProduk;
+                    } elseif (
+                        strpos(
+                            $pesananList[$idPesanan]['nama'],
+                            $namaProduk
+                        ) === false
+                    ) {
+                        $pesananList[$idPesanan]['nama'] .= ', ' . $namaProduk;
+                    }
+
+                    $pesananList[$idPesanan]['varian'][] = [
                         'nama' => $row['warna'] ?? '-',
                         'ukuran' => $row['ukuran'] ?? '-',
                         'jumlah' => (int)$row['jumlah'],
-                        'harga' => (int)$row['subtotal']
+                        'harga' => (float)$row['subtotal']
                     ];
-                    if (count($pesananList[$id]['varian']) === 1 && !empty($row['gambar'])) {
-                        $pesananList[$id]['gambar'] = $row['gambar'];
+
+                    if (
+                        empty($pesananList[$idPesanan]['gambar'])
+                        && !empty($row['gambar'])
+                    ) {
+                        $pesananList[$idPesanan]['gambar'] = $row['gambar'];
                     }
                 }
             }
+
         } else {
-            $errorRiwayat = 'Data riwayat gagal dibaca: ' . $stmtRiwayat->error;
+            $errorRiwayat = 'Data riwayat gagal dibaca dari database.';
         }
-        $stmtRiwayat->close();
+
+        $stmt->close();
+
     } else {
         $errorRiwayat = 'Query riwayat gagal disiapkan: ' . $conn->error;
     }
+
+} else {
+    $errorRiwayat = 'ID pelanggan tidak ditemukan. Silakan login kembali.';
 }
+
+/* Ubah menjadi array biasa */
 $pesananList = array_values($pesananList);
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -132,6 +204,7 @@ $pesananList = array_values($pesananList);
 
 <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Carattere&family=Kapakana&family=Poppins:wght@300;400;500;600&display=swap"
       rel="stylesheet">
+
 <style>
 :root {
     --primary: #8f4f6f;
@@ -142,9 +215,14 @@ $pesananList = array_values($pesananList);
     --font-serif: "Cardo", serif;
 }
 
-.riwayat-page,
-.riwayat-page * {
+* {
     box-sizing: border-box;
+}
+
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
 }
 
 .riwayat-page {
@@ -166,7 +244,8 @@ $pesananList = array_values($pesananList);
     padding: 0 24px;
 }
 
-/* BANNER SAKURA */
+/* BANNER */
+
 .riwayat-page .riwayat-banner {
     width: 100%;
     height: 155px;
@@ -182,6 +261,7 @@ $pesananList = array_values($pesananList);
 }
 
 /* FILTER */
+
 .riwayat-page .filter-section {
     margin: 35px auto 25px;
 }
@@ -219,6 +299,7 @@ $pesananList = array_values($pesananList);
 }
 
 /* KARTU BOOKING */
+
 .riwayat-page .booking-card {
     background: #fff;
     border: 1px solid var(--blush);
@@ -320,6 +401,7 @@ $pesananList = array_values($pesananList);
 }
 
 /* VARIASI */
+
 .riwayat-page .variant-area {
     border-top: 1px solid #f1dada;
     border-bottom: 1px solid #f1dada;
@@ -381,6 +463,7 @@ $pesananList = array_values($pesananList);
 }
 
 /* BAGIAN BAWAH */
+
 .riwayat-page .booking-bottom {
     display: flex;
     justify-content: space-between;
@@ -415,6 +498,7 @@ $pesananList = array_values($pesananList);
 }
 
 /* TOMBOL BAYAR */
+
 .riwayat-page .payment-main {
     display: inline-block;
     min-width: 280px;
@@ -434,17 +518,6 @@ $pesananList = array_values($pesananList);
     color: #fff;
 }
 
-.riwayat-page .booking-countdown {
-    font-size: 11px;
-    color: #a17e87;
-}
-
-.riwayat-page .booking-countdown strong {
-    color: #bd667c;
-    font-size: 13px;
-    font-weight: 600;
-}
-
 .riwayat-page .empty-state {
     display: none;
     text-align: center;
@@ -461,6 +534,7 @@ $pesananList = array_values($pesananList);
 }
 
 /* RESPONSIVE */
+
 @media(max-width: 900px) {
     .riwayat-page .booking-content {
         grid-template-columns: 150px minmax(0, 1fr);
@@ -531,22 +605,6 @@ $pesananList = array_values($pesananList);
         min-width: 0;
     }
 }
-body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100%;
-}
-
-.famira-navbar {
-    width: 100%;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-.cara-sewa-page {
-    width: 100%;
-    margin: 0;
-}
 </style>
 </head>
 
@@ -556,7 +614,7 @@ body {
 
 <div class="riwayat-page">
 
-    <!-- BANNER SAKURA -->
+    <!-- BANNER -->
     <section class="riwayat-banner">
         <img src="sakura%20(1).png" alt="Riwayat Booking">
     </section>
@@ -569,11 +627,21 @@ body {
             <h2 class="section-title">Riwayat Booking</h2>
 
             <div class="filter-list">
-                <button class="filter-btn active" data-filter="semua">Semua</button>
-                <button class="filter-btn" data-filter="lunas">Lunas</button>
-                <button class="filter-btn" data-filter="dp">Down Payment</button>
-                <button class="filter-btn" data-filter="belum">Belum Bayar</button>
-                <button class="filter-btn" data-filter="gagal">Gagal</button>
+                <button class="filter-btn active" data-filter="semua">
+                    Semua
+                </button>
+
+                <button class="filter-btn" data-filter="lunas">
+                    Lunas
+                </button>
+
+                <button class="filter-btn" data-filter="dp">
+                    Down Payment
+                </button>
+
+                <button class="filter-btn" data-filter="belum">
+                    Belum Bayar
+                </button>
             </div>
 
         </section>
@@ -581,191 +649,223 @@ body {
         <!-- DAFTAR BOOKING -->
         <section id="booking-list">
 
-            <?php if ($errorRiwayat !== ''): ?>
-                <div class="empty-state show"><?= htmlspecialchars($errorRiwayat); ?></div>
-            <?php elseif (!$pesananList): ?>
-                <div class="empty-state show">Belum ada riwayat pemesanan.</div>
-            <?php endif; ?>
+            <?php if (!empty($errorRiwayat)): ?>
 
-            <?php foreach ($pesananList as $p): ?>
-
-            <article class="booking-card"
-                     data-status="<?= htmlspecialchars($p['status']); ?>">
-
-                <div class="booking-top">
-
-                    <div class="booking-number">
-                        No. Pesanan: <?= htmlspecialchars($p['id']); ?>
-                    </div>
-
-                    <div class="booking-badges">
-
-                        <span class="badge badge-transaksi">Transaksi</span>
-
-                        <?php if ($p['status'] === 'dp'): ?>
-                            <span class="badge badge-dp">Down Payment 50%</span>
-
-                        <?php elseif ($p['status'] === 'belum'): ?>
-                            <span class="badge badge-belum">Belum Bayar</span>
-
-                        <?php elseif ($p['status'] === 'lunas'): ?>
-                            <span class="badge badge-lunas">Lunas</span>
-
-                        <?php else: ?>
-                            <span class="badge badge-gagal">Gagal</span>
-                        <?php endif; ?>
-
-                    </div>
+                <div class="empty-state show">
+                    <?= htmlspecialchars($errorRiwayat); ?>
                 </div>
 
-                <div class="booking-content">
+            <?php elseif (empty($pesananList)): ?>
 
-                    <img src="<?= htmlspecialchars(!empty($p['gambar']) ? '../' . ltrim($p['gambar'], '/') : 'kebaya.png'); ?>"
-                         alt="<?= htmlspecialchars($p['nama']); ?>"
-                         class="booking-photo">
+                <div class="empty-state show">
+                    Belum ada riwayat pemesanan.
+                    <br><br>
+                    Pesanan kebaya yang kamu lakukan akan muncul di sini.
+                </div>
 
-                    <div class="booking-info">
+            <?php else: ?>
 
-                        <h3><?= htmlspecialchars($p['nama']); ?></h3>
+                <?php foreach ($pesananList as $p): ?>
 
-                        <p class="booking-date">
-                            <span>▣</span>
-                            Tanggal sewa: <?= htmlspecialchars($p['tanggal']); ?>
-                        </p>
+                    <article class="booking-card"
+                             data-status="<?= htmlspecialchars($p['status']); ?>">
 
-                        <p class="booking-date">
-                            <span>◷</span>
-                            Diperlukan pengembalian:
-                            <?= htmlspecialchars($p['pengembalian']); ?>
-                        </p>
+                        <div class="booking-top">
 
-                        <div class="variant-area">
-
-                            <div class="variant-heading">
-                                Variasi kebaya
+                            <div class="booking-number">
+                                No. Pesanan:
+                                <?= htmlspecialchars($p['id']); ?>
                             </div>
 
-                            <?php foreach ($p['varian'] as $v): ?>
+                            <div class="booking-badges">
 
-                            <div class="variant-item">
+                                <span class="badge badge-transaksi">
+                                    Transaksi
+                                </span>
 
-                                <div class="variant-left">
+                                <?php if ($p['status'] === 'dp'): ?>
 
-                                    <span class="variant-color"
-                                        style="background:<?= $v['nama'] === 'Hitam' ? '#222' : '#183b79'; ?>">
+                                    <span class="badge badge-dp">
+                                        Down Payment 50%
                                     </span>
 
-                                    <div>
-                                        <strong><?= htmlspecialchars($v['nama']); ?></strong>
+                                <?php elseif ($p['status'] === 'belum'): ?>
 
-                                        <small>
-                                            Ukuran: <?= htmlspecialchars($v['ukuran']); ?>
-                                            | Jumlah: <?= (int)$v['jumlah']; ?> buah
-                                        </small>
+                                    <span class="badge badge-belum">
+                                        Belum Bayar
+                                    </span>
+
+                                <?php elseif ($p['status'] === 'lunas'): ?>
+
+                                    <span class="badge badge-lunas">
+                                        Lunas
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </div>
+                        </div>
+
+                        <div class="booking-content">
+
+                            <?php
+                            $gambar = !empty($p['gambar'])
+                                ? '../' . ltrim($p['gambar'], '/')
+                                : 'kebaya.png';
+                            ?>
+
+                            <img
+                                src="<?= htmlspecialchars($gambar); ?>"
+                                alt="<?= htmlspecialchars($p['nama']); ?>"
+                                class="booking-photo"
+                            >
+
+                            <div class="booking-info">
+
+                                <h3>
+                                    <?= htmlspecialchars($p['nama']); ?>
+                                </h3>
+
+                                <p class="booking-date">
+                                    <span>▣</span>
+                                    Tanggal sewa:
+                                    <?= htmlspecialchars($p['tanggal']); ?>
+                                </p>
+
+                                <p class="booking-date">
+                                    <span>◷</span>
+                                    Diperlukan pengembalian:
+                                    <?= htmlspecialchars($p['pengembalian']); ?>
+                                </p>
+
+                                <div class="variant-area">
+
+                                    <div class="variant-heading">
+                                        Variasi kebaya
                                     </div>
 
+                                    <?php foreach ($p['varian'] as $v): ?>
+
+                                        <div class="variant-item">
+
+                                            <div class="variant-left">
+
+                                                <span
+                                                    class="variant-color"
+                                                    style="background:<?= strtolower($v['nama']) === 'hitam' ? '#222' : '#183b79'; ?>">
+                                                </span>
+
+                                                <div>
+                                                    <strong>
+                                                        <?= htmlspecialchars($v['nama']); ?>
+                                                    </strong>
+
+                                                    <small>
+                                                        Ukuran:
+                                                        <?= htmlspecialchars($v['ukuran']); ?>
+
+                                                        | Jumlah:
+                                                        <?= (int)$v['jumlah']; ?>
+                                                        buah
+                                                    </small>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="variant-price">
+                                                <?= rupiah($v['harga']); ?>
+                                            </div>
+
+                                        </div>
+
+                                    <?php endforeach; ?>
+
                                 </div>
 
-                                <div class="variant-price">
-                                    <?= rupiah($v['harga']); ?>
+                                <div class="booking-total">
+                                    <span>Total Booking</span>
+
+                                    <span>
+                                        <?= rupiah($p['total']); ?>
+                                    </span>
                                 </div>
 
+                                <?php if ($p['status'] === 'dp'): ?>
+
+                                    <div class="booking-total">
+                                        <span>Sudah dibayar</span>
+
+                                        <span>
+                                            <?= rupiah($p['dibayar']); ?>
+                                        </span>
+                                    </div>
+
+                                    <div class="booking-total">
+                                        <span>Belum dibayar</span>
+
+                                        <span>
+                                            <?= rupiah(max(0, $p['total'] - $p['dibayar'])); ?>
+                                        </span>
+                                    </div>
+
+                                <?php endif; ?>
+
+                            </div>
+                        </div>
+
+                        <div class="booking-bottom">
+
+                            <div class="booking-actions">
+
+                                <a href="detail_pesanan.php?id=<?= urlencode((string)$p['id_db']); ?>">
+                                    Lihat Detail
+                                </a>
+
+                                <?php if ($p['status'] === 'dp'): ?>
+
+                                    <a href="pembayaran.php?id=<?= urlencode((string)$p['id_db']); ?>">
+                                        Bukti Transaksi
+                                    </a>
+
+                                <?php endif; ?>
+
+                                <?php if ($p['status'] === 'lunas'): ?>
+
+                                    <a href="nota.php?id=<?= urlencode((string)$p['id_db']); ?>">
+                                        Cetak Nota
+                                    </a>
+
+                                <?php endif; ?>
+
                             </div>
 
-                            <?php endforeach; ?>
+                            <?php if ($p['status'] === 'belum'): ?>
+
+                                <a
+                                    href="pembayaran.php?id=<?= urlencode((string)$p['id_db']); ?>"
+                                    class="payment-main"
+                                >
+                                    Lakukan Pembayaran
+                                </a>
+
+                            <?php elseif ($p['status'] === 'dp'): ?>
+
+                                <a
+                                    href="pembayaran.php?id=<?= urlencode((string)$p['id_db']); ?>"
+                                    class="payment-main"
+                                >
+                                    Lunasi Pembayaran
+                                </a>
+
+                            <?php endif; ?>
 
                         </div>
 
-                        <div class="booking-total">
-                            <span>Total Booking</span>
-                            <span><?= rupiah($p['total']); ?></span>
-                        </div>
+                    </article>
 
-                        <?php if ($p['status'] === 'dp'): ?>
+                <?php endforeach; ?>
 
-                            <div class="booking-total">
-                                <span>Sudah dibayar</span>
-                                <span><?= rupiah($p['dibayar']); ?></span>
-                            </div>
-
-                            <div class="booking-total">
-                                <span>Belum dibayar</span>
-                                <span><?= rupiah(max(0, $p['total'] - $p['dibayar'])); ?></span>
-                            </div>
-
-                        <?php endif; ?>
-
-                    </div>
-                </div>
-
-                <div class="booking-bottom">
-
-                    <div class="booking-actions">
-
-                        <a href="detail_pesanan.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>">
-                            Lihat Detail
-                        </a>
-
-                        <?php if ($p['status'] === 'dp'): ?>
-
-                            <a href="pembayaran.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>">
-                                Bukti Transaksi
-                            </a>
-
-                        <?php endif; ?>
-
-                        <?php if ($p['status'] === 'lunas'): ?>
-
-                            <a href="nota.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>">
-                                Cetak Nota
-                            </a>
-
-                        <?php endif; ?>
-
-                    </div>
-
-                    <?php if ($p['status'] === 'belum'): ?>
-
-                        <a href="pembayaran.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>"
-                           class="payment-main">
-                            Lakukan Pembayaran
-                        </a>
-
-                    <?php elseif ($p['status'] === 'dp'): ?>
-
-                        <a href="pembayaran.php?id=<?= urlencode((string)($p['id_db'] ?? $p['id'])); ?>"
-                           class="payment-main">
-                            Lunasi Pembayaran
-                        </a>
-
-                    <?php endif; ?>
-
-                    <?php if (
-                        !empty($p['expiry']) &&
-                        in_array($p['status'], ['dp', 'belum'])
-                    ): ?>
-
-                        <div class="booking-countdown">
-                            Batas pembayaran:
-                            <strong class="timer"
-                                data-expiry="<?= htmlspecialchars($p['expiry']); ?>">
-                                24:00:00
-                            </strong>
-                        </div>
-
-                    <?php elseif ($p['status'] === 'gagal'): ?>
-
-                        <div class="booking-countdown">
-                            <strong>Waktu pembayaran telah habis</strong>
-                        </div>
-
-                    <?php endif; ?>
-
-                </div>
-
-            </article>
-
-            <?php endforeach; ?>
+            <?php endif; ?>
 
         </section>
 
@@ -777,7 +877,8 @@ body {
 </div>
 
 <script>
-// FILTER STATUS
+/* FILTER STATUS */
+
 const filterButtons = document.querySelectorAll('.filter-btn');
 const bookingCards = document.querySelectorAll('.booking-card');
 const emptyState = document.getElementById('empty-state');
@@ -786,7 +887,10 @@ filterButtons.forEach(button => {
 
     button.addEventListener('click', function() {
 
-        filterButtons.forEach(btn => btn.classList.remove('active'));
+        filterButtons.forEach(btn => {
+            btn.classList.remove('active');
+        });
+
         this.classList.add('active');
 
         const filter = this.dataset.filter;
@@ -794,63 +898,27 @@ filterButtons.forEach(button => {
 
         bookingCards.forEach(card => {
 
-            const cocok = filter === 'semua' ||
-                          card.dataset.status === filter;
+            const cocok =
+                filter === 'semua' ||
+                card.dataset.status === filter;
 
             card.style.display = cocok ? 'block' : 'none';
 
-            if (cocok) jumlahTampil++;
+            if (cocok) {
+                jumlahTampil++;
+            }
         });
 
-        emptyState.classList.toggle('show', jumlahTampil === 0);
+        if (emptyState) {
+            emptyState.classList.toggle(
+                'show',
+                jumlahTampil === 0
+            );
+        }
+
     });
 
 });
-
-
-// COUNTDOWN 24 JAM
-let waktuHabis = false;
-
-function updateTimers() {
-
-    document.querySelectorAll('.timer').forEach(timer => {
-
-        const expiry = new Date(
-            timer.dataset.expiry.replace(' ', 'T')
-        ).getTime();
-
-        const now = new Date().getTime();
-        const distance = expiry - now;
-
-        if (distance <= 0) {
-            timer.textContent = '00:00:00';
-            waktuHabis = true;
-            return;
-        }
-
-        const hours = Math.floor(distance / 3600000);
-        const minutes = Math.floor((distance % 3600000) / 60000);
-        const seconds = Math.floor((distance % 60000) / 1000);
-
-        timer.textContent =
-            String(hours).padStart(2, '0') + ':' +
-            String(minutes).padStart(2, '0') + ':' +
-            String(seconds).padStart(2, '0');
-    });
-
-    /*
-       Ketika countdown habis, halaman dimuat ulang.
-       PHP kemudian memeriksa expiry dan mengubah status
-       menjadi gagal di session.
-    */
-
-    if (waktuHabis) {
-        window.location.reload();
-    }
-}
-
-updateTimers();
-setInterval(updateTimers, 1000);
 </script>
 
 <?php include __DIR__ . '/../include_login/footer.php'; ?>
