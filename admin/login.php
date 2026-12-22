@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="pg-auth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 
 </head>
 <body>
@@ -52,64 +52,8 @@
     </form>
   </main>
 
-  <script>
-    // ===== PENGATURAN BACK END =====
-    // Isi dengan endpoint login kamu, contoh: "/api/login"
-    // Kalau masih kosong, halaman berjalan dalam mode demo.
-    const LOGIN_URL = "proses_login.php";
 
-    const form = document.getElementById("loginForm");
-    const button = document.getElementById("btnLogin");
-    const message = document.getElementById("message");
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const data = {
-        username: form.username.value.trim(),
-        password: form.password.value
-      };
-
-      if (!data.username || !data.password) {
-        message.textContent = "Username dan password wajib diisi.";
-        return;
-      }
-
-      if (!LOGIN_URL) {
-        message.textContent = "Mode demo: form aktif, back end belum disambungkan.";
-        return;
-      }
-
-      button.disabled = true;
-      button.textContent = "Memproses...";
-      message.textContent = "";
-
-      try {
-        const response = await fetch(LOGIN_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify(data)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-          message.textContent = result.message || "Username atau password salah.";
-          return;
-        }
-
-        window.location.href = result.redirect || "/dashboard";
-      } catch (error) {
-        message.textContent = "Tidak bisa terhubung ke server. Coba lagi.";
-      } finally {
-        button.disabled = false;
-        button.textContent = "Masuk ke Dashboard";
-      }
-    });
-  </script>
+  <script src="app.js?v=<?= (int) @filemtime(__DIR__ . "/app.js") ?>" defer></script>
 
 </body>
 </html>

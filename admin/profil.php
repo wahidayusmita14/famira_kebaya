@@ -53,39 +53,13 @@ unset($_SESSION["pesan"], $_SESSION["sukses"]);
 
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="pg-admin pg-dash pg-profil">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profil Admin | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css">
-  <style>
-    .kepala h1 { color:#F54660; }
-    .kepala p { color:#EA7888; }
-    .atas { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:28px; }
-    .kotak { background:#FDF5FA; border:1px solid var(--garis); border-radius:20px; padding:24px 28px; }
-    .info { text-align:center; }
-    .info h3, .kotak h3 { font:600 18px "Poppins",sans-serif; text-align:left; }
-    .foto-admin { width:110px; height:110px; margin:14px auto; border-radius:50%; background:#FFDBEA; display:grid; place-items:center; }
-    .foto-admin .ikon { width:60px; height:60px; }
-    .aktif-badge { display:inline-block; margin:6px 0 14px; padding:3px 18px; border-radius:15px; background:#AFF4BE; color:#07842a; font-size:12px; }
-    .info dl { border-top:1px solid var(--garis); padding-top:14px; gap:14px; text-align:left; font-size:15px; }
-    .info dd { text-align:right; font-weight:600; }
-    .info dd::before { content:none; }
-    .banner { aspect-ratio:590/404; border-radius:20px; overflow:hidden; background:var(--muda); display:grid; place-items:center; }
-    .banner > * { grid-area:1/1; }
-    .banner img { width:100%; height:100%; object-fit:cover; position:relative; }
-    .ket { margin-top:16px; color:#666; }
-    .ket p { color:var(--pink); }
-    .isian { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:24px; margin-top:14px; }
-    .isian label { display:block; color:#666; }
-    input { width:100%; height:38px; margin-top:6px; padding:0 12px; font:inherit; color:#932E2E; background:#FDE8F0; border:1px solid var(--garis); border-radius:10px; }
-    .simpan { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-top:20px; }
-    .simpan label { color:#666; width:280px; }
-    .simpan button { padding:10px 18px; font:inherit; font-size:15px; color:#fff; background:var(--garis); border:0; border-radius:10px; cursor:pointer; }
-    .pesan { padding:10px 16px; border-radius:10px; background:#fff; border:1px solid var(--garis); color:#932E2E; }
-  </style>
+  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 </head>
 <body>
 

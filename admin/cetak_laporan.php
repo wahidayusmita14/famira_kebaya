@@ -201,64 +201,13 @@ $linkExcel = "detail_laporan.php?" . http_build_query($dasar + ["export" => "exc
 $linkPdf   = "detail_laporan.php?" . http_build_query($dasar + ["cetak" => 1]);
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="pg-admin pg-dash pg-cetak">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cetak Laporan | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css">
-  <style>
-    .atas { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
-    .atas p { color:#EA7888; font-size:16px; }
-    .btn-print { display:inline-flex; align-items:center; gap:12px; padding:14px 40px; font:600 24px "Poppins",sans-serif; color:#fff; background:#FF81B7; border:0; border-radius:50px; box-shadow:0 4px 4px #FFC6C6; cursor:pointer; }
-    .btn-print .ikon { width:28px; height:28px; }
-    .kartu { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-    .kartu article { display:flex; align-items:center; gap:14px; padding:20px 18px; background:#fff; border:1px solid #FF7F92; border-radius:15px; color:#FF7F92; position:relative; }
-    .kartu strong { display:block; font:600 22px "Poppins",sans-serif; color:#FA377C; }
-    .kartu .angka { font-size:34px; }
-    .kartu small { position:absolute; bottom:8px; left:76px; font-size:10px; font-weight:400; color:#5EEF47; }
-    .kartu small.turun { color:#F2475A; } .kartu small.kosong { color:#aaa; }
-    .kartu small .ikon { width:11px; height:11px; vertical-align:-1px; stroke-width:3; }
-    .kartu small.turun .ikon { transform:rotate(180deg); }
-    .grafik-laporan { background:transparent; }
-    .legenda-grafik { display:flex; justify-content:flex-end; gap:20px; font:400 12px "Inter",sans-serif; }
-    .legenda-grafik button { display:inline-flex; align-items:center; gap:6px; background:none; border:0; color:#575757; font:inherit; cursor:pointer; padding:2px 4px; border-radius:8px; }
-    .legenda-grafik button i { width:15px; height:15px; border-radius:50%; }
-    .legenda-grafik button.mati { opacity:.4; }
-    #grafik svg { width:100%; height:auto; display:block; }
-    #grafik text { font:11px "Inter",sans-serif; fill:#000; }
-    .terlaris { background:#fff; border:1px solid #FBA0C7; border-radius:20px; padding:24px 36px; }
-    .terlaris h3 { display:inline-block; font:600 20px "Poppins",sans-serif; border-bottom:1px solid #FDACCF; padding-bottom:4px; margin-bottom:14px; }
-    .terlaris article { display:flex; align-items:center; gap:16px; padding:10px 0; color:#000; border-bottom:1px solid #FBA0C7; }
-    .terlaris article:last-child { border:0; }
-    .terlaris .foto-k { position:relative; overflow:hidden; width:74px; height:77px; flex:none; border-radius:10px 0 10px 0; background:#FFDBEA; object-fit:cover; display:grid; place-items:center; color:var(--garis); }
-    .terlaris .foto-k img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-    .terlaris b { display:block; font-size:18px; font-weight:500; }
-    .terlaris span { font-size:15px; font-weight:400; }
-    .terlaris .uang { margin-left:auto; font-weight:600; font-size:18px; }
-    .btn-detail { display:inline-block; padding:10px 30px; font:600 20px "Poppins",sans-serif; color:#fff; background:#FF559E; border-radius:15px; }
-    .kosong-teks { color:#888; padding:10px 0; }
-    .galat { padding:10px 16px; border:1px solid var(--garis); border-radius:10px; background:#fff; color:#932E2E; }
-    #dlgCetak { margin:auto; width:min(420px, 92vw); padding:28px 36px 32px; border:0; border-radius:20px; background:#fff; text-align:center; box-shadow:0 10px 40px rgba(255,85,158,.3); }
-    #dlgCetak::backdrop { background:rgba(120,40,80,.35); }
-    #dlgCetak .tutup { position:absolute; top:12px; right:16px; background:none; border:0; font-size:28px; line-height:1; color:#7d6a9a; cursor:pointer; }
-    #dlgCetak .lingkar { display:grid; place-items:center; width:56px; height:56px; margin:6px auto 14px; border-radius:50%; background:#FFDBEA; color:#FF559E; }
-    #dlgCetak .lingkar .ikon { width:26px; height:26px; }
-    #dlgCetak h2 { font:600 24px "Poppins",sans-serif; color:#FF4D94; }
-    #dlgCetak p { margin:8px 0 22px; color:#7d6a9a; font-size:17px; font-weight:400; }
-    #dlgCetak hr { border:0; border-top:1px solid #FBA0C7; margin-bottom:22px; }
-    #dlgCetak .pilihan { display:flex; gap:20px; }
-    #dlgCetak .pilihan a { flex:1; padding:9px 0; border-radius:15px; border:1px solid #FF559E; font:500 16px "Poppins",sans-serif; }
-    #dlgCetak .excel { background:#FFE5EF; color:#FF559E; }
-    #dlgCetak .pdf { background:#FF559E; color:#fff; }
-    @media print {
-      #dlgCetak { display:none !important; }
-      .sidebar, .btn-print, .btn-detail, .legenda-grafik button { display:none !important; }
-      .legenda-grafik button.mati { display:none !important; }
-      body { background:#fff; } main { padding:0; }
-    }
-  </style>
+  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 </head>
 <body>
 <?php include __DIR__ . "/sidebar.php"; ?>
@@ -332,47 +281,7 @@ $linkPdf   = "detail_laporan.php?" . http_build_query($dasar + ["cetak" => 1]);
     <a class="pdf" href="<?= e($linkPdf) ?>" target="_blank" rel="noopener" onclick="this.closest('dialog').close()">PDF</a>
   </div>
 </dialog>
-<script>
-// Klik area gelap di luar kotak = tutup pop-up
-document.getElementById("dlgCetak").addEventListener("click", ev => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
-</script>
 
-<script>
-const D = <?= json_encode($dataGrafik, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-let tampil = "semua";   // semua | ini | lalu
-
-function gambar() {
-  const W = 1000, H = 330, kiri = 90, kanan = 15, atas = 15, bawah = 40;
-  const nilai = [...D.ini, ...D.lalu].filter(v => v !== null);
-  const maks = Math.max(...nilai, 1);
-  const langkah = Math.pow(10, Math.floor(Math.log10(maks / 4)));
-  const unit = [1, 1.5, 2, 2.5, 5, 10].map(k => k * langkah).find(u => u * 4 >= maks);
-  const atasY = unit * 4;
-  const x = i => kiri + i * (W - kiri - kanan) / 11;
-  const y = v => atas + (H - atas - bawah) * (1 - v / atasY);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik pendapatan per bulan">`;
-  for (let k = 0; k <= 4; k++) {
-    const yy = y(unit * k);
-    s += `<line x1="${kiri}" x2="${W - kanan}" y1="${yy}" y2="${yy}" stroke="#ddd"/><text x="${kiri - 8}" y="${yy + 4}" text-anchor="end">${(unit * k).toLocaleString("id-ID")}</text>`;
-  }
-  D.bulan.forEach((b, i) => {
-    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${atas}" y2="${H - bawah}" stroke="#eee"/><text x="${x(i)}" y="${H - 15}" text-anchor="${i === 11 ? "end" : "middle"}">${b}</text>`;
-  });
-  const garis = (data, warna, label) => {
-    const titik = data.map((v, i) => v === null ? null : [x(i), y(v)]).filter(Boolean);
-    s += `<polyline fill="none" stroke="${warna}" stroke-width="1.5" points="${titik.map(p => p.join(",")).join(" ")}"/>`;
-    data.forEach((v, i) => { if (v !== null) s += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${warna}"><title>${label}, ${D.bulan[i]}: Rp ${v.toLocaleString("id-ID")}</title></circle>`; });
-  };
-  if (tampil !== "ini")  garis(D.lalu, "#FE8144", D.tahunLalu);
-  if (tampil !== "lalu") garis(D.ini,  "#103295", D.tahunIni);
-  document.getElementById("grafik").innerHTML = s + "</svg>";
-  document.getElementById("btnIni").classList.toggle("mati", tampil === "lalu");
-  document.getElementById("btnLalu").classList.toggle("mati", tampil === "ini");
-}
-// Klik "Tahun ini" = hanya tahun ini; klik lagi = tampil keduanya
-document.getElementById("btnIni").onclick  = () => { tampil = tampil === "ini"  ? "semua" : "ini";  gambar(); };
-document.getElementById("btnLalu").onclick = () => { tampil = tampil === "lalu" ? "semua" : "lalu"; gambar(); };
-gambar();
-</script>
+<script type="application/json" id="dataGrafik"><?= json_encode($dataGrafik, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 </body>
 </html>
