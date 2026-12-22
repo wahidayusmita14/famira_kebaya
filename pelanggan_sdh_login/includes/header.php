@@ -24,7 +24,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     z-index: 100;
 }
 
-/* ===== TOP BAR ===== */
+/* TOP BAR */
 .famira-topbar {
     min-height: 41px;
     background: #914d70;
@@ -76,7 +76,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     fill: currentColor;
 }
 
-/* ===== HEADER BOOTSTRAP ===== */
+/* HEADER */
 .famira-header {
     position: relative;
     z-index: 1;
@@ -92,7 +92,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     padding-right: 47px;
 }
 
-/* ===== LOGO ===== */
+/* LOGO */
 .famira-logo {
     color: #a52e3e;
     font-family: var(--font-serif), serif;
@@ -110,7 +110,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     color: #a52e3e;
 }
 
-/* ===== NAVIGASI ===== */
+/* NAVIGASI */
 .famira-menu {
     display: flex;
     align-items: center;
@@ -140,7 +140,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     box-shadow: 0 1px 1px rgba(163,42,42,.25);
 }
 
-/* ===== PROFILE ===== */
+/* PROFILE */
 .famira-profile {
     color: #743353;
     text-decoration: none;
@@ -155,7 +155,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     height: 25px;
 }
 
-/* ===== TOGGLER ===== */
+/* TOGGLER */
 .famira-toggler {
     border: 1px solid #d99a9a !important;
     border-radius: 8px;
@@ -168,7 +168,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     height: 22px;
 }
 
-/* ===== POPUP / MODAL ===== */
+/* MODAL */
 .modal {
     z-index: 2000 !important;
 }
@@ -177,7 +177,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     z-index: 1990 !important;
 }
 
-/* ===== RESPONSIVE ===== */
+/* RESPONSIVE */
 @media (max-width: 991.98px) {
     .famira-header .container-fluid {
         min-height: 76px;
@@ -249,11 +249,11 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
         </div>
 
         <div class="famira-topbar-right">
-            <a href="kontak.php">Bantuan</a>
+            <a href="/famira_kebaya/pelanggan_sdh_login/kontak.php">Bantuan</a>
 
             <div class="famira-social">
 
-                <a href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
+                <a href="https://www.instagram.com/famira_tech/"
                    target="_blank" rel="noopener noreferrer"
                    aria-label="Instagram">
                     <svg viewBox="0 0 24 24">
@@ -261,7 +261,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
                     </svg>
                 </a>
 
-                <a href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&amp;sender_device=pc"
+                <a href="https://www.tiktok.com/@famira_tech"
                    target="_blank" rel="noopener noreferrer"
                    aria-label="TikTok">
                     <svg viewBox="0 0 24 24">
@@ -286,13 +286,15 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
         <nav class="navbar navbar-expand-lg p-0">
             <div class="container-fluid">
 
-                <a href="beranda.php" class="famira-logo">
+                <a href="/famira_kebaya/pelanggan_sdh_login/beranda.php"
+                   class="famira-logo">
                     FAMIRA~KEBAYA
                 </a>
 
                 <div class="d-flex align-items-center gap-3 order-lg-3">
 
-                    <a href="profil.php"
+                    <!-- IKON PROFIL -->
+                    <a href="/famira_kebaya/pelanggan_sdh_login/profil_pelanggan.php"
                        class="famira-profile"
                        title="<?= htmlspecialchars($namaPelanggan, ENT_QUOTES, 'UTF-8') ?>"
                        aria-label="Profil pelanggan">
@@ -320,35 +322,35 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
                     <ul class="navbar-nav famira-menu">
 
                         <li class="nav-item">
-                            <a href="beranda.php"
+                            <a href="/famira_kebaya/pelanggan_sdh_login/beranda.php"
                                class="nav-link <?= $halaman === 'beranda.php' ? 'active' : '' ?>">
                                 Beranda
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="koleksi.php"
+                            <a href="/famira_kebaya/pelanggan_sdh_login/koleksi.php"
                                class="nav-link <?= $halaman === 'koleksi.php' ? 'active' : '' ?>">
                                 Koleksi
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="riwayat.php"
+                            <a href="/famira_kebaya/pelanggan_sdh_login/riwayat.php"
                                class="nav-link <?= $halaman === 'riwayat.php' ? 'active' : '' ?>">
                                 Riwayat
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="cara_sewa.php"
+                            <a href="/famira_kebaya/pelanggan_sdh_login/cara_sewa.php"
                                class="nav-link <?= $halaman === 'cara_sewa.php' ? 'active' : '' ?>">
                                 Cara Sewa
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="kontak.php"
+                            <a href="/famira_kebaya/pelanggan_sdh_login/kontak.php"
                                class="nav-link <?= $halaman === 'kontak.php' ? 'active' : '' ?>">
                                 Kontak
                             </a>
