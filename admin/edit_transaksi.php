@@ -259,7 +259,7 @@ $kode  = kode_transaksi($id);
 $sisa  = $t["total_harga"] - $t["total_dp"];
 ?>
 <!doctype html>
-<html lang="id">
+<html lang="id" class="pg-admin pg-trx">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -268,7 +268,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
       href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="transaksi.css?v=<?= (int) @filemtime(__DIR__ . "/transaksi.css") ?>" />
+    <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
   </head>
   <body>
     <?php sprite_ikon(); include "sidebar.php"; ?>
@@ -504,61 +504,5 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
       </form>
     </main>
 
-    <script>
-      // Hitung subtotal, total, DP dan sisa secara langsung di layar (hasil resmi dihitung ulang oleh PHP saat disimpan)
-      var status  = document.getElementById("status");
-      var dp      = document.getElementById("dp");
-      var sisa    = document.getElementById("sisa");
-      var totalEl = document.getElementById("total-harga");
-      var teksTotal = document.getElementById("teks-total");
-
-      function rp(n) {
-        return "Rp " + n.toLocaleString("id-ID");
-      }
-
-      function hitung(dariStatus) {
-        var total = 0;
-        document.querySelectorAll(".jumlah").forEach(function (input) {
-          var sub = (parseInt(input.value) || 0) * parseInt(input.dataset.harga);
-          document.getElementById(input.dataset.sub).value = rp(sub);
-          total += sub;
-        });
-        totalEl.textContent = rp(total);
-        teksTotal.textContent = rp(total);
-
-        if (status.value === "Lunas") {
-          dp.value = total;
-        } else if (status.value === "Belum Bayar") {
-          dp.value = 0;
-        } else if (status.value === "DP 50%" && (dariStatus || !(parseInt(dp.value) > 0))) {
-          dp.value = Math.floor(total / 2);
-        }   // "Menunggu Konfirmasi" dan "Gagal": DP tidak diubah
-        if (parseInt(dp.value) > total) dp.value = total;
-
-        dp.readOnly = status.value !== "DP 50%";
-        sisa.value = rp(total - (parseInt(dp.value) || 0));
-      }
-
-      status.addEventListener("change", function () { hitung(true); });
-      dp.addEventListener("input", function () { hitung(false); });
-      document.querySelectorAll(".jumlah").forEach(function (i) {
-        i.addEventListener("input", function () { hitung(false); });
-      });
-      hitung(false);
-
-      // Bulatan warna ikut berubah saat pilihan warna diganti (dan sesuai pilihan saat halaman dibuka)
-      document.querySelectorAll(".pilih-warna").forEach(function (pilih) {
-        function ubahTitik() {
-          var opsi = pilih.options[pilih.selectedIndex];
-          var titik = document.getElementById(pilih.dataset.titik);
-          if (!opsi || !titik || !opsi.dataset.hex) return;
-          titik.style.setProperty("--w", opsi.dataset.hex);
-          titik.style.backgroundColor = opsi.dataset.hex;
-        }
-        pilih.addEventListener("change", ubahTitik);
-        pilih.addEventListener("input", ubahTitik);
-        ubahTitik();
-      });
-    </script>
   </body>
 </html>

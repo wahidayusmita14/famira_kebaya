@@ -595,7 +595,70 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
           serif;
         color: var(--text-rose);
       }
-
+      /* ===== Koleksi populer ===== */
+      .popular {
+        padding: 70px 0 100px;
+      }
+      .pop-grid {
+        max-width: 1260px; /* isi 1212px + padding 24px kiri-kanan */
+        margin: 44px auto 0;
+        padding: 0 24px;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .pop {
+        display: block;
+        width: 100%;
+        padding: 0;
+        background: none;
+        border: 0;
+        text-align: center;
+        font-family: inherit;
+      }
+      .pop__media {
+        display: block;
+        position: relative;
+        aspect-ratio: 1;
+        border: 2px solid #b8607a;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #f6e9e9;
+        box-shadow: 0 3px 8px rgba(143, 79, 111, 0.25);
+        transition:
+          transform 0.35s ease,
+          box-shadow 0.35s ease;
+      }
+      .pop__media img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 18%;
+        transition: transform 0.7s ease;
+      }
+      .pop__name {
+        display: block;
+        margin-top: 16px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--wine);
+        transition: color 0.3s ease;
+      }
+      .pop:hover .pop__media,
+      .pop:focus-visible .pop__media {
+        transform: translateY(-8px);
+        box-shadow: 0 14px 24px rgba(143, 79, 111, 0.35);
+      }
+      .pop:hover img {
+        transform: scale(1.06);
+      }
+      .pop:hover .pop__name {
+        color: var(--primary);
+      }
+      .pop:active .pop__media {
+        transform: translateY(-3px);
+      }
       /* ===== Galeri ===== */
       .gallery {
         position: relative;

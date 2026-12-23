@@ -224,14 +224,13 @@ function tampilPesan() {
 }
 function kepalaHtml($judul) { ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="pg-admin pg-dash pg-kebaya">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($judul) ?> | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css">
-  <link rel="stylesheet" href="kebaya.css?v=<?= (int) @filemtime(__DIR__ . "/kebaya.css") ?>">
+  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 </head>
 <body>
 <?php }
@@ -337,177 +336,5 @@ function modalHapus() { ?>
 
 /* ===== JavaScript halaman kebaya ===== */
 function skripKebaya() {
-    echo "<script>\n" . <<<'JS'
-/* Interaksi halaman Kelola Kebaya: pop-up hapus, input foto, format rupiah, color picker */
-(function () {
-  "use strict";
-
-  /* ---------- Pop-up hapus ---------- */
-  var modal = document.getElementById("modalHapus");
-  if (modal) {
-    var terakhir = null;
-    var form = modal.querySelector("form");
-    var tutup = function () {
-      modal.hidden = true;
-      document.body.classList.remove("modal-buka");
-      form.querySelector("[type=submit]").disabled = false;
-      if (terakhir) terakhir.focus();
-    };
-    document.querySelectorAll("[data-hapus]").forEach(function (tombol) {
-      tombol.addEventListener("click", function () {
-        terakhir = tombol;
-        form.elements.id.value = tombol.dataset.hapus;
-        modal.querySelector("[data-nama]").textContent = tombol.dataset.nama || "kebaya ini";
-        modal.hidden = false;
-        document.body.classList.add("modal-buka");
-        modal.querySelector(".btn-garis").focus();
-      });
-    });
-    modal.addEventListener("click", function (ev) {
-      if (ev.target === modal || ev.target.closest("[data-tutup]")) tutup();
-    });
-    document.addEventListener("keydown", function (ev) {
-      if (modal.hidden) return;
-      if (ev.key === "Escape") tutup();
-      if (ev.key === "Tab") {   // fokus tidak keluar dari pop-up
-        var el = modal.querySelectorAll("button");
-        var awal = el[0], akhir = el[el.length - 1];
-        if (ev.shiftKey && document.activeElement === awal) { ev.preventDefault(); akhir.focus(); }
-        else if (!ev.shiftKey && document.activeElement === akhir) { ev.preventDefault(); awal.focus(); }
-      }
-    });
-    form.addEventListener("submit", function () { form.querySelector("[type=submit]").disabled = true; });
-  }
-
-  /* ---------- Input foto + pratinjau ---------- */
-  var berkas = document.querySelector(".berkas input[type=file]");
-  if (berkas) {
-    var namaEl = document.querySelector(".berkas-nama");
-    var gambar = document.querySelector(".pratinjau");
-    var awalNama = namaEl.textContent, awalSrc = gambar.getAttribute("src"), url = null;
-    berkas.addEventListener("change", function () {
-      if (url) URL.revokeObjectURL(url);
-      var f = berkas.files[0];
-      if (!f) {
-        namaEl.textContent = awalNama;
-        if (awalSrc) gambar.src = awalSrc; else gambar.hidden = true;
-        return;
-      }
-      namaEl.textContent = f.name;
-      url = URL.createObjectURL(f);
-      gambar.src = url;
-      gambar.hidden = false;
-    });
-  }
-
-  /* ---------- Format harga: 75000 -> Rp 75.000 ---------- */
-  document.querySelectorAll("[data-rupiah]").forEach(function (el) {
-    var format = function () {
-      var angka = el.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
-      el.value = angka ? "Rp " + angka.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
-    };
-    el.addEventListener("input", format);
-    format();
-  });
-
-  /* ---------- Color picker ---------- */
-  function hsvKeRgb(h, s, v) {
-    var f = function (n) {
-      var k = (n + h / 60) % 6;
-      return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1))));
-    };
-    return [f(5), f(3), f(1)];
-  }
-  function rgbKeHsv(r, g, b) {
-    r /= 255; g /= 255; b /= 255;
-    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0;
-    if (d) {
-      if (mx === r) h = ((g - b) / d) % 6;
-      else if (mx === g) h = (b - r) / d + 2;
-      else h = (r - g) / d + 4;
-      h *= 60; if (h < 0) h += 360;
-    }
-    return [h, mx ? d / mx : 0, mx];
-  }
-  function hex(rgb) { return "#" + rgb.map(function (n) { return ("0" + n.toString(16)).slice(-2); }).join("").toUpperCase(); }
-  function bacaHex(t) {
-    t = t.trim();
-    if (t[0] !== "#") t = "#" + t;
-    if (/^#[0-9a-f]{3}$/i.test(t)) t = "#" + t.slice(1).replace(/./g, "$&$&");
-    return /^#[0-9a-f]{6}$/i.test(t) ? [1, 3, 5].map(function (i) { return parseInt(t.substr(i, 2), 16); }) : null;
-  }
-
-  document.querySelectorAll(".cp").forEach(function (cp) {
-    var nilai = cp.querySelector(".cp-nilai"), trigger = cp.querySelector(".cp-trigger"),
-        pop = cp.querySelector(".cp-pop"), sv = cp.querySelector(".cp-sv"),
-        titik = cp.querySelector(".cp-sv-titik"), hue = cp.querySelector(".cp-hue"),
-        contoh = cp.querySelectorAll(".cp-contoh"), kolomKode = cp.querySelector(".cp-kode");
-    var hsv = rgbKeHsv.apply(null, bacaHex(nilai.value) || [204, 204, 204]);
-
-    function tampil(awal) {
-      if (!awal) {   // render pertama tidak menimpa nilai dari server
-        var h = hex(hsvKeRgb(hsv[0], hsv[1], hsv[2]));
-        nilai.value = h;
-        contoh.forEach(function (c) { c.style.background = h; });
-        if (kolomKode) kolomKode.value = h;   // kolom kode ikut terisi otomatis
-      }
-      sv.style.setProperty("--h", hsv[0]);
-      hue.value = Math.round(hsv[0]);
-      titik.style.left = hsv[1] * 100 + "%";
-      titik.style.top = (1 - hsv[2]) * 100 + "%";
-    }
-    function atur(h) {
-      var rgb = bacaHex(h);
-      if (!rgb) return false;
-      var baru = rgbKeHsv(rgb[0], rgb[1], rgb[2]);
-      if (baru[1] === 0 || baru[2] === 0) baru[0] = hsv[0];   // abu-abu/hitam: pertahankan hue
-      hsv = baru;
-      return true;
-    }
-
-    function geser(ev) {
-      var k = sv.getBoundingClientRect();
-      hsv[1] = Math.min(1, Math.max(0, (ev.clientX - k.left) / k.width));
-      hsv[2] = 1 - Math.min(1, Math.max(0, (ev.clientY - k.top) / k.height));
-      tampil();
-    }
-    sv.addEventListener("pointerdown", function (ev) {
-      sv.setPointerCapture(ev.pointerId);
-      geser(ev);
-      sv.onpointermove = geser;
-    });
-    sv.addEventListener("pointerup", function () { sv.onpointermove = null; });
-    sv.addEventListener("pointercancel", function () { sv.onpointermove = null; });
-    sv.addEventListener("keydown", function (ev) {
-      var langkah = ev.shiftKey ? 0.1 : 0.02, ada = true;
-      if (ev.key === "ArrowLeft") hsv[1] = Math.max(0, hsv[1] - langkah);
-      else if (ev.key === "ArrowRight") hsv[1] = Math.min(1, hsv[1] + langkah);
-      else if (ev.key === "ArrowUp") hsv[2] = Math.min(1, hsv[2] + langkah);
-      else if (ev.key === "ArrowDown") hsv[2] = Math.max(0, hsv[2] - langkah);
-      else ada = false;
-      if (ada) { ev.preventDefault(); tampil(); }
-    });
-    hue.addEventListener("input", function () { hsv[0] = +hue.value; tampil(); });
-    cp.querySelectorAll(".cp-preset button").forEach(function (b) {
-      b.addEventListener("click", function () { atur(b.dataset.warna); tampil(); });
-    });
-
-    /* Pop-up warna selalu membuka ke ATAS. */
-    function buka(ya) {
-      pop.hidden = !ya;
-      trigger.setAttribute("aria-expanded", ya ? "true" : "false");
-      if (ya) sv.focus({ preventScroll: true });
-    }
-    trigger.addEventListener("click", function () { buka(pop.hidden); });
-    document.addEventListener("pointerdown", function (ev) { if (!pop.hidden && !cp.contains(ev.target)) buka(false); });
-    cp.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !pop.hidden) { buka(false); trigger.focus(); } });
-
-    /* Klik kolom kode -> buka color picker */
-    if (kolomKode) kolomKode.addEventListener("click", function () { buka(pop.hidden); });
-
-    tampil(true);
-  });
-})();
-JS
-    . "\n</script>\n</body>\n</html>";
+    echo "</body>\n</html>";
 }
