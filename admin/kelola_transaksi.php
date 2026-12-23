@@ -152,7 +152,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     mysqli_query($conn, "UPDATE detail_pemesanan SET status_kebaya = 'Berlangsung' WHERE id_detail = $id_detail");
                     $ada_perubahan = true;
                 } elseif ($d["status_kebaya"] === "Berlangsung") {
-                    mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia + $jumlah WHERE id_varian = $id_varian");
+                    mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = LEAST(stok_total, stok_tersedia + $jumlah) WHERE id_varian = $id_varian");
                     mysqli_query($conn, "UPDATE detail_pemesanan SET status_kebaya = 'Selesai' WHERE id_detail = $id_detail");
                     $ada_perubahan = true;
                 }
@@ -176,7 +176,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             foreach ($daftar as $d) {
                 // Kebaya yang sedang disewa sudah mengurangi stok, jadi stoknya dikembalikan
                 if ($d["status_kebaya"] === "Berlangsung") {
-                    mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia + " . (int)$d["jumlah"] . "
+                    mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = LEAST(stok_total, stok_tersedia + " . (int)$d["jumlah"] . ")
                         WHERE id_varian = " . (int)$d["id_varian"]);
                 }
                 mysqli_query($conn, "UPDATE detail_pemesanan SET status_kebaya = 'Selesai' WHERE id_detail = " . (int)$d["id_detail"]);
@@ -194,7 +194,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $berjalan = ambil_semua($conn, "SELECT id_varian, jumlah FROM detail_pemesanan
                 WHERE id_pemesanan = $id AND status_kebaya = 'Berlangsung'");
             foreach ($berjalan as $d) {
-                mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = stok_tersedia + " . (int)$d["jumlah"] . "
+                mysqli_query($conn, "UPDATE varian_produk SET stok_tersedia = LEAST(stok_total, stok_tersedia + " . (int)$d["jumlah"] . ")
                     WHERE id_varian = " . (int)$d["id_varian"]);
             }
             set_pesan("sukses", "Transaksi " . kode_transaksi($id) . " berhasil dihapus.");
@@ -422,9 +422,9 @@ foreach ($daftar_nota as $n) {
                     <span class="badge <?= kelas_badge_bayar($info["status_pemesanan"]) ?>"><?= e(label_status($info["status_pemesanan"])) ?></span>
                   </td>
                   <td rowspan="<?= $jml_baris ?>">
-                    <?php foreach ($nota_ini as $n): ?>
+                    <?php foreach (array_slice($nota_ini, -1) as $n): // hanya nota terbaru ?>
                       <a class="nota" href="nota.php?id=<?= (int)$n["id_nota"] ?>" target="_blank" rel="noopener">
-                        <svg class="ikon" aria-hidden="true"><use href="#i-file" /></svg><?= in_array($n["jenis_nota"], ["Lunas", "Pelunasan"], true) ? "Nota Lunas" : "Nota DP" ?>
+                        <svg class="ikon" aria-hidden="true"><use href="#i-file" /></svg><?= ($info["status_pemesanan"] === "Lunas" || in_array($n["jenis_nota"], ["Lunas", "Pelunasan"], true)) ? "Nota Lunas" : "Nota DP" ?>
                       </a>
                     <?php endforeach; ?>
                     <?php if (count($nota_ini) === 0): ?>-<?php endif; ?>

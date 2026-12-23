@@ -262,7 +262,7 @@ $id_nota    = $nota ? (int)$nota["id_nota"] : 0;
                 <a class="btn-lihat" href="<?= e(file_url($file_ktp, FOLDER_KTP)) ?>" target="_blank" rel="noopener">
                   <svg class="ikon" aria-hidden="true"><use href="#i-eye" /></svg>Lihat Foto KTP
                 </a>
-              <?php else: ?><span class="kosong">Belum ada file</span><?php endif; ?>
+              <?php else: ?><span class="kosong"><?= $status_semua === "Selesai" ? "Sudah dihapus otomatis (sewa selesai)" : "Belum ada file" ?></span><?php endif; ?>
             </div>
             <div class="berkas">
               Bukti Transaksi
@@ -275,7 +275,14 @@ $id_nota    = $nota ? (int)$nota["id_nota"] : 0;
             </div>
             <div class="berkas">
               Nota
-              <img src="https://placehold.co/82x46?text=Nota" width="82" height="46" alt="Nota" />
+              <?php if ($id_nota): // pratinjau isi nota (diperkecil) ?>
+                <span style="display:block;width:82px;height:46px;overflow:hidden;border-radius:10px;background:#fff">
+                  <iframe src="nota.php?id=<?= $id_nota ?>" title="Pratinjau nota" tabindex="-1" scrolling="no"
+                    style="width:656px;height:368px;border:0;transform:scale(.125);transform-origin:0 0;pointer-events:none"></iframe>
+                </span>
+              <?php else: ?>
+                <img src="https://placehold.co/82x46?text=Nota" width="82" height="46" alt="Nota belum ada" />
+              <?php endif; ?>
               <?php if ($id_nota): ?>
                 <a class="btn-lihat" href="nota.php?id=<?= $id_nota ?>" target="_blank" rel="noopener">
                   <svg class="ikon" aria-hidden="true"><use href="#i-eye" /></svg>Lihat Nota

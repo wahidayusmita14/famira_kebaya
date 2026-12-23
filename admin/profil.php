@@ -103,11 +103,11 @@ unset($_SESSION["pesan"], $_SESSION["sukses"]);
     <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
     <div class="isian">
       <label>Username<input name="username" value="<?= e($admin["username"]) ?>" maxlength="50" required></label>
-      <label>Password<input type="password" name="password_baru" placeholder="Kosongkan jika tidak diganti" autocomplete="new-password"></label>
+      <label>Password<span class="field-pw"><input type="password" name="password_baru" placeholder="Kosongkan jika tidak diganti" autocomplete="new-password"><button type="button" class="pw-mata" aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="mata-buka"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><g class="mata-coret"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g></svg></button></span></label>
       <label>No. HP<input name="no_hp" value="<?= e($admin["no_hp"]) ?>" maxlength="15" required></label>
     </div>
     <div class="simpan">
-      <label>Password saat ini<input type="password" name="password_lama" autocomplete="current-password" required></label>
+      <label>Password saat ini<span class="field-pw"><input type="password" name="password_lama" autocomplete="current-password" required><button type="button" class="pw-mata" aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="mata-buka"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><g class="mata-coret"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g></svg></button></span></label>
       <button type="submit">Simpan Perubahan</button>
     </div>
   </form>
