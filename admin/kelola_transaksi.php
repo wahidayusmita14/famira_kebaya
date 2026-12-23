@@ -422,9 +422,9 @@ foreach ($daftar_nota as $n) {
                     <span class="badge <?= kelas_badge_bayar($info["status_pemesanan"]) ?>"><?= e(label_status($info["status_pemesanan"])) ?></span>
                   </td>
                   <td rowspan="<?= $jml_baris ?>">
-                    <?php foreach ($nota_ini as $n): ?>
+                    <?php foreach (array_slice($nota_ini, -1) as $n): // hanya nota terbaru ?>
                       <a class="nota" href="nota.php?id=<?= (int)$n["id_nota"] ?>" target="_blank" rel="noopener">
-                        <svg class="ikon" aria-hidden="true"><use href="#i-file" /></svg><?= in_array($n["jenis_nota"], ["Lunas", "Pelunasan"], true) ? "Nota Lunas" : "Nota DP" ?>
+                        <svg class="ikon" aria-hidden="true"><use href="#i-file" /></svg><?= ($info["status_pemesanan"] === "Lunas" || in_array($n["jenis_nota"], ["Lunas", "Pelunasan"], true)) ? "Nota Lunas" : "Nota DP" ?>
                       </a>
                     <?php endforeach; ?>
                     <?php if (count($nota_ini) === 0): ?>-<?php endif; ?>
