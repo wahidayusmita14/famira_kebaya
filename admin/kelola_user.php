@@ -1,248 +1,772 @@
+
 <?php
 require_once __DIR__ . "/../config.php";
-require_once __DIR__ . "/soft_delete.php";   // soft delete: kolom deleted_at
-pastikan_kolom_soft_delete($conn);
-header("Cache-Control: no-store");
-if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
-if (empty($_SESSION["token"])) $_SESSION["token"] = bin2hex(random_bytes(32));
+require_once __DIR__ . "/soft_delete.php";
 
-function e($v) { return htmlspecialchars((string) $v); }
+pastikan_kolom_soft_delete($conn);
+
+header("Cache-Control: no-store");
+
+if (empty($_SESSION["admin"])) {
+    header("Location: login.php");
+    exit;
+}
+
+if (empty($_SESSION["token"])) {
+    $_SESSION["token"] = bin2hex(random_bytes(32));
+}
+
+function e($v) {
+    return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+}
+
 function baris($conn, $sql, $tipe, ...$nilai) {
     $q = $conn->prepare($sql);
-    $q->bind_param($tipe, ...$nilai);
+
+    if ($tipe !== "") {
+        $q->bind_param($tipe, ...$nilai);
+    }
+
     $q->execute();
+
     return $q->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
-$admin = baris($conn, "SELECT id_admin, username, role FROM admin WHERE username = ? AND deleted_at IS NULL", "s", $_SESSION["admin"])[0] ?? null;
-if (!$admin) { header("Location: logout.php"); exit; }
-// Cocok untuk "super_admin", "superadmin", atau "Super Admin"
-$isSuper = str_replace(["_", " "], "", strtolower($admin["role"])) === "superadmin";
+/* ===== DATA ADMIN LOGIN ===== */
 
-/* ===== SIMPAN & HAPUS ===== */
+$admin = baris(
+    $conn,
+    "SELECT id_admin, username, role
+     FROM admin
+     WHERE username = ? AND deleted_at IS NULL",
+    "s",
+    $_SESSION["admin"]
+)[0] ?? null;
+
+if (!$admin) {
+    header("Location: logout.php");
+    exit;
+}
+
+$isSuper = str_replace(
+    ["_", " "],
+    "",
+    strtolower($admin["role"])
+) === "superadmin";
+
+/* ===== SIMPAN & HAPUS DATA ===== */
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
     $id = (int) ($_POST["id"] ?? 0);
+    $pesan = "";
+
     try {
-        if (!hash_equals($_SESSION["token"], $_POST["token"] ?? "")) {
+
+        if (!hash_equals(
+            $_SESSION["token"],
+            $_POST["token"] ?? ""
+        )) {
             $pesan = "Sesi form tidak valid. Coba lagi.";
+
         } elseif (($_POST["aksi"] ?? "") === "hapus_admin") {
-            // Dicek di server, bukan hanya disembunyikan di tampilan
+
             if (!$isSuper) {
                 $pesan = "Hanya super admin yang boleh menghapus admin.";
+
             } elseif ($id === (int) $admin["id_admin"]) {
                 $pesan = "Akun sendiri tidak bisa dihapus.";
+
             } else {
-                // SOFT DELETE: hanya diberi tanda deleted_at, barisnya tetap ada di database
-                $q = $conn->prepare("UPDATE admin SET deleted_at = NOW() WHERE id_admin = ? AND deleted_at IS NULL AND REPLACE(REPLACE(LOWER(role), '_', ''), ' ', '') <> 'superadmin'");
+
+                $q = $conn->prepare("
+                    UPDATE admin
+                    SET deleted_at = NOW()
+                    WHERE id_admin = ?
+                    AND deleted_at IS NULL
+                    AND REPLACE(
+                        REPLACE(LOWER(role), '_', ''),
+                        ' ',
+                        ''
+                    ) <> 'superadmin'
+                ");
+
                 $q->bind_param("i", $id);
                 $q->execute();
-                $pesan = "Admin dihapus.";
+
+                $pesan = $q->affected_rows > 0
+                    ? "Admin berhasil dihapus."
+                    : "Admin tidak ditemukan atau tidak dapat dihapus.";
             }
+
         } elseif (($_POST["aksi"] ?? "") === "hapus") {
-            // SOFT DELETE: pelanggan hilang dari halaman admin, tetapi data & riwayat transaksinya tetap utuh
-            $q = $conn->prepare("UPDATE pelanggan SET deleted_at = NOW() WHERE id_pelanggan = ? AND deleted_at IS NULL");
+
+            $q = $conn->prepare("
+                UPDATE pelanggan
+                SET deleted_at = NOW()
+                WHERE id_pelanggan = ?
+                AND deleted_at IS NULL
+            ");
+
             $q->bind_param("i", $id);
             $q->execute();
-            $pesan = "Pelanggan dihapus.";
+
+            $pesan = $q->affected_rows > 0
+                ? "Pelanggan berhasil dihapus."
+                : "Pelanggan tidak ditemukan.";
+
         } else {
             $pesan = "Aksi tidak dikenal.";
         }
+
     } catch (mysqli_sql_exception $ex) {
+
         error_log($ex->getMessage());
-        $pesan = "Gagal. Email mungkin sudah dipakai, atau data masih terhubung dengan transaksi.";
+
+        $pesan = "Gagal memproses data. Silakan coba kembali.";
     }
+
     $_SESSION["pesan"] = $pesan;
+
     header("Location: kelola_user.php");
     exit;
 }
+
+/* ===== PESAN NOTIFIKASI ===== */
+
 $pesan = $_SESSION["pesan"] ?? "";
 unset($_SESSION["pesan"]);
 
-/* ===== AMBIL DATA ===== */
+/* ===== AMBIL DATA PELANGGAN ===== */
 
 $cari = trim($_GET["q"] ?? "");
-$pelanggan = baris($conn, "SELECT id_pelanggan, nama_lengkap, email, no_hp, alamat, berat_badan, tinggi_badan, rekomendasi_ukuran FROM pelanggan WHERE deleted_at IS NULL AND nama_lengkap LIKE ? ORDER BY id_pelanggan", "s", "%" . addcslashes($cari, "%_\\") . "%");
 
-$daftarAdmin = $isSuper ? $conn->query("SELECT id_admin, username, no_hp, role FROM admin WHERE deleted_at IS NULL AND REPLACE(REPLACE(LOWER(role), '_', ''), ' ', '') <> 'superadmin' ORDER BY id_admin")->fetch_all(MYSQLI_ASSOC) : [];
+$pelanggan = baris(
+    $conn,
+    "SELECT
+        id_pelanggan,
+        nama_lengkap,
+        username,
+        email,
+        no_hp,
+        alamat,
+        created_at
+     FROM pelanggan
+     WHERE deleted_at IS NULL
+     AND nama_lengkap LIKE ?
+     ORDER BY id_pelanggan ASC",
+    "s",
+    "%" . addcslashes($cari, "%_\\") . "%"
+);
 
-// 50.00 -> "50 kg"; kosong -> "-"
-function angka($nilai, $satuan) {
-    if ($nilai === null || $nilai === "") return "-";
-    return rtrim(rtrim(number_format((float) $nilai, 2, ".", ""), "0"), ".") . " " . $satuan;
-}
+/* ===== DAFTAR ADMIN ===== */
+
+$daftarAdmin = $isSuper
+    ? $conn->query("
+        SELECT id_admin, username, no_hp, role
+        FROM admin
+        WHERE deleted_at IS NULL
+        AND REPLACE(
+            REPLACE(LOWER(role), '_', ''),
+            ' ',
+            ''
+        ) <> 'superadmin'
+        ORDER BY id_admin
+    ")->fetch_all(MYSQLI_ASSOC)
+    : [];
+
+/* ===== IKON DETAIL ===== */
+
 function ikonDetail($n) {
-    $p = ["id"   => '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-2 5.3-2 6 0M14 10h5M14 14h4"/>',
-          "mail" => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-          "hp"   => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
-          "kunci"=> '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
-          "rumah"=> '<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',
-          "tb"   => '<circle cx="8" cy="5" r="2"/><path d="M5 21v-9l3-2 3 2v9M17 4v16M15 6l2-2 2 2M15 18l2 2 2-2"/>',
-          "bb"   => '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v6l2-1 2 1V4"/>'];
-    return '<svg class="ikon" viewBox="0 0 24 24">' . $p[$n] . '</svg>';
+
+    $p = [
+        "id" => '<rect x="2" y="5" width="20" height="14" rx="2"/>
+                 <circle cx="8.5" cy="11" r="2"/>
+                 <path d="M5.5 16c.7-2 5.3-2 6 0M14 10h5M14 14h4"/>',
+
+        "mail" => '<rect x="3" y="5" width="18" height="14" rx="2"/>
+                   <path d="M3 7l9 6 9-6"/>',
+
+        "hp" => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+
+        "kunci" => '<circle cx="8" cy="15" r="4"/>
+                    <path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+
+        "rumah" => '<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>'
+    ];
+
+    return '<svg class="ikon" viewBox="0 0 24 24">'
+        . ($p[$n] ?? '') .
+        '</svg>';
 }
+
+/* ===== IKON TOMBOL ===== */
+
 function gambar($n) {
-    $p = ["edit" => '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
-          "lihat" => '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-          "hapus" => '<path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'];
-    return '<svg class="ikon" viewBox="0 0 24 24">' . $p[$n] . '</svg>';
+
+    $p = [
+        "edit" => '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
+
+        "lihat" => '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>
+                    <circle cx="12" cy="12" r="3"/>',
+
+        "hapus" => '<path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'
+    ];
+
+    return '<svg class="ikon" viewBox="0 0 24 24">'
+        . ($p[$n] ?? '') .
+        '</svg>';
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="id" class="pg-admin pg-dash pg-user">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kelola User | Famira Kebaya</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Kelola User | Famira Kebaya</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 </head>
+
 <body>
+
 <?php include __DIR__ . "/sidebar.php"; ?>
 
 <main>
-  <header>
-    <div class="kepala"><h1>Kelola User</h1><p>Atur akun admin dan data pelanggan</p></div>
-    <a class="akun" href="profil.php"><b class="avatar">A</b><div><?= e($admin["username"]) ?><small><?= $isSuper ? "Super Admin" : "Administrator" ?></small></div></a>
-  </header>
-  <?php if ($pesan): ?><p class="pesan" role="status"><?= e($pesan) ?></p><?php endif ?>
 
-  <div class="isi">
-    <?php if ($isSuper): ?>
-    <section class="kotak akun-admin">
-      <h3>User Admin</h3>
-      <?php foreach ($daftarAdmin as $a):
-        $ida = (int) $a["id_admin"];
-        $roleLabel = str_replace(["_", " "], "", strtolower($a["role"])) === "superadmin" ? "Super Admin" : "Admin";
-      ?>
-        <article class="kartu-admin">
-          <div class="bulat"><?= ikon("user") ?></div>
-          <div>
-            <p>Id : <b><?= sprintf("FMR%03d", $ida) ?></b></p>
-            <p>Username : <?= e($a["username"]) ?></p>
-            <div class="aksi">
-              <button type="button" class="btn" title="Detail" aria-label="Lihat data admin <?= e($a["username"]) ?>" data-detail-admin
-                data-id="<?= sprintf("FMR%03d", $ida) ?>" data-username="<?= e($a["username"]) ?>"
-                data-hp="<?= e($a["no_hp"] ?: "-") ?>" data-role="<?= e($roleLabel) ?>"><?= gambar("lihat") ?></button>
-              <?php if ($ida !== (int) $admin["id_admin"]): ?>
-                <button type="button" class="btn" title="Hapus" aria-label="Hapus admin <?= e($a["username"]) ?>" data-hapus data-aksi="hapus_admin" data-id="<?= $ida ?>"><?= gambar("hapus") ?></button>
-              <?php endif ?>
+    <header>
+        <div class="kepala">
+            <h1>Kelola User</h1>
+            <p>Atur akun admin dan data pelanggan</p>
+        </div>
+
+        <a class="akun" href="profil.php">
+            <b class="avatar">A</b>
+
+            <div>
+                <?= e($admin["username"]) ?>
+
+                <small>
+                    <?= $isSuper ? "Super Admin" : "Administrator" ?>
+                </small>
             </div>
-          </div>
-        </article>
-      <?php endforeach ?>
-    </section>
-    <?php else: ?>
-    <section class="kotak akun-admin">
-      <h3>Akun Admin</h3>
-      <div class="foto-admin"><?= ikon("user") ?></div>
-      <strong><?= e(ucfirst($admin["role"])) ?></strong><br>
-      <span class="aktif-badge">● Aktif</span>
-      <dl>
-        <dt>Id Admin</dt><dd><?= sprintf("FMR%03d", $admin["id_admin"]) ?></dd>
-        <dt>Username</dt><dd><?= e($admin["username"]) ?></dd>
-        <dt>Password</dt><dd>••••••••</dd>
-      </dl>
-      <div class="dua-tombol">
-        <a class="btn" href="profil.php"><?= gambar("edit") ?>Edit</a>
-        <a class="btn" href="profil.php"><?= gambar("lihat") ?>Detail</a>
-      </div>
-    </section>
+        </a>
+    </header>
 
-    <?php endif ?>
+    <?php if ($pesan): ?>
+        <p class="pesan" role="status">
+            <?= e($pesan) ?>
+        </p>
+    <?php endif; ?>
 
-    <section class="kotak data">
-      <h3><?= $isSuper ? "User Pelanggan" : "Data Pelanggan" ?></h3>
+    <div class="isi">
 
-      <form class="cari" method="get"><input type="search" name="q" value="<?= e($cari) ?>" placeholder="Cari nama pelanggan"></form>
-      <div class="gulir">
-        <table>
-          <tr><th>Id</th><th>Nama Pelanggan</th><th>Email</th><th>No Hp</th><th>Action</th></tr>
-          <?php foreach ($pelanggan as $p): $id = (int) $p["id_pelanggan"]; ?>
-            <tr>
-              <td><?= sprintf("A%03d", $id) ?></td>
-              <td><?= e($p["nama_lengkap"]) ?></td>
-              <td><?= e($p["email"]) ?></td>
-              <td><?= e($p["no_hp"]) ?></td>
-              <td><div class="aksi">
-                <button type="button" title="Lihat" aria-label="Lihat data <?= e($p["nama_lengkap"]) ?>" data-detail
-                  data-id="<?= sprintf("A%03d", $id) ?>" data-nama="<?= e($p["nama_lengkap"]) ?>" data-email="<?= e($p["email"]) ?>"
-                  data-hp="<?= e($p["no_hp"]) ?>" data-alamat="<?= e($p["alamat"] ?: "-") ?>"
-                  data-tb="<?= e(angka($p["tinggi_badan"], "cm")) ?>" data-bb="<?= e(angka($p["berat_badan"], "kg")) ?>"
-                  data-ukuran="<?= e($p["rekomendasi_ukuran"] ?: "-") ?>"><?= gambar("lihat") ?></button>
-                <button type="button" title="Hapus" aria-label="Hapus data <?= e($p["nama_lengkap"]) ?>" data-hapus data-aksi="hapus" data-id="<?= $id ?>"><?= gambar("hapus") ?></button>
-              </div></td>
-            </tr>
-          <?php endforeach ?>
-          <?php if (!$pelanggan): ?><tr><td colspan="5">Pelanggan tidak ditemukan.</td></tr><?php endif ?>
-        </table>
-      </div>
-    </section>
-  </div>
+        <?php if ($isSuper): ?>
+
+        <section class="kotak akun-admin">
+
+            <h3>User Admin</h3>
+
+            <?php foreach ($daftarAdmin as $a):
+
+                $ida = (int) $a["id_admin"];
+
+                $roleLabel = str_replace(
+                    ["_", " "],
+                    "",
+                    strtolower($a["role"])
+                ) === "superadmin"
+                    ? "Super Admin"
+                    : "Admin";
+
+            ?>
+
+                <article class="kartu-admin">
+
+                    <div class="bulat">
+                        <?= ikon("user") ?>
+                    </div>
+
+                    <div>
+
+                        <p>
+                            Id : <b><?= sprintf("FMR%03d", $ida) ?></b>
+                        </p>
+
+                        <p>
+                            Username : <?= e($a["username"]) ?>
+                        </p>
+
+                        <div class="aksi">
+
+                            <button
+                                type="button"
+                                class="btn"
+                                title="Detail"
+                                aria-label="Lihat data admin <?= e($a["username"]) ?>"
+                                data-detail-admin
+                                data-id="<?= sprintf("FMR%03d", $ida) ?>"
+                                data-username="<?= e($a["username"]) ?>"
+                                data-hp="<?= e($a["no_hp"] ?: "-") ?>"
+                                data-role="<?= e($roleLabel) ?>"
+                            >
+                                <?= gambar("lihat") ?>
+                            </button>
+
+                            <?php if ($ida !== (int) $admin["id_admin"]): ?>
+
+                                <button
+                                    type="button"
+                                    class="btn"
+                                    title="Hapus"
+                                    aria-label="Hapus admin <?= e($a["username"]) ?>"
+                                    data-hapus
+                                    data-aksi="hapus_admin"
+                                    data-id="<?= $ida ?>"
+                                >
+                                    <?= gambar("hapus") ?>
+                                </button>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            <?php endforeach; ?>
+
+        </section>
+
+        <?php else: ?>
+
+        <section class="kotak akun-admin">
+
+            <h3>Akun Admin</h3>
+
+            <div class="foto-admin">
+                <?= ikon("user") ?>
+            </div>
+
+            <strong><?= e(ucfirst($admin["role"])) ?></strong>
+
+            <br>
+
+            <span class="aktif-badge">● Aktif</span>
+
+            <dl>
+
+                <dt>Id Admin</dt>
+                <dd><?= sprintf("FMR%03d", $admin["id_admin"]) ?></dd>
+
+                <dt>Username</dt>
+                <dd><?= e($admin["username"]) ?></dd>
+
+                <dt>Password</dt>
+                <dd>••••••••</dd>
+
+            </dl>
+
+            <div class="dua-tombol">
+
+                <a class="btn" href="profil.php">
+                    <?= gambar("edit") ?>Edit
+                </a>
+
+                <a class="btn" href="profil.php">
+                    <?= gambar("lihat") ?>Detail
+                </a>
+
+            </div>
+
+        </section>
+
+        <?php endif; ?>
+
+        <!-- DATA PELANGGAN -->
+
+        <section class="kotak data">
+
+            <h3>
+                <?= $isSuper ? "User Pelanggan" : "Data Pelanggan" ?>
+            </h3>
+
+            <form class="cari" method="get">
+
+                <input
+                    type="search"
+                    name="q"
+                    value="<?= e($cari) ?>"
+                    placeholder="Cari nama pelanggan"
+                >
+
+            </form>
+
+            <div class="gulir">
+
+                <table>
+
+                    <tr>
+                        <th>Id</th>
+                        <th>Nama Pelanggan</th>
+                        <th>Email</th>
+                        <th>No Hp</th>
+                        <th>Action</th>
+                    </tr>
+
+                    <?php foreach ($pelanggan as $p):
+
+                        $id = (int) $p["id_pelanggan"];
+
+                    ?>
+
+                        <tr>
+
+                            <td>
+                                <?= sprintf("A%03d", $id) ?>
+                            </td>
+
+                            <td>
+                                <?= e($p["nama_lengkap"]) ?>
+                            </td>
+
+                            <td>
+                                <?= e($p["email"]) ?>
+                            </td>
+
+                            <td>
+                                <?= e($p["no_hp"]) ?>
+                            </td>
+
+                            <td>
+
+                                <div class="aksi">
+
+                                    <!-- DETAIL PELANGGAN -->
+
+                                    <button
+                                        type="button"
+                                        title="Lihat"
+                                        aria-label="Lihat data <?= e($p["nama_lengkap"]) ?>"
+                                        data-detail
+                                        data-id="<?= sprintf("A%03d", $id) ?>"
+                                        data-nama="<?= e($p["nama_lengkap"]) ?>"
+                                        data-username="<?= e($p["username"]) ?>"
+                                        data-email="<?= e($p["email"]) ?>"
+                                        data-hp="<?= e($p["no_hp"] ?: "-") ?>"
+                                        data-alamat="<?= e($p["alamat"] ?: "-") ?>"
+                                        data-tanggal="<?= e($p["created_at"] ?: "-") ?>"
+                                    >
+                                        <?= gambar("lihat") ?>
+                                    </button>
+
+                                    <!-- HAPUS PELANGGAN -->
+
+                                    <button
+                                        type="button"
+                                        title="Hapus"
+                                        aria-label="Hapus data <?= e($p["nama_lengkap"]) ?>"
+                                        data-hapus
+                                        data-aksi="hapus"
+                                        data-id="<?= $id ?>"
+                                    >
+                                        <?= gambar("hapus") ?>
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                    <?php if (!$pelanggan): ?>
+
+                        <tr>
+                            <td colspan="5">
+                                Pelanggan tidak ditemukan.
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
 </main>
 
-<!-- Pop-up Hapus Data -->
+
+<!-- POPUP HAPUS DATA -->
+
 <dialog id="dlgHapus" class="dlg-kecil" aria-labelledby="judulHapus">
-  <button type="button" class="x" aria-label="Tutup" data-tutup>×</button>
-  <div class="lingkar"><?= gambar("hapus") ?></div>
-  <h2 id="judulHapus">Hapus Data?</h2>
-  <p>Apakah anda yakin ingin menghapus data ini?</p>
-  <hr>
-  <form method="post" class="pilihan">
-    <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
-    <input type="hidden" name="id" id="hapusId">
-    <input type="hidden" name="aksi" id="hapusAksi">
-    <button type="button" class="batal" data-tutup>Batal</button>
-    <button type="submit" class="ya"><?= gambar("hapus") ?> Hapus Data</button>
-  </form>
+
+    <button type="button" class="x" aria-label="Tutup" data-tutup>
+        ×
+    </button>
+
+    <div class="lingkar">
+        <?= gambar("hapus") ?>
+    </div>
+
+    <h2 id="judulHapus">Hapus Data?</h2>
+
+    <p>Apakah anda yakin ingin menghapus data ini?</p>
+
+    <hr>
+
+    <form method="post" class="pilihan">
+
+        <input
+            type="hidden"
+            name="token"
+            value="<?= e($_SESSION["token"]) ?>"
+        >
+
+        <input type="hidden" name="id" id="hapusId">
+
+        <input type="hidden" name="aksi" id="hapusAksi">
+
+        <button type="button" class="batal" data-tutup>
+            Batal
+        </button>
+
+        <button type="submit" class="ya">
+            <?= gambar("hapus") ?> Hapus Data
+        </button>
+
+    </form>
+
 </dialog>
 
-<!-- Pop-up Detail Pelanggan -->
+
+<!-- POPUP DETAIL PELANGGAN -->
+
 <dialog id="dlgDetail" class="dlg-detail" aria-labelledby="judulDetail">
-  <div class="dd-kepala">
-    <strong><?= ikon("user") ?><span id="judulDetail">Detail Pelanggan</span></strong>
-    <button type="button" class="dd-tutup" aria-label="Tutup" data-tutup>×</button>
-  </div>
-  <div class="dd-isi">
-    <div class="dd-kiri">
-      <div class="dd-avatar"><?= ikon("user") ?></div>
-      <h3 id="dNama"></h3>
-      <span class="dd-badge"><?= ikon("user") ?>Pelanggan</span>
+
+    <div class="dd-kepala">
+
+        <strong>
+            <?= ikon("user") ?>
+            <span id="judulDetail">Detail Pelanggan</span>
+        </strong>
+
+        <button
+            type="button"
+            class="dd-tutup"
+            aria-label="Tutup"
+            data-tutup
+        >
+            ×
+        </button>
+
     </div>
-    <div class="dd-kanan">
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("id") ?>ID</span><b class="titik">:</b><span id="dId"></span></div>
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("mail") ?>Email</span><b class="titik">:</b><span id="dEmail"></span></div>
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("hp") ?>No. Hp</span><b class="titik">:</b><span id="dHp"></span></div>
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("kunci") ?>Password</span><b class="titik">:</b><span>••••••••</span></div>
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("rumah") ?>Alamat</span><b class="titik">:</b><span id="dAlamat"></span></div>
-      <hr class="dd-garis">
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("tb") ?>TB</span><b class="titik">:</b><span id="dTb"></span></div>
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("bb") ?>BB</span><b class="titik">:</b><span id="dBb"></span></div>
-      <div class="dd-baris"><span class="lb"><?= ikon("baju") ?>Rekomendasi Ukuran</span><b class="titik">:</b><span id="dUkuran"></span></div>
+
+    <div class="dd-isi">
+
+        <div class="dd-kiri">
+
+            <div class="dd-avatar">
+                <?= ikon("user") ?>
+            </div>
+
+            <h3 id="dNama"></h3>
+
+            <span class="dd-badge">
+                <?= ikon("user") ?>Pelanggan
+            </span>
+
+        </div>
+
+        <div class="dd-kanan">
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("id") ?>ID
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="dId"></span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("mail") ?>Email
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="dEmail"></span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("hp") ?>No. Hp
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="dHp"></span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("kunci") ?>Password
+                </span>
+
+                <b class="titik">:</b>
+
+                <span>••••••••</span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("rumah") ?>Alamat
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="dAlamat"></span>
+            </div>
+
+            <hr class="dd-garis">
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("id") ?>Username
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="dUsername"></span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("id") ?>Tanggal Bergabung
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="dTanggal"></span>
+            </div>
+
+        </div>
+
     </div>
-  </div>
+
 </dialog>
 
-<!-- Pop-up Detail Admin -->
+
+<!-- POPUP DETAIL ADMIN -->
+
 <dialog id="dlgAdmin" class="dlg-detail" aria-labelledby="judulAdmin">
-  <div class="dd-kepala">
-    <strong><?= ikon("user") ?><span id="judulAdmin">Detail Admin</span></strong>
-    <button type="button" class="dd-tutup" aria-label="Tutup" data-tutup>×</button>
-  </div>
-  <div class="dd-isi">
-    <div class="dd-kiri">
-      <div class="dd-avatar"><?= ikon("user") ?></div>
-      <h3 id="aUsernameJudul"></h3>
-      <span class="dd-badge"><?= ikon("user") ?><span id="aRoleBadge"></span></span>
+
+    <div class="dd-kepala">
+
+        <strong>
+            <?= ikon("user") ?>
+            <span id="judulAdmin">Detail Admin</span>
+        </strong>
+
+        <button
+            type="button"
+            class="dd-tutup"
+            aria-label="Tutup"
+            data-tutup
+        >
+            ×
+        </button>
+
     </div>
-    <div class="dd-kanan">
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("id") ?>ID</span><b class="titik">:</b><span id="aId"></span></div>
-      <div class="dd-baris"><span class="lb"><?= ikon("user") ?>Username</span><b class="titik">:</b><span id="aUsername"></span></div>
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("hp") ?>No. Hp</span><b class="titik">:</b><span id="aHp"></span></div>
-      <div class="dd-baris"><span class="lb"><?= ikonDetail("kunci") ?>Password</span><b class="titik">:</b><span>••••••••</span></div>
-      <div class="dd-baris"><span class="lb"><?= ikon("baju") ?>Role</span><b class="titik">:</b><span id="aRole"></span></div>
+
+    <div class="dd-isi">
+
+        <div class="dd-kiri">
+
+            <div class="dd-avatar">
+                <?= ikon("user") ?>
+            </div>
+
+            <h3 id="aUsernameJudul"></h3>
+
+            <span class="dd-badge">
+                <?= ikon("user") ?>
+                <span id="aRoleBadge"></span>
+            </span>
+
+        </div>
+
+        <div class="dd-kanan">
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("id") ?>ID
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="aId"></span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikon("user") ?>Username
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="aUsername"></span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("hp") ?>No. Hp
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="aHp"></span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("kunci") ?>Password
+                </span>
+
+                <b class="titik">:</b>
+
+                <span>••••••••</span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikon("baju") ?>Role
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="aRole"></span>
+            </div>
+
+        </div>
+
     </div>
-  </div>
+
 </dialog>
+
 
 </body>
 </html>
