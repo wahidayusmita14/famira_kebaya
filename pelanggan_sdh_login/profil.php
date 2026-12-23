@@ -97,7 +97,7 @@ $belumLunas = (float)($aktivitas['belum_lunas'] ?? 0);
 
 ?>
 
-<?php include __DIR__ . '/includes/navbar.php'; ?>
+<?php include 'includes/header.php'; ?>
 
 <style>
 /* ==========================
@@ -560,4 +560,4 @@ $belumLunas = (float)($aktivitas['belum_lunas'] ?? 0);
 
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>

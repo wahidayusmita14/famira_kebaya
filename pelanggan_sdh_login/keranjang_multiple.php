@@ -1413,7 +1413,7 @@ if ($resultStok) {
     </style>
   </head>
   <body>
-    <?php include __DIR__ . '/../include_login/header.php'; ?>
+<?php include 'includes/header.php'; ?>
 
     <section class="hero">
       <p class="hero__crumb">Koleksi / Keranjang</p>
@@ -1449,7 +1449,7 @@ if ($resultStok) {
       <span class="floating-cart__count" id="floatingCartCount">0</span>
     </button>
 
-    <?php include __DIR__ . '/../include_login/footer.php'; ?>
+    <?php include 'includes/footer.php'; ?>
 
     <div class="kebaya-modal" id="kebayaModal" hidden>
       <div class="kebaya-modal__backdrop" data-modal-close></div>

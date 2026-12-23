@@ -146,7 +146,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 </style>
 </head>
 <body>
-<?php include __DIR__ . '/../include_login/header.php'; ?>
+<?php include 'includes/header.php'; ?>
 <main class="order-page">
   <div class="crumb">Beranda / Keranjang / Form Pemesanan</div>
   <h1 class="page-title">Formulir Pemesanan</h1>
@@ -246,7 +246,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 </div>
 
 <div class="flower">❀</div>
-<?php include __DIR__ . '/../include_login/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>
 <script>
 const CART_KEY='famira_cart_multiple_v1';
 const DATE_KEY='famira_rental_dates_v1';
