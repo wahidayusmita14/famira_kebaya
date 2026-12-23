@@ -14,7 +14,7 @@ require_once __DIR__ . '/../config.php';
 </style>
 </head>
 <body>
-<?php include __DIR__ . '/../include_login/header.php'; ?>
+<?php include 'includes/header.php'; ?>
 <main class="calendar-page">
 <a href="pemesanan.php" class="back">← Kembali ke Form Pemesanan</a>
 <section class="calendar-card">
@@ -30,7 +30,7 @@ require_once __DIR__ . '/../config.php';
 <div class="calendar-actions"><button type="button" class="btn-save" id="saveDates">Simpan</button></div>
 </section>
 </main>
-<?php include __DIR__ . '/../include_login/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>
 <script>
 const KEY='famira_rental_dates_v1';const monthA=document.getElementById('monthA'),monthB=document.getElementById('monthB');const startInput=document.getElementById('startDate'),endInput=document.getElementById('endDate'),duration=document.getElementById('duration');let first=new Date();first.setHours(0,0,0,0);let view=new Date(first.getFullYear(),first.getMonth(),1);let start=null,end=null;
 const fmt=d=>{if(!d)return'';return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const parse=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const same=(a,b)=>a&&b&&fmt(a)===fmt(b);
