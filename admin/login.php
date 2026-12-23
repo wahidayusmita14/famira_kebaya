@@ -39,10 +39,16 @@
                placeholder="Masukkan username" autocomplete="username" required>
       </div>
 
-      <div class="field">
+      <div class="field field-pw">
         <label for="password">Password</label>
         <input type="password" id="password" name="password"
                placeholder="Masukkan password" autocomplete="current-password" required>
+        <button type="button" class="pw-mata" aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="mata-buka"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>
+            <g class="mata-coret"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g>
+          </svg>
+        </button>
       </div>
 
       <button type="submit" class="btn-login" id="btnLogin">Masuk ke Dashboard</button>
