@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/guard.php';
 $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 ?>
 <!doctype html>
@@ -1469,7 +1469,10 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
         }
       }
     </style>
-  </head>
+  <style>.pop{cursor:default}</style>
+<style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}</style>
+<style>.g{overflow:visible}.g__in{position:absolute;inset:0;overflow:hidden;border-radius:inherit}.g--frame .g__in{border-radius:9px}</style>
+</head>
   <body>
     <?php include __DIR__ . '/../include_login/header.php'; ?>
 
@@ -1697,7 +1700,7 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
           price: 75000,
           days: 3,
           base: 0,
-          suggested: "M",
+          suggested: <?= json_encode(ukuran_saran($conn)) ?>,
           desc: "Kebaya modern berpotongan asimetris dengan kerah tegak dan lengan panjang berpundak lembut. Dilengkapi aksen bros rantai bertema bulan dan bintang, serasa dipadukan kain batik motif botani.",
           colors: [
             {
@@ -1720,7 +1723,7 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
           price: 75000,
           days: 3,
           base: 0,
-          suggested: "M",
+          suggested: <?= json_encode(ukuran_saran($conn)) ?>,
           desc: "Kebaya brokat berhias payet, mutiara, dan rumbai manik yang jatuh anggun dari area dada. Potongan bawah bermotif scallop dengan lengan panjang berpundak.",
           colors: [
             {
@@ -1743,7 +1746,7 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
           price: 75000,
           days: 3,
           base: 2,
-          suggested: "M",
+          suggested: <?= json_encode(ukuran_saran($conn)) ?>,
           desc: "Kebaya dengan detail bordir floral yang menghiasi bagian dada hingga depan pakaian. Memiliki aksen kain penghubung pada bagian tengah dada, lengan panjang, serta potongan bawah bermotif scallop yang dihiasi sulaman dekoratif.",
           colors: [
             {
@@ -1772,7 +1775,7 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
           price: 75000,
           days: 3,
           base: 0,
-          suggested: "M",
+          suggested: <?= json_encode(ukuran_saran($conn)) ?>,
           desc: "Kebaya mewah bertabur payet dan kristal dengan potongan depan terbuka. Kerah tinggi dan lengan panjang berpundak memberi kesan anggun dan berwibawa.",
           colors: [
             {
@@ -1795,7 +1798,7 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
           price: 75000,
           days: 3,
           base: 1,
-          suggested: "M",
+          suggested: <?= json_encode(ukuran_saran($conn)) ?>,
           desc: "Kebaya encim klasik dengan bordir bunga warna-warni di sepanjang bagian depan dan ujung lengan. Potongan V-neck yang lembut, nyaman dipakai seharian.",
           colors: [
             {
@@ -1833,29 +1836,8 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
           a: "Kebaya disewakan sebagai set lengkap beserta bawahan. Untuk buster/kamisol, tanyakan ke tim kami saat fitting.",
         },
       ];
-      const TESTIMONIALS = [
-        {
-          name: "Marta Yasmin",
-          meta: "Wisuda Sarjana. Yogyakarta",
-          color: "#FF6078",
-          quote:
-            "Kebaya Kutu Baru Velvet-nya pas banget di badan setelah di-fitting! Payetnya rapi dan mewah, banyak teman kampus yang tanya sewa di mana saat wisuda kemarin.",
-        },
-        {
-          name: "Yusmita Tina",
-          meta: "Acara Lamaran. Batang",
-          color: "#FF6178",
-          quote:
-            "Menyewa kebaya modern sage gold untuk acara lamaran. Bajunya sangat wangi, bersih, dan kain songketnya sudah dijahit wiru rapi jadi tinggal pakai!",
-        },
-        {
-          name: "Kharisfan",
-          meta: "Bridesmaid & Keluarga. Bandung",
-          color: "#FF7F92",
-          quote:
-            "Pelayanan admin dan stylist-nya ramah sekali. Saya dibantu pilih warna kebaya yang cocok dengan undertone kulit untuk acara akad nikah adik.",
-        },
-      ];
+      const TESTIMONIALS = <?= json_encode(daftar_testimoni($conn), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+if (!TESTIMONIALS.length) document.getElementById("testiGrid").textContent = "Belum ada testimoni.";
       /* susunan galeri: [id produk, index warna, kelas, overlay?] */
       const GALLERY = [
         [
@@ -1899,8 +1881,7 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
       /* ---------- Koleksi populer ---------- */
       const popGrid = $("popGrid");
       PRODUCTS.forEach((p, i) => {
-        const b = el("button", "pop reveal");
-        b.type = "button";
+        const b = el('div', 'pop reveal');
         b.style.setProperty("--d", `${i * 0.08}s`);
         const media = el("span", "pop__media shine");
         const img = el("img");
@@ -1912,7 +1893,6 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
           media,
           el("span", "pop__name", p.name.replace("Kebaya ", "Kebaya ")),
         );
-        b.addEventListener("click", () => openModal(p, b));
         popGrid.append(b);
       });
 
@@ -1947,13 +1927,13 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
       GALLERY.forEach((col) => {
         const c = el("div", "col");
         col.forEach(([pid, ci, cls, h, over]) => {
-          const g = el("div", `g shine ${cls}`);
+          const g = el("div", `g ${cls}`);
           g.style.height = `${h}px`;
           const img = el("img");
           img.src = byId(pid).colors[ci].img;
           img.alt = `${byId(pid).name} ${byId(pid).colors[ci].name}`;
           img.loading = "lazy";
-          g.append(img);
+          const inner = el("div", "g__in shine"); inner.append(img); g.append(inner);
           if (over) {
             const o = el("div", "g__over");
             const oi = el("img");
@@ -1965,7 +1945,6 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
               cls.includes("g--frame") && over[0] === "kutubaru"
                 ? "left:-3px;bottom:36px"
                 : "right:-3px;top:40%";
-            g.style.overflow = "visible";
             g.append(o);
           }
           c.append(g);
@@ -1978,8 +1957,8 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
         const c = el("article", "tcard reveal");
         c.style.setProperty("--d", `${i * 0.1}s`);
         const stars = el("div", "stars");
-        stars.setAttribute("aria-label", "Rating 5 dari 5");
-        stars.innerHTML = STAR.repeat(5);
+        stars.setAttribute("aria-label", `Rating ${t.rating} dari 5`);
+        stars.innerHTML = STAR.repeat(t.rating);
         const who = el("div", "tcard__who");
         const info = el("div");
         info.style.setProperty("--c", t.color);
@@ -2038,7 +2017,7 @@ suggested = ukuran yang disarankan (mis. dihitung dari tinggi & berat badan pela
           b.setAttribute("aria-checked", String(i === p.base));
           const dot = el("i");
           dot.style.background = c.hex;
-          b.append(dot, el("span", "", c.name));
+          b.append(dot); b.setAttribute("aria-label", c.name);
           b.addEventListener("click", () => {
             st.color = i;
             colors

@@ -5,24 +5,27 @@ require __DIR__ . '/bootstrap.php';
 require_method('GET');
 
 $rows = db()->query(
-    "SELECT p.id_produk, p.nama_produk, p.harga_sewa, p.gambar,
+    "SELECT p.id_produk, p.nama_produk, p.harga_sewa, p.gambar, p.deskripsi,
             v.id_varian, v.warna, v.ukuran, v.stok_tersedia
      FROM produk p
-     LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
+     JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
+     WHERE p.deleted_at IS NULL
      ORDER BY p.id_produk, v.warna, FIELD(v.ukuran, 'S','M','L','XL','XXL')"
 )->fetchAll();
 
 $produk = [];
 foreach ($rows as $r) {
+    if ($r['harga_sewa'] <= 0 || !$r['gambar'] || !is_file(__DIR__ . '/../../assets/img/kebaya/' . basename($r['gambar']))) continue;
     $id = (int) $r['id_produk'];
     $produk[$id] ??= [
         'id'    => $id,
         'name'  => $r['nama_produk'],
         'price' => (int) $r['harga_sewa'],
+        'description' => (string) $r['deskripsi'],
         'days'  => DURASI_HARI,
         'stock' => 0,
         'base'  => 0,
-        'img'   => $r['gambar'] ? 'uploads/' . $r['gambar'] : null,
+        'img'   => $r['gambar'] ? '../assets/img/kebaya/' . rawurlencode($r['gambar']) : null,
         'colors' => [],
     ];
     if ($r['id_varian'] === null) continue;
@@ -36,12 +39,6 @@ foreach ($rows as $r) {
 foreach ($produk as &$p) $p['colors'] = array_values($p['colors']);
 unset($p);
 
-// Ukuran yang disarankan untuk pelanggan yang sedang login (hasil perhitungan saat registrasi)
-$suggested = null;
-if (!empty($_SESSION['user_id'])) {
-    $s = db()->prepare('SELECT rekomendasi_ukuran FROM pelanggan WHERE id_pelanggan = ?');
-    $s->execute([(int) $_SESSION['user_id']]);
-    $suggested = $s->fetchColumn() ?: null;
-}
+$suggested = null; // hanya tampil di halaman pelanggan yang sudah login
 
 respond(['products' => array_values($produk), 'sizes' => UKURAN_LIST, 'suggested' => $suggested]);

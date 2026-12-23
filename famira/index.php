@@ -1,3 +1,1 @@
-<?php
-header('Location: beranda.php');
-exit;
+<?php header('Location: beranda.php');

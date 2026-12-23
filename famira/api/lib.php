@@ -48,6 +48,7 @@ function recommend_size(float $tinggi, float $berat): string
 /** Kode warna untuk swatch di katalog (tabel varian hanya menyimpan nama warna). */
 function hex_warna(string $nama): string
 {
+    if (preg_match('/#[0-9a-fA-F]{6}$/', $nama, $m)) return $m[0];
     static $map = [
         'hitam' => '#000000', 'putih' => '#FFFFFF', 'merah marun' => '#932E2E', 'navy' => '#38469B',
         'pink' => '#FFA3A3', 'hijau muda' => '#9BE275', 'hijau tua' => '#306C37', 'kuning' => '#FAF07C',

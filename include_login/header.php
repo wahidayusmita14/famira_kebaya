@@ -150,6 +150,8 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     flex-shrink: 0;
 }
 
+.famira-header .famira-profile,a.famira-profile{width:auto!important;display:inline-flex!important;align-items:center;gap:8px;text-decoration:none}
+.famira-nama{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px Poppins,sans-serif;color:#7a3553}
 .famira-profile svg {
     width: 25px;
     height: 25px;
@@ -249,7 +251,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
         </div>
 
         <div class="famira-topbar-right">
-            <a href="/famira_kebaya/pelanggan_sdh_login/kontak.php">Bantuan</a>
+            <a href="kontak.php">Bantuan</a>
 
             <div class="famira-social">
 
@@ -286,7 +288,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
         <nav class="navbar navbar-expand-lg p-0">
             <div class="container-fluid">
 
-                <a href="/famira_kebaya/pelanggan_sdh_login/beranda.php"
+                <a href="beranda.php"
                    class="famira-logo">
                     FAMIRA~KEBAYA
                 </a>
@@ -294,7 +296,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
                 <div class="d-flex align-items-center gap-3 order-lg-3">
 
                     <!-- IKON PROFIL -->
-                    <a href="/famira_kebaya/pelanggan_sdh_login/profil_pelanggan.php"
+                    <?php if (pelangganSudahLogin()): ?><a href="profil_pelanggan.php"
                        class="famira-profile"
                        title="<?= htmlspecialchars($namaPelanggan, ENT_QUOTES, 'UTF-8') ?>"
                        aria-label="Profil pelanggan">
@@ -302,7 +304,8 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
                             <circle cx="12" cy="7" r="4"/>
                             <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>
                         </svg>
-                    </a>
+                        <span class="famira-nama"><?= htmlspecialchars($namaPelanggan, ENT_QUOTES, 'UTF-8') ?></span>
+                    </a><?php else: ?><a href="login.php" style="background:#8f4f6f;color:#fff;border-radius:999px;padding:9px 26px;text-decoration:none;font:600 15px Poppins,sans-serif">Login</a><?php endif; ?>
 
                     <button class="navbar-toggler famira-toggler"
                             type="button"
@@ -322,35 +325,35 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
                     <ul class="navbar-nav famira-menu">
 
                         <li class="nav-item">
-                            <a href="/famira_kebaya/pelanggan_sdh_login/beranda.php"
+                            <a href="beranda.php"
                                class="nav-link <?= $halaman === 'beranda.php' ? 'active' : '' ?>">
                                 Beranda
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="/famira_kebaya/pelanggan_sdh_login/koleksi.php"
+                            <a href="koleksi.php"
                                class="nav-link <?= $halaman === 'koleksi.php' ? 'active' : '' ?>">
                                 Koleksi
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a href="/famira_kebaya/pelanggan_sdh_login/riwayat.php"
+                        <?php if (pelangganSudahLogin()): ?><li class="nav-item">
+                            <a href="riwayat.php"
                                class="nav-link <?= $halaman === 'riwayat.php' ? 'active' : '' ?>">
                                 Riwayat
                             </a>
-                        </li>
+                        </li><?php endif; ?>
 
                         <li class="nav-item">
-                            <a href="/famira_kebaya/pelanggan_sdh_login/cara_sewa.php"
+                            <a href="<?= pelangganSudahLogin() ? 'cara_sewa.php' : 'ukuran.php' ?>"
                                class="nav-link <?= $halaman === 'cara_sewa.php' ? 'active' : '' ?>">
                                 Cara Sewa
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="/famira_kebaya/pelanggan_sdh_login/kontak.php"
+                            <a href="kontak.php"
                                class="nav-link <?= $halaman === 'kontak.php' ? 'active' : '' ?>">
                                 Kontak
                             </a>

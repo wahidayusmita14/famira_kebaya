@@ -1,5 +1,5 @@
-
 <?php
+require_once __DIR__ . '/guard.php';
 require_once __DIR__ . '/../config.php';
 
 if (empty($_SESSION['id_pelanggan'])) {

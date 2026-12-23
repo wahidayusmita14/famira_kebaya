@@ -228,8 +228,8 @@
             <ul>
                 <li><a href="beranda.php">Beranda</a></li>
                 <li><a href="koleksi.php">Koleksi</a></li>
-                <li><a href="riwayat.php">Riwayat</a></li>
-                <li><a href="cara_sewa.php">Cara Sewa</a></li>
+                <?php if (pelangganSudahLogin()): ?><li><a href="riwayat.php">Riwayat</a></li><?php endif; ?>
+                <li><a href="<?= pelangganSudahLogin() ? 'cara_sewa.php' : 'ukuran.php' ?>">Cara Sewa</a></li>
                 <li><a href="kontak.php">Kontak</a></li>
             </ul>
         </div>
@@ -238,8 +238,8 @@
             <h3>Layanan Kami</h3>
             <ul>
                 <li><a href="koleksi.php">Koleksi terawat</a></li>
-                <li><a href="cara_sewa.php">Ukuran lengkap</a></li>
-                <li><a href="cara_sewa.php">Proses mudah</a></li>
+                <li><a href="<?= pelangganSudahLogin() ? 'cara_sewa.php' : 'ukuran.php' ?>">Ukuran lengkap</a></li>
+                <li><a href="<?= pelangganSudahLogin() ? 'cara_sewa.php' : 'ukuran.php' ?>">Proses mudah</a></li>
                 <li><a href="kontak.php">Pelayanan ramah</a></li>
             </ul>
         </div>
@@ -278,3 +278,4 @@
         © 2026 Famira Kebaya. Semua hak dilindungi.
     </div>
 </footer>
+

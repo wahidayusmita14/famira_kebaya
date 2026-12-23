@@ -1,3 +1,5 @@
+<?php require_once __DIR__ . '/../config.php';
+if (pelangganSudahLogin()) { header('Location: ../pelanggan_sdh_login/beranda.php'); exit; } ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -280,6 +282,8 @@ body.modal-open{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 </style>
+<style>.pop{cursor:default}</style>
+<style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}</style>
 </head>
 <body>
 <div class="topbar">
@@ -420,11 +424,8 @@ const FAQ = [
   { q: 'Apakah kebaya perlu dicuci sebelum dikembalikan?', a: 'Tidak perlu. Cukup kembalikan dalam kondisi layak pakai, perawatan dan pencucian kami yang menangani.' },
   { q: 'Apakah kebaya sudah termasuk bawahan dan buster/kamisol?', a: 'Kebaya disewakan sebagai set lengkap beserta bawahan. Untuk buster/kamisol, tanyakan ke tim kami saat fitting.' },
 ];
-const TESTIMONIALS = [
-  { name: 'Marta Yasmin', meta: 'Wisuda Sarjana. Yogyakarta', color: '#FF6078', quote: 'Kebaya Kutu Baru Velvet-nya pas banget di badan setelah di-fitting! Payetnya rapi dan mewah, banyak teman kampus yang tanya sewa di mana saat wisuda kemarin.' },
-  { name: 'Yusmita Tina', meta: 'Acara Lamaran. Batang', color: '#FF6178', quote: 'Menyewa kebaya modern sage gold untuk acara lamaran. Bajunya sangat wangi, bersih, dan kain songketnya sudah dijahit wiru rapi jadi tinggal pakai!' },
-  { name: 'Kharisfan', meta: 'Bridesmaid & Keluarga. Bandung', color: '#FF7F92', quote: 'Pelayanan admin dan stylist-nya ramah sekali. Saya dibantu pilih warna kebaya yang cocok dengan undertone kulit untuk acara akad nikah adik.' },
-];
+const TESTIMONIALS = <?= json_encode(daftar_testimoni($conn), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+if (!TESTIMONIALS.length) document.getElementById("testiGrid").textContent = "Belum ada testimoni.";
 /* susunan galeri: [id produk, index warna, kelas, overlay?] */
 const GALLERY = [
   [ ['queen',0,'g--flush-l',300], ['kutubaru',0,'g--frame g--inset',440] ],
@@ -457,12 +458,11 @@ function showToast(msg) {
 /* ---------- Koleksi populer ---------- */
 const popGrid = $('popGrid');
 PRODUCTS.forEach((p, i) => {
-  const b = el('button', 'pop reveal'); b.type = 'button'; b.style.setProperty('--d', `${i * 0.08}s`);
+  const b = el('div', 'pop reveal'); b.style.setProperty('--d', `${i * 0.08}s`);
   const media = el('span', 'pop__media shine');
   const img = el('img'); img.src = p.colors[p.base].img; img.alt = p.name; img.loading = 'lazy';
   media.append(img);
   b.append(media, el('span', 'pop__name', p.name.replace('Kebaya ', 'Kebaya ')));
-  b.addEventListener('click', () => openModal(p, b));
   popGrid.append(b);
 });
 
@@ -504,7 +504,7 @@ GALLERY.forEach((col) => {
 /* ---------- Testimoni ---------- */
 TESTIMONIALS.forEach((t, i) => {
   const c = el('article', 'tcard reveal'); c.style.setProperty('--d', `${i * 0.1}s`);
-  const stars = el('div', 'stars'); stars.setAttribute('aria-label', 'Rating 5 dari 5'); stars.innerHTML = STAR.repeat(5);
+  const stars = el('div', 'stars'); stars.setAttribute('aria-label', `Rating ${t.rating} dari 5`); stars.innerHTML = STAR.repeat(t.rating);
   const who = el('div', 'tcard__who'); const info = el('div');
   info.style.setProperty('--c', t.color); info.append(el('div', 'tcard__name', t.name), el('div', 'tcard__meta', t.meta));
   who.append(el('span', 'avatar', t.name[0]), info);
@@ -536,7 +536,7 @@ function openModal(p, from) {
   const colors = $('mColors'); colors.replaceChildren();
   p.colors.forEach((c, i) => {
     const b = el('button', 'color shine'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(i === p.base));
-    const dot = el('i'); dot.style.background = c.hex; b.append(dot, el('span', '', c.name));
+    const dot = el('i'); dot.style.background = c.hex; b.append(dot); b.setAttribute('aria-label', c.name);
     b.addEventListener('click', () => {
       st.color = i; colors.querySelectorAll('.color').forEach((x, k) => x.setAttribute('aria-checked', String(k === i)));
       img.classList.add('is-swapping');

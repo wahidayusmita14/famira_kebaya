@@ -1,5 +1,5 @@
-
 <?php
+require_once __DIR__ . '/guard.php';
 require_once __DIR__ . '/../config.php';
 
 if (empty($_SESSION['id_pelanggan'])) {
@@ -285,9 +285,11 @@ $activePage = 'profil';
 
                 </div>
 
+                <p style="text-align:center">Ukuran kebaya yang disarankan: <strong><?= htmlspecialchars(ukuran_saran($conn)) ?></strong></p>
                 <a href="edit_profilpelanggan.php" class="profil-btn">
                     Edit Profil
                 </a>
+                <a href="logout.php" class="profil-btn" style="margin-top:12px">Keluar dari akun</a>
             </section>
 
             <section>

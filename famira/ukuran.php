@@ -1,3 +1,5 @@
+<?php require_once __DIR__ . '/../config.php';
+if (pelangganSudahLogin()) { header('Location: ../pelanggan_sdh_login/beranda.php'); exit; } ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

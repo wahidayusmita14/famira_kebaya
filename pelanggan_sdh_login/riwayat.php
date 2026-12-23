@@ -1,5 +1,5 @@
-
 <?php
+require_once __DIR__ . '/guard.php';
 require_once __DIR__ . '/../config.php';
 
 date_default_timezone_set('Asia/Jakarta');
@@ -96,6 +96,10 @@ if ($idPelanggan > 0) {
 
                     if ($statusDatabase === 'Lunas') {
                         $status = 'lunas';
+                    } elseif ($statusDatabase === 'Menunggu Konfirmasi') {
+                        $status = 'menunggu';
+                    } elseif ($statusDatabase === 'Gagal') {
+                        $status = 'gagal';
                     } elseif ($statusDatabase === 'DP 50%') {
                         $status = 'dp';
                     } else {
@@ -134,7 +138,7 @@ if ($idPelanggan > 0) {
 
                         'total' => (float)$row['total_harga'],
 
-                        'dibayar' => (float)$row['total_dibayar'],
+                        'dibayar' => (float)($status === 'lunas' ? $row['total_harga'] : ($status === 'dp' ? $row['total_dp'] : 0)),
 
                         'expiry' => ''
                     ];
@@ -606,6 +610,7 @@ body {
     }
 }
 </style>
+<style>.variant-left{display:flex;align-items:flex-start}.variant-item{align-items:center}.booking-card .btn-testi{border-radius:999px;font-size:12px;padding:10px 18px;align-self:flex-start}</style>
 </head>
 
 <body>
@@ -695,6 +700,10 @@ body {
                                         Belum Bayar
                                     </span>
 
+                                <?php elseif ($p['status'] === 'menunggu'): ?>
+                                    <span class="badge badge-dp">Menunggu Konfirmasi</span>
+                                <?php elseif ($p['status'] === 'gagal'): ?>
+                                    <span class="badge badge-dp">Gagal</span>
                                 <?php elseif ($p['status'] === 'lunas'): ?>
 
                                     <span class="badge badge-lunas">
@@ -710,7 +719,7 @@ body {
 
                             <?php
                             $gambar = !empty($p['gambar'])
-                                ? '../' . ltrim($p['gambar'], '/')
+                                ? '../assets/img/kebaya/' . rawurlencode(basename($p['gambar']))
                                 : 'kebaya.png';
                             ?>
 
@@ -750,17 +759,11 @@ body {
 
                                             <div class="variant-left">
 
-                                                <span
-                                                    class="variant-color"
-                                                    style="background:<?= strtolower($v['nama']) === 'hitam' ? '#222' : '#183b79'; ?>">
-                                                </span>
-
                                                 <div>
-                                                    <strong>
-                                                        <?= htmlspecialchars($v['nama']); ?>
-                                                    </strong>
+                                                    <?php preg_match('/#[0-9a-fA-F]{6}$/', $v['nama'], $m); ?>
+                                                    <span class="variant-color" style="display:block;margin:0 0 6px;background:<?= $m[0] ?? '#ccc' ?>"></span>
 
-                                                    <small>
+                                                    <small style="display:block">
                                                         Ukuran:
                                                         <?= htmlspecialchars($v['ukuran']); ?>
 
@@ -834,6 +837,7 @@ body {
                                     <a href="nota.php?id=<?= urlencode((string)$p['id_db']); ?>">
                                         Cetak Nota
                                     </a>
+                                    <button type="button" class="btn-testi" data-id="<?= (int)$p['id_db'] ?>">Komentar / Testimoni</button>
 
                                 <?php endif; ?>
 
@@ -923,5 +927,20 @@ filterButtons.forEach(button => {
 
 <?php include __DIR__ . '/../include_login/footer.php'; ?>
 
+<dialog id="dlgTesti" style="border:0;border-radius:16px;padding:24px;width:min(420px,90vw)">
+<form method="post" action="testimoni.php" style="display:grid;gap:12px">
+<h3 style="margin:0">Komentar / Testimoni</h3>
+<input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_testi'] ??= bin2hex(random_bytes(16))) ?>">
+<input type="hidden" name="id" id="testiId">
+<label>Penilaian <select name="rating"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label>
+<textarea name="komentar" rows="4" maxlength="500" required placeholder="Ceritakan pengalaman sewa Anda"></textarea>
+<button type="submit">Kirim komentar</button>
+<button type="button" onclick="this.closest('dialog').close()">Batal</button>
+</form></dialog>
+<style>.btn-testi{cursor:pointer;border:1px solid #8f4f6f;background:#fff;color:#8f4f6f;border-radius:8px;padding:8px 12px;font:inherit}</style>
+<script>
+document.querySelectorAll('.btn-testi').forEach(b => b.addEventListener('click', () => { document.getElementById('testiId').value = b.dataset.id; document.getElementById('dlgTesti').showModal(); }));
+if (location.search.includes('testimoni=ok')) alert('Terima kasih, komentar Anda sudah tampil di beranda.');
+</script>
 </body>
 </html>

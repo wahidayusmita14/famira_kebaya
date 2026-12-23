@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/guard.php';
 require_once __DIR__ . '/../config.php';
 
 $pesanError = '';
@@ -36,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                     } else {
                     $jumlahBayar = $pilihanBayar === 'lunas' ? $totalPesanan : $nominalDp;
                     $jenisPembayaran = $pilihanBayar === 'lunas' ? 'Pelunasan - Transfer Bank' : 'DP 50% - Transfer Bank';
-                    $statusPembayaran = $pilihanBayar === 'lunas' ? 'Lunas' : 'Belum Lunas';
+                    $statusPembayaran = 'Belum Bayar'; // menunggu diperiksa admin
                     $statusPemesananBaru = $pilihanBayar === 'lunas' ? 'Lunas' : 'DP 50%';
                     $metode = 'transfer';
 
@@ -77,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                         }
 
                         if ($okBayar) {
+                            $conn->query("UPDATE pemesanan SET status_pemesanan = 'Menunggu Konfirmasi' WHERE id_pemesanan = " . (int)$idPemesanan . " AND status_pemesanan = 'Belum Bayar'");
                             $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
                             $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
                             header('Location: pemesanan.php?bukti=1');
@@ -201,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
                                 $pesanError = $errorItem;
                             } else {
                                 $dpDatabase = (int)ceil($totalDatabase / 2);
-                                $tglPemesanan = date('Y-m-d');
+                                $tglPemesanan = date('Y-m-d H:i:s');
                                 $statusPemesanan = 'Belum Bayar';
                                 $conn->begin_transaction();
                                 try {
@@ -427,7 +429,7 @@ function render(){list.replaceChildren();let qty=0,total=0;
   const img=document.createElement('img');img.src=item.image||'';img.alt=item.name||'Kebaya';img.onerror=()=>{img.style.visibility='hidden'};
   const info=document.createElement('div');
   const name=document.createElement('div');name.className='item-name';name.textContent=item.name||'Kebaya';
-  const meta=document.createElement('div');meta.className='item-meta';meta.textContent='Warna: '+(item.color||'-')+' • Ukuran: '+(item.size||'-');
+  const meta=document.createElement('div');meta.className='item-meta';meta.textContent=' Ukuran: '+(item.size||'-');const bulat=document.createElement('i');bulat.style.cssText='display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0003;background:'+(item.colorHex||(String(item.color).match(/#[0-9a-f]{6}$/i)||['#ccc'])[0]);meta.prepend(bulat);
   const pr=document.createElement('div');pr.className='item-price';pr.textContent=money(price)+' / kebaya';
   const tools=document.createElement('div');tools.className='qty-tools';
   const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.onclick=()=>{item.quantity=Math.max(1,q-1);save()};

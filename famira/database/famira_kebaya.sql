@@ -18,3 +18,8 @@ CREATE TABLE pembayaran (id_pembayaran INT AUTO_INCREMENT PRIMARY KEY, id_pemesa
 CREATE TABLE nota (id_nota INT AUTO_INCREMENT PRIMARY KEY, id_pembayaran INT NOT NULL, id_admin INT NOT NULL, tgl_terbit DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, jenis_nota ENUM('DP 50%','Pelunasan') NOT NULL, file_nota VARCHAR(255),
  CONSTRAINT fk_nota_pembayaran FOREIGN KEY (id_pembayaran) REFERENCES pembayaran(id_pembayaran) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT fk_nota_admin FOREIGN KEY (id_admin) REFERENCES admin(id_admin) ON UPDATE CASCADE ON DELETE RESTRICT) ENGINE=InnoDB;
+
+-- Penyesuaian yang dibutuhkan halaman admin
+ALTER TABLE produk ADD COLUMN deskripsi TEXT NULL AFTER nama_produk;
+ALTER TABLE varian_produk MODIFY warna VARCHAR(40) NOT NULL;
+ALTER TABLE pemesanan MODIFY tgl_pemesanan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;

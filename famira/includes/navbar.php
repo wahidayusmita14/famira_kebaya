@@ -15,5 +15,5 @@ $navItems = [
       <a href="<?= htmlspecialchars($item['url'], ENT_QUOTES, 'UTF-8') ?>"<?= $activePage === $key ? ' class="is-active" aria-current="page"' : '' ?>><?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?></a>
     <?php endforeach; ?>
   </nav>
-  <a class="btn-login" href="login.html">Login</a>
+  <a class="btn-login" href="login.php">Login</a>
 </header>
