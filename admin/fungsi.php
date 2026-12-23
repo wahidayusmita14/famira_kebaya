@@ -197,6 +197,11 @@ function html_nota($conn, $id_nota) {
     $terbayar = (int)$s["t"] + (int)$pb["jumlah_bayar"];
     $sisa     = max(0, (int)$p["total_harga"] - $terbayar);
     $jenis    = in_array($n["jenis_nota"], ["Lunas", "Pelunasan"], true) ? "Lunas" : "DP 50%";   // "Pelunasan" = data lama
+    if ($p["status_pemesanan"] === "Lunas") {   // sudah diverifikasi lunas -> nota ikut menjadi nota lunas
+        $jenis = "Lunas";
+        $terbayar = (int)$p["total_harga"];
+        $sisa = 0;
+    }
 
     // Hanya nama kebaya (tanpa warna / ukuran)
     $kebaya = ambil_semua($conn, "SELECT d.jumlah, d.harga_sewa, d.subtotal, pr.nama_produk, v.warna, v.ukuran
@@ -275,6 +280,13 @@ function sinkron_status_menunggu($conn) {
         WHERE o.status_pemesanan = 'Belum Bayar'
         AND EXISTS (SELECT 1 FROM pembayaran pb WHERE pb.id_pemesanan = o.id_pemesanan
                     AND pb.bukti_pembayaran IS NOT NULL AND pb.bukti_pembayaran <> '')");
+
+    // Pesanan "DP 50%" yang bukti pelunasannya belum diperiksa admin juga menunggu verifikasi
+    mysqli_query($conn, "UPDATE pemesanan o SET o.status_pemesanan = '" . STATUS_MENUNGGU . "'
+        WHERE o.status_pemesanan = 'DP 50%' AND o.deleted_at IS NULL
+        AND EXISTS (SELECT 1 FROM pembayaran pb WHERE pb.id_pemesanan = o.id_pemesanan
+                    AND pb.jenis_pembayaran LIKE 'Pelunasan%' AND pb.bukti_pembayaran <> ''
+                    AND pb.status_pembayaran IN ('Belum Bayar', 'Belum Lunas'))");
 }
 
 // Ubah pesanan "Belum Bayar" yang lewat 24 jam dan belum ada bukti bayar menjadi "Gagal" (data tidak dihapus).

@@ -12,8 +12,8 @@ require_once __DIR__ . '/../config.php';
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Carattere&family=Kapakana&family=Poppins:wght@300;400;500;600&display=swap"
-      rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Carattere&family=Kapakana&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
     <style>
         :root {
             --primary: #8f4f6f;
@@ -32,6 +32,8 @@ require_once __DIR__ . '/../config.php';
         }
 
         .cara-sewa-page {
+            width: 100%;
+            margin: 0;
             font-family: var(--font-main);
             background: linear-gradient(180deg, #fff 2%, #fff3f3 35%);
             color: #4f3b14;
@@ -400,29 +402,25 @@ require_once __DIR__ . '/../config.php';
                 transition-duration: .01ms !important;
             }
         }
+
         html,
-body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100%;
-}
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100%;
+        }
 
-.famira-navbar {
-    width: 100%;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-.cara-sewa-page {
-    width: 100%;
-    margin: 0;
-}
+        .famira-navbar {
+            width: 100%;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
     </style>
 </head>
 
 <body>
 
-<?php include __DIR__ . '/../include_login/header.php'; ?>
+<?php include 'includes/header.php'; ?>
 
 <div class="cara-sewa-page">
 
@@ -588,7 +586,7 @@ body {
 
 </div>
 
-<?php include __DIR__ . '/../include_login/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>
 
 </body>
 </html>

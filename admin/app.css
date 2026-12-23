@@ -139,6 +139,62 @@
   }
 }
 
+/* ================= Ikon mata password (login & register) ================= */
+/* Dipasang pada div.field yang diberi class "field-pw". Ikon selalu tampil, baik kolom
+   kosong maupun terisi. Posisi vertikalnya diatur app.js supaya pas di tengah kolom. */
+:where(.pg-auth) .field-pw {
+  position: relative;
+}
+:where(.pg-auth) .field.field-pw input {
+  padding-right: 52px;   /* ruang untuk ikon */
+}
+/* Sembunyikan ikon mata bawaan Edge supaya tidak dobel dengan ikon kita */
+:where(.pg-auth) .field-pw input::-ms-reveal,
+:where(.pg-auth) .field-pw input::-ms-clear {
+  display: none;
+}
+:where(.pg-auth) .pw-mata {
+  position: absolute;
+  right: 8px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--maroon);
+  cursor: pointer;
+}
+:where(.pg-auth) .pw-mata:hover {
+  background: rgba(255, 85, 158, 0.12);
+}
+:where(.pg-auth) .pw-mata:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 1px;
+}
+:where(.pg-auth) .pw-mata svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Password tersembunyi: mata tertutup (dicoret). Password terlihat: mata terbuka. */
+:where(.pg-auth) .pw-mata .mata-buka {
+  display: none;
+}
+:where(.pg-auth) .pw-mata[aria-pressed="true"] .mata-coret {
+  display: none;
+}
+:where(.pg-auth) .pw-mata[aria-pressed="true"] .mata-buka {
+  display: inline;
+}
+
 /* ================= Register (dulu <style> di register.php) ================= */
 :where(.pg-register) .login-form .field + .field {
   margin-top: 10px;
@@ -2935,6 +2991,25 @@
 :where(.pg-profil) .pesan {
   padding:10px 16px; border-radius:10px; background:#fff; border:1px solid var(--garis); color:#932E2E;
 }
+
+/* Ikon mata password di halaman profil */
+.pg-profil .field-pw { display:block; position:relative; }
+.pg-profil .field-pw input { padding-right:48px; }
+.pg-profil .field-pw input::-ms-reveal,
+.pg-profil .field-pw input::-ms-clear { display:none; }
+.pg-profil .pw-mata {
+  position:absolute; right:6px; top:8px; display:grid; place-items:center; width:36px; height:34px;
+  padding:0; border:0; border-radius:8px; background:transparent; color:#932E2E; cursor:pointer;
+}
+.pg-profil .pw-mata:hover { background:rgba(255,85,158,0.12); }
+.pg-profil .pw-mata:focus-visible { outline:2px solid #932E2E; outline-offset:1px; }
+.pg-profil .pw-mata svg {
+  width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+}
+/* Tersembunyi: mata dicoret. Terlihat: mata terbuka. */
+.pg-profil .pw-mata .mata-buka,
+.pg-profil .pw-mata[aria-pressed="true"] .mata-coret { display:none; }
+.pg-profil .pw-mata[aria-pressed="true"] .mata-buka { display:inline; }
 
 /* ================= Notifikasi (dulu disisipkan oleh notif.js) ================= */
 :where(.pg-admin) .notif-badge {

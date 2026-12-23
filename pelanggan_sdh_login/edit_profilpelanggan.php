@@ -159,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $activePage = 'profil';
 ?>
 
-<?php include __DIR__ . '/../include_login/header.php'; ?>
+<?php include 'includes/header.php'; ?>
 
 <style>
 .edit-page {
@@ -394,4 +394,4 @@ $activePage = 'profil';
     </div>
 </main>
 
-<?php include __DIR__ . '/../include_login/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>

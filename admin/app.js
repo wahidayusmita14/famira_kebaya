@@ -148,6 +148,45 @@ self.addEventListener("notificationclick", function (e) {
       });
 })();
 
+/* ================= Ikon mata password (login.php & register.php) ================= */
+(function () {
+  // Tombol .pw-mata ada di dalam div.field.field-pw. Ikon selalu tampil, baik kolom kosong maupun terisi.
+  document.querySelectorAll(".field-pw").forEach(function (kotak) {
+    var input = kotak.querySelector("input");
+    var tombol = kotak.querySelector(".pw-mata");
+    if (!input || !tombol) return;
+
+    // Tempatkan ikon tepat di tengah-tengah kolom input
+    function sejajarkan() {
+      if (!input.offsetHeight) return;
+      tombol.style.bottom = "auto";
+      tombol.style.top = input.offsetTop + (input.offsetHeight - tombol.offsetHeight) / 2 + "px";
+    }
+
+    // Klik ikon tidak boleh memindahkan fokus dari kolom yang sedang diketik
+    tombol.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
+
+    tombol.addEventListener("click", function () {
+      var tampil = input.type === "password";
+      var aktif = document.activeElement === input;
+      var awal = input.selectionStart, akhir = input.selectionEnd;
+
+      input.type = tampil ? "text" : "password";
+      tombol.setAttribute("aria-pressed", tampil ? "true" : "false");
+      var teks = tampil ? "Sembunyikan password" : "Tampilkan password";
+      tombol.setAttribute("aria-label", teks);
+      tombol.title = teks;
+
+      if (aktif && awal !== null) input.setSelectionRange(awal, akhir);   // posisi kursor tetap
+    });
+
+    sejajarkan();
+    window.addEventListener("load", sejajarkan);
+    window.addEventListener("resize", sejajarkan);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sejajarkan);
+  });
+})();
+
 /* ================= Kelola User (kelola_user.php) ================= */
 (function () {
   if (!document.documentElement.classList.contains("pg-user")) return;

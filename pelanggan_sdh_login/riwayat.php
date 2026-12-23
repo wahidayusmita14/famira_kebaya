@@ -615,7 +615,7 @@ body {
 
 <body>
 
-<?php include __DIR__ . '/../include_login/header.php'; ?>
+<?php include 'includes/header.php'; ?>
 
 <div class="riwayat-page">
 
@@ -925,7 +925,7 @@ filterButtons.forEach(button => {
 });
 </script>
 
-<?php include __DIR__ . '/../include_login/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>
 
 <dialog id="dlgTesti" style="border:0;border-radius:16px;padding:24px;width:min(420px,90vw)">
 <form method="post" action="testimoni.php" style="display:grid;gap:12px">
