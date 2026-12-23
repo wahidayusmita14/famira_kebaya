@@ -139,6 +139,62 @@
   }
 }
 
+/* ================= Ikon mata password (login & register) ================= */
+/* Dipasang pada div.field yang diberi class "field-pw". Ikon selalu tampil, baik kolom
+   kosong maupun terisi. Posisi vertikalnya diatur app.js supaya pas di tengah kolom. */
+:where(.pg-auth) .field-pw {
+  position: relative;
+}
+:where(.pg-auth) .field.field-pw input {
+  padding-right: 52px;   /* ruang untuk ikon */
+}
+/* Sembunyikan ikon mata bawaan Edge supaya tidak dobel dengan ikon kita */
+:where(.pg-auth) .field-pw input::-ms-reveal,
+:where(.pg-auth) .field-pw input::-ms-clear {
+  display: none;
+}
+:where(.pg-auth) .pw-mata {
+  position: absolute;
+  right: 8px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--maroon);
+  cursor: pointer;
+}
+:where(.pg-auth) .pw-mata:hover {
+  background: rgba(255, 85, 158, 0.12);
+}
+:where(.pg-auth) .pw-mata:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 1px;
+}
+:where(.pg-auth) .pw-mata svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Password tersembunyi: mata terbuka. Password terlihat: mata dicoret. */
+:where(.pg-auth) .pw-mata .mata-coret {
+  display: none;
+}
+:where(.pg-auth) .pw-mata[aria-pressed="true"] .mata-buka {
+  display: none;
+}
+:where(.pg-auth) .pw-mata[aria-pressed="true"] .mata-coret {
+  display: inline;
+}
+
 /* ================= Register (dulu <style> di register.php) ================= */
 :where(.pg-register) .login-form .field + .field {
   margin-top: 10px;
