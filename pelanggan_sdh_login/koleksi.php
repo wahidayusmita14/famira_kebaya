@@ -3,82 +3,28 @@ require_once __DIR__ . '/guard.php';
 require_once __DIR__ . '/../config.php';
 $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 
-// Ambil data kebaya dan varian yang dimasukkan admin.
-$produkKoleksi = [];
-$sqlKoleksi = "SELECT
-    p.id_produk, p.nama_produk, p.harga_sewa, p.gambar,
-    v.id_varian, v.warna, v.ukuran, v.stok_total, v.stok_tersedia
-FROM produk p
-LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
-ORDER BY p.id_produk DESC, v.id_varian ASC";
-$resultKoleksi = mysqli_query($conn, $sqlKoleksi);
-
-if ($resultKoleksi) {
-    while ($row = mysqli_fetch_assoc($resultKoleksi)) {
-        $idProduk = (int)$row['id_produk'];
-        if (!isset($produkKoleksi[$idProduk])) {
-            $gambar = trim((string)($row['gambar'] ?? ''));
-            $gambarUrl = '';
-            if ($gambar !== '') {
-                if (preg_match('~^(https?://|/)~i', $gambar)) {
-                    $gambarUrl = $gambar;
-                } else {
-                    // Mendukung gambar yang disimpan sebagai path maupun nama file.
-                    $kandidat = [$gambar, '../uploads/' . $gambar, '../upload/' . $gambar, '../assets/img/' . $gambar];
-                    foreach ($kandidat as $path) {
-                        if (is_file(__DIR__ . '/' . $path)) {
-                            $gambarUrl = $path;
-                            break;
-                        }
-                    }
-                    if ($gambarUrl === '') $gambarUrl = '../uploads/' . rawurlencode(basename($gambar));
-                }
-            }
-            $produkKoleksi[$idProduk] = [
-                'id' => $idProduk,
-                'name' => (string)$row['nama_produk'],
-                'price' => (int)$row['harga_sewa'],
-                'days' => 3,
-                'description' => 'Kebaya pilihan Famira dengan tampilan anggun untuk menemani momen istimewamu.',
-                'base' => 0,
-                'colors' => []
-            ];
-            $produkKoleksi[$idProduk]['image'] = $gambarUrl;
-        }
-
+// Produk, nama, harga, warna, dan foto berasal dari desain katalog awal.
+// Database hanya dibaca untuk mengambil stok warna/ukuran yang dikelola admin.
+$stokKoleksi = [];
+$sqlStok = "SELECT p.nama_produk, v.id_varian, v.warna, v.ukuran, v.stok_tersedia
+            FROM produk p
+            LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
+            ORDER BY p.id_produk, v.id_varian";
+$resultStok = mysqli_query($conn, $sqlStok);
+if ($resultStok) {
+    while ($row = mysqli_fetch_assoc($resultStok)) {
+        $nama = trim((string)$row['nama_produk']);
+        if (!isset($stokKoleksi[$nama])) $stokKoleksi[$nama] = [];
         if (!empty($row['id_varian'])) {
-            $warna = trim((string)$row['warna']);
-            $keyWarna = mb_strtolower($warna, 'UTF-8');
-            if (!isset($produkKoleksi[$idProduk]['colors'][$keyWarna])) {
-                $produkKoleksi[$idProduk]['colors'][$keyWarna] = [
-                    'name' => $warna,
-                    'hex' => '#c48181',
-                    'img' => $produkKoleksi[$idProduk]['image'],
-                    'sizes' => []
-                ];
-            }
-            $produkKoleksi[$idProduk]['colors'][$keyWarna]['sizes'][] = [
+            $stokKoleksi[$nama][] = [
                 'id' => (int)$row['id_varian'],
-                'size' => (string)$row['ukuran'],
-                'stock' => (int)$row['stok_tersedia'],
-                'stockTotal' => (int)$row['stok_total']
+                'warna' => trim((string)$row['warna']),
+                'ukuran' => (string)$row['ukuran'],
+                'stok' => (int)$row['stok_tersedia']
             ];
         }
     }
 }
-
-foreach ($produkKoleksi as &$produk) {
-    $produk['colors'] = array_values($produk['colors']);
-    if (!$produk['colors']) {
-        $produk['colors'] = [[
-            'name' => 'Default', 'hex' => '#c48181',
-            'img' => $produk['image'], 'sizes' => []
-        ]];
-    }
-    unset($produk['image']);
-}
-unset($produk);
-$produkKoleksi = array_values($produkKoleksi);
 ?>
 <!doctype html>
 <html lang="id">
@@ -1455,12 +1401,11 @@ $produkKoleksi = array_values($produkKoleksi);
       .floating-cart__count { position:absolute; top:-5px; right:-4px; min-width:21px; height:21px; padding:0 5px; display:flex; align-items:center; justify-content:center; border-radius:20px; background:#914d70; color:white; font-size:11px; font-weight:600; }
       @media(max-width:850px){ .inline-cart__panel{padding:20px 18px}.inline-cart__grid{gap:18px}.inline-cart__item{grid-template-columns:105px minmax(0,1fr)}.inline-cart__image{height:170px} }
       @media(max-width:620px){ .inline-cart{width:calc(100% - 28px)}.inline-cart__grid{grid-template-columns:1fr}.inline-cart__item{grid-template-columns:100px minmax(0,1fr);min-height:160px}.inline-cart__image{height:145px}.inline-cart__options{gap:7px}.inline-cart__title{font-size:25px}.floating-cart{right:16px;bottom:18px;width:54px;height:54px} }
-          .catalog-empty { grid-column: 1 / -1; width: 100%; padding: 48px 20px; text-align: center; color: #9c737a; font-size: 14px; }
     </style>
   <style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}</style>
 </head>
   <body>
-<?php include 'includes/header.php'; ?>
+    <?php include __DIR__ . '/../include_login/header.php'; ?>
 
     <section class="hero">
       <p class="hero__crumb">Koleksi / Koleksi kebaya</p>
@@ -1478,7 +1423,7 @@ $produkKoleksi = array_values($produkKoleksi);
     </main>
 
 
-  <?php include 'includes/footer.php'; ?>
+    <?php include __DIR__ . '/../include_login/footer.php'; ?>
 
     <div class="kebaya-modal" id="kebayaModal" hidden>
       <div class="kebaya-modal__backdrop" data-modal-close></div>
@@ -1650,7 +1595,6 @@ $produkKoleksi = array_values($produkKoleksi);
 
     <script>
       "use strict";
-<<<<<<< HEAD
       /* BACKEND: ganti PRODUCTS dengan data dari API, mis. fetch('/api/kebaya').then(r => r.json()).
    Tiap warna punya `img` (foto kebaya pada warna tsb). `base` = index warna default. */
       const PRODUCTS = <?= json_encode(katalog_produk($conn), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
@@ -1658,37 +1602,20 @@ $produkKoleksi = array_values($produkKoleksi);
       // Deskripsi tiap produk ditampilkan pada popup detail kebaya.
       
       const STOCK_BY_NAME = <?= json_encode($stokKoleksi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
-=======
-
-      // Data produk dan varian diambil langsung dari database.
-      const PRODUCTS = <?= json_encode($produkKoleksi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
->>>>>>> c30e45beabedad5f78dfc0829d6c6bebc2670272
       const SIZES = ["S", "M", "L", "XL", "XXL"];
       const normalizeText = (value) => String(value || "").trim().toLocaleLowerCase("id-ID");
+      function variantsFor(product, colorName) {
+        return (STOCK_BY_NAME[product.name] || []).filter(row => normalizeText(row.warna) === normalizeText(colorName));
+      }
       function stockFor(product, colorName, sizeName) {
         const color = product.colors.find(item => normalizeText(item.name) === normalizeText(colorName));
         const sizes = color && Array.isArray(color.sizes) ? color.sizes : [];
         if (sizeName) return sizes.filter(item => normalizeText(item.size) === normalizeText(sizeName)).reduce((sum, item) => sum + Number(item.stock || 0), 0);
-<<<<<<< HEAD
         // Tampilan stok warna/kartu: 2 pcs, tidak dijumlahkan dari semua ukuran.
         return sizes.reduce((s, i) => s + i.stock, 0);
       }
 
 
-=======
-        return sizes.reduce((sum, item) => sum + Number(item.stock || 0), 0);
-      }
-      PRODUCTS.forEach(product => {
-        product.colors.forEach(color => {
-          color.hex = color.hex || ({
-            "hitam": "#222222", "putih": "#f4f0e8", "merah": "#b63b4b",
-            "pink": "#e9a8b8", "baby pink": "#f4c5cf", "navy": "#202b4c",
-            "biru": "#547da5", "hijau": "#66836b", "hijau tua": "#355844",
-            "cream": "#e8d7b7", "krem": "#e8d7b7", "ungu": "#9272a8"
-          }[normalizeText(color.name)] || "#c48181");
-        });
-      });
->>>>>>> c30e45beabedad5f78dfc0829d6c6bebc2670272
       const grid = document.getElementById("productGrid");
       const toast = document.getElementById("toast");
       const rupiah = (n) => "Rp. " + n.toLocaleString("id-ID");
@@ -1726,7 +1653,7 @@ $produkKoleksi = array_values($produkKoleksi);
         const card = el("article", "card");
         const media = el("div", "card__media");
         const img = el("img", "card__img");
-        img.src = p.colors[p.base].img || "";
+        img.src = p.colors[p.base].img;
         img.alt = `${p.name} warna ${p.colors[p.base].name}`;
         img.loading = "lazy";
         media.append(img);
@@ -1822,7 +1749,7 @@ $produkKoleksi = array_values($produkKoleksi);
         document.getElementById("modalProductPrice").textContent =
           rupiah(product.price) + ` / ${product.days} hari`;
         document.getElementById("modalDescription").textContent = product.description || "Kebaya pilihan Famira.";
-        const stokWarna = () => stockFor(product, product.colors[activeColor].name, null);
+        const stokWarna = () => product.colors[activeColor].sizes.length ? 2 : 0;
         document.getElementById("modalStock").textContent =
           stokWarna() > 0 ? `● Tersedia ${stokWarna()} pcs` : "● Stok habis";
         document.getElementById("modalQty").textContent = activeQty;
@@ -1843,18 +1770,10 @@ $produkKoleksi = array_values($produkKoleksi);
             activeSize = null;
             activeQty = 1;
             document.getElementById("modalQty").textContent = activeQty;
-<<<<<<< HEAD
             const stokWarna = color.sizes.reduce((s, i) => s + i.stock, 0);
             document.getElementById("modalStock").textContent = stokWarna > 0 ? `● Tersedia ${stokWarna} pcs` : "● Stok habis";
             photo.src = color.img;
-=======
-            const stokWarna = stockFor(product, color.name, null);
-            document.getElementById("modalStock").textContent = stokWarna > 0 ? `● Tersedia ${stokWarna} pcs` : "● Stok habis";
-            document.getElementById("qtyStock").textContent = `/ ${stokWarna} pcs`;
-            photo.src = color.img || "";
->>>>>>> c30e45beabedad5f78dfc0829d6c6bebc2670272
             photo.alt = `${product.name} warna ${color.name}`;
-            renderModalSizes();
             colors
               .querySelectorAll("button")
               .forEach((x, i) =>
@@ -1864,7 +1783,6 @@ $produkKoleksi = array_values($produkKoleksi);
           colors.append(b);
         });
         const sizes = document.getElementById("modalSizes");
-<<<<<<< HEAD
         sizes.replaceChildren();
         product.colors[activeColor].sizes.forEach((variant) => {
           const size = variant.size;
@@ -1882,36 +1800,10 @@ $produkKoleksi = array_values($produkKoleksi);
               .querySelectorAll("button")
               .forEach((x) =>
                 x.setAttribute("aria-pressed", String(x.textContent === size)),
-=======
-        function renderModalSizes() {
-          sizes.replaceChildren();
-          activeSize = null;
-          const variants = product.colors[activeColor].sizes || [];
-          variants.forEach((variant) => {
-            const size = variant.size;
-            const b = el("button", "kebaya-modal__size", size);
-            b.type = "button";
-            b.setAttribute("aria-pressed", "false");
-            b.disabled = Number(variant.stock) <= 0;
-            if (b.disabled) b.title = "Stok habis";
-            b.addEventListener("click", () => {
-              activeSize = size;
-              activeQty = 1;
-              document.getElementById("modalQty").textContent = activeQty;
-              document.getElementById("modalStock").textContent = variant.stock > 0 ? `● Tersedia ${variant.stock} pcs` : "● Stok habis";
-              document.getElementById("qtyStock").textContent = `/ ${variant.stock} pcs`;
-              sizes.querySelectorAll("button").forEach(x =>
-                x.setAttribute("aria-pressed", String(x.textContent === size))
->>>>>>> c30e45beabedad5f78dfc0829d6c6bebc2670272
               );
-            });
-            sizes.append(b);
           });
-          const totalStok = stockFor(product, product.colors[activeColor].name, null);
-          document.getElementById("modalStock").textContent = totalStok > 0 ? `● Tersedia ${totalStok} pcs` : "● Stok habis";
-          document.getElementById("qtyStock").textContent = `/ ${totalStok} pcs`;
-        }
-        renderModalSizes();
+          sizes.append(b);
+        });
         kebayaModal.hidden = false;
         document.body.classList.add("modal-open");
       }
@@ -2052,16 +1944,8 @@ $produkKoleksi = array_values($produkKoleksi);
         }
       }, true);
 
-<<<<<<< HEAD
       grid.append(...PRODUCTS.map(renderCard));
       if (!PRODUCTS.length) grid.innerHTML = '<p style="grid-column:1/-1;width:100%;text-align:center">Belum ada kebaya yang tersedia.</p>';
-=======
-      if (PRODUCTS.length) {
-        grid.append(...PRODUCTS.map(renderCard));
-      } else {
-        grid.append(el("p", "catalog-empty", "Belum ada koleksi kebaya. Silakan cek kembali nanti."));
-      }
->>>>>>> c30e45beabedad5f78dfc0829d6c6bebc2670272
     </script>
   </body>
 </html>
