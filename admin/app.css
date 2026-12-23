@@ -184,14 +184,14 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Password tersembunyi: mata terbuka. Password terlihat: mata dicoret. */
-:where(.pg-auth) .pw-mata .mata-coret {
-  display: none;
-}
-:where(.pg-auth) .pw-mata[aria-pressed="true"] .mata-buka {
+/* Password tersembunyi: mata tertutup (dicoret). Password terlihat: mata terbuka. */
+:where(.pg-auth) .pw-mata .mata-buka {
   display: none;
 }
 :where(.pg-auth) .pw-mata[aria-pressed="true"] .mata-coret {
+  display: none;
+}
+:where(.pg-auth) .pw-mata[aria-pressed="true"] .mata-buka {
   display: inline;
 }
 
