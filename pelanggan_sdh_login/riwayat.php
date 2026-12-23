@@ -190,6 +190,19 @@ if ($idPelanggan > 0) {
     $errorRiwayat = 'ID pelanggan tidak ditemukan. Silakan login kembali.';
 }
 
+/* Nota yang sudah dibuat admin (yang terbaru per pesanan) */
+$jenisNota = [];
+$stmt = $conn->prepare("SELECT pb.id_pemesanan, n.jenis_nota FROM nota n
+    JOIN pembayaran pb ON pb.id_pembayaran = n.id_pembayaran
+    JOIN pemesanan p ON p.id_pemesanan = pb.id_pemesanan
+    WHERE p.id_pelanggan = ? ORDER BY n.id_nota");
+$stmt->bind_param('i', $idPelanggan);
+$stmt->execute();
+foreach ($stmt->get_result() as $n) {
+    $jenisNota[(int)$n['id_pemesanan']] = $n['jenis_nota'];
+}
+$stmt->close();
+
 /* Ubah menjadi array biasa */
 $pesananList = array_values($pesananList);
 ?>
@@ -615,7 +628,7 @@ body {
 
 <body>
 
-<?php include 'includes/header.php'; ?>
+<?php include __DIR__ . '/../include_login/header.php'; ?>
 
 <div class="riwayat-page">
 
@@ -824,19 +837,15 @@ body {
                                     Lihat Detail
                                 </a>
 
-                                <?php if ($p['status'] === 'dp'): ?>
+                                <?php if (isset($jenisNota[$p['id_db']]) && $p['status'] !== 'gagal'): ?>
 
-                                    <a href="pembayaran.php?id=<?= urlencode((string)$p['id_db']); ?>">
-                                        Bukti Transaksi
+                                    <a href="nota.php?id=<?= urlencode((string)$p['id_db']); ?>" target="_blank">
+                                        <?= ($p['status'] === 'lunas' || in_array($jenisNota[$p['id_db']], ['Lunas', 'Pelunasan'], true)) ? 'Nota Lunas' : 'Nota DP' ?>
                                     </a>
 
                                 <?php endif; ?>
 
                                 <?php if ($p['status'] === 'lunas'): ?>
-
-                                    <a href="nota.php?id=<?= urlencode((string)$p['id_db']); ?>">
-                                        Cetak Nota
-                                    </a>
                                     <button type="button" class="btn-testi" data-id="<?= (int)$p['id_db'] ?>">Komentar / Testimoni</button>
 
                                 <?php endif; ?>
@@ -925,7 +934,7 @@ filterButtons.forEach(button => {
 });
 </script>
 
-<?php include 'includes/footer.php'; ?>
+<?php include __DIR__ . '/../include_login/footer.php'; ?>
 
 <dialog id="dlgTesti" style="border:0;border-radius:16px;padding:24px;width:min(420px,90vw)">
 <form method="post" action="testimoni.php" style="display:grid;gap:12px">

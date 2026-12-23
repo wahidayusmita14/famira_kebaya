@@ -1,6 +1,4 @@
-
 <?php
-<<<<<<< HEAD
 date_default_timezone_set('Asia/Jakarta');
 require_once __DIR__ . '/famira/api/config.php';
 require_once __DIR__ . '/pelanggan_sdh_login/session_shared/session_shared.php';
@@ -47,21 +45,6 @@ if (!str_contains($kolom['Type'], 'Belum Bayar')) {
     $conn->query("ALTER TABLE pembayaran MODIFY status_pembayaran ENUM('Belum Lunas','Belum Bayar','DP 50%','Lunas') NOT NULL DEFAULT 'Belum Bayar'");
     $conn->query("ALTER TABLE pemesanan MODIFY status_pemesanan ENUM('Belum Bayar','Menunggu Konfirmasi','DP 50%','Lunas','Gagal') NOT NULL DEFAULT 'Belum Bayar'");
 }
-=======
-// =====================================
-// CONFIG SESSION FAMIRA KEBAYA
-// =====================================
-
-if (session_status() === PHP_SESSION_NONE) {
-
-    // Nama session harus ditentukan sebelum session_start()
-    session_name('famira_sid');
-
-    $isHttps = (
-        !empty($_SERVER['HTTPS']) &&
-        $_SERVER['HTTPS'] !== 'off'
-    );
->>>>>>> c30e45beabedad5f78dfc0829d6c6bebc2670272
 
 // Rekomendasi ukuran dari tinggi (cm) & berat (kg) pelanggan yang login, memakai BMI.
 function ukuran_saran(mysqli $conn): string {
@@ -71,30 +54,8 @@ function ukuran_saran(mysqli $conn): string {
     return $bmi < 18.5 ? 'S' : ($bmi < 23 ? 'M' : ($bmi < 27 ? 'L' : ($bmi < 31 ? 'XL' : 'XXL')));
 }
 
-<<<<<<< HEAD
 // Halaman admin menulis jenis nota "Lunas"; tambahkan nilai itu bila database lama belum punya.
 $kolom = $conn->query("SHOW COLUMNS FROM nota LIKE 'jenis_nota'")->fetch_assoc();
 if (!str_contains($kolom['Type'], "'Lunas'")) {
     $conn->query("ALTER TABLE nota MODIFY jenis_nota ENUM('DP 50%','Pelunasan','Lunas') NOT NULL");
 }
-=======
-    session_start();
-}
-
-// =====================================
-// KONEKSI DATABASE
-// =====================================
-
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db   = "famira_kebaya";
-
-$conn = mysqli_connect($host, $user, $pass, $db);
-
-if (!$conn) {
-    die("Koneksi database gagal: " . mysqli_connect_error());
-}
-
-mysqli_set_charset($conn, "utf8mb4");
->>>>>>> c30e45beabedad5f78dfc0829d6c6bebc2670272

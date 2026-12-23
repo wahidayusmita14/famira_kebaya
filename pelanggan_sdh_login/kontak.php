@@ -533,7 +533,7 @@ body {
 
 <body>
 
-<?php include 'includes/header.php'; ?>
+<?php include __DIR__ . '/../include_login/header.php'; ?>
 
 <div class="kontak-page">
 
@@ -728,7 +728,7 @@ body {
 
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php include __DIR__ . '/../include_login/footer.php'; ?>
 
 </body>
 </html>

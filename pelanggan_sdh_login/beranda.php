@@ -824,25 +824,16 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
       }
 
       /* ===== Popup produk ===== */
-      /* Popup hanya aktif saat dibuka; saat hidden tidak boleh menutupi halaman. */
-      .modal[hidden],
-      .size-guide-modal[hidden] {
-        display: none !important;
+      body.modal-open {
+        overflow: hidden;
       }
       .modal {
         position: fixed;
         inset: 0;
-        z-index: 9999;
-        display: block;
-        box-sizing: border-box;
-        height: 100vh;
-        height: 100dvh;
+        z-index: 100;
+        display: grid;
+        place-items: center;
         padding: 16px;
-        overflow-x: hidden;
-        overflow-y: auto;
-        overscroll-behavior-y: contain;
-        -webkit-overflow-scrolling: touch;
-        touch-action: pan-y;
         opacity: 0;
         transition: opacity 0.35s ease;
       }
@@ -850,19 +841,17 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
         opacity: 1;
       }
       .modal__backdrop {
-        position: fixed;
+        position: absolute;
         inset: 0;
-        z-index: 0;
         background: rgba(90, 40, 60, 0.45);
         backdrop-filter: blur(4px);
       }
       .dialog {
         position: relative;
-        z-index: 1;
         width: 100%;
         max-width: 1014px;
-        margin: 0 auto 16px;
-        overflow: visible;
+        max-height: calc(100vh - 32px);
+        overflow: auto;
         border-radius: 30px;
         background: rgba(255, 242, 242, 0.97);
         box-shadow: 0 30px 70px rgba(60, 20, 40, 0.4);
@@ -1485,7 +1474,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 <style>.g{overflow:visible}.g__in{position:absolute;inset:0;overflow:hidden;border-radius:inherit}.g--frame .g__in{border-radius:9px}</style>
 </head>
   <body>
-    <?php include 'includes/header.php'; ?>
+    <?php include __DIR__ . '/../include_login/header.php'; ?>
 
     <main>
       <section class="hero">
@@ -1594,7 +1583,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
       </section>
     </main>
 
-  <?php include 'includes/footer.php'; ?>
+    <?php include __DIR__ . '/../include_login/footer.php'; ?>
 
     <div
       class="modal"
@@ -2064,15 +2053,15 @@ if (!TESTIMONIALS.length) document.getElementById("testiGrid").textContent = "Be
         renderStock();
 
         modal.hidden = false;
-        modal.scrollTop = 0;
+        document.body.classList.add("modal-open");
         requestAnimationFrame(() => {
           modal.classList.add("is-open");
           modal.querySelector(".dialog__close").focus();
         });
       }
       function closeModal() {
-        if (modal.hidden) return;
         modal.classList.remove("is-open");
+        document.body.classList.remove("modal-open");
         setTimeout(() => {
           modal.hidden = true;
           if (opener) opener.focus();
@@ -2091,10 +2080,12 @@ if (!TESTIMONIALS.length) document.getElementById("testiGrid").textContent = "Be
       const openSizeGuide = $("openSizeGuide");
       function showSizeGuide() {
         sizeGuideModal.hidden = false;
+        document.body.classList.add("modal-open");
         sizeGuideModal.querySelector(".size-guide-dialog").focus();
       }
       function closeSizeGuide() {
         sizeGuideModal.hidden = true;
+        if (modal.hidden) document.body.classList.remove("modal-open");
         if (openSizeGuide) openSizeGuide.focus();
       }
       openSizeGuide.addEventListener("click", showSizeGuide);
