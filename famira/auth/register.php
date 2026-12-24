@@ -153,5 +153,5 @@ try {
 // Pendaftaran berhasil
 respond([
     'message' => 'Pendaftaran berhasil.',
-    'redirect' => 'login.html'
+    'redirect' => 'login.php'
 ], 201);

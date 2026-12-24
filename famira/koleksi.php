@@ -350,7 +350,7 @@ const guideModal = document.getElementById('guideModal');
 const modalPhoto = document.getElementById('modalPhoto');
 const modalColors = document.getElementById('modalColors');
 const modalSizes = document.getElementById('modalSizes');
-const loginUrl = 'login.html'; // Sesuaikan jika nama file login berbeda.
+const loginUrl = 'login.php'; // Sesuaikan jika nama file login berbeda.
 
 function openModal(modal) {
   modal.classList.add('is-open');

@@ -592,7 +592,7 @@ function submitOrder(type) {
   const order = { type, id: current.id, name: current.name, color: current.colors[st.color].name, size: st.size, qty: st.qty };
   /* BACKEND: kirim `order` ke API, mis. fetch('/api/keranjang', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(order) }) */
   console.log('Pesanan:', order);
-  if (REQUIRE_LOGIN) { showToast('Silakan login terlebih dahulu.'); setTimeout(() => { location.href = 'login.html'; }, 1300); return; }
+  if (REQUIRE_LOGIN) { showToast('Silakan login terlebih dahulu.'); setTimeout(() => { location.href = 'login.php'; }, 1300); return; }
   showToast(type === 'cart' ? 'Ditambahkan ke keranjang.' : 'Pesanan dikirim.');
 }
 $('btnCart').addEventListener('click', () => submitOrder('cart'));

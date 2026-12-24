@@ -67,7 +67,7 @@ function raw_field(array $data, string $key): string
 function require_login(): int
 {
     $id = $_SESSION['user_id'] ?? null;
-    if (!$id) respond(['authenticated' => false, 'message' => 'Silakan login terlebih dahulu.', 'redirect' => 'login.html'], 401);
+    if (!$id) respond(['authenticated' => false, 'message' => 'Silakan login terlebih dahulu.', 'redirect' => 'login.php'], 401);
     return (int) $id;
 }
 

@@ -5,6 +5,6 @@ UPDATE NAVBAR & FOOTER FAMIRA
 3. Jangan import ulang database SQL. Database MySQL yang sudah ada tidak ikut berubah.
 4. Halaman utama sekarang: http://localhost/famira/beranda.php
 5. Halaman lain: koleksi.php, ukuran.php, kontak.php.
-6. Login dan register tetap menggunakan login.html dan register.html.
+6. Login dan register tetap menggunakan login.php dan register.php.
 7. Navbar bersama ada di includes/navbar.php dan footer bersama ada di includes/footer.php.
 8. Jika ingin mengubah menu aktif atau tampilan navbar/footer, edit file di folder includes.

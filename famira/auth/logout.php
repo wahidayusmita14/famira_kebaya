@@ -18,4 +18,4 @@ if (ini_get('session.use_cookies')) {
 }
 session_destroy();
 
-respond(['message' => 'Berhasil keluar.', 'redirect' => 'login.html']);
+respond(['message' => 'Berhasil keluar.', 'redirect' => 'login.php']);
