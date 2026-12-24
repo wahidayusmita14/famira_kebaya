@@ -224,7 +224,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         mysqli_commit($conn);
         set_pesan("sukses", "Transaksi " . kode_transaksi($id) . " berhasil diperbarui.");
-        header("Location: detail_transaksi.php?id=$id");
+        header("Location: kelola_transaksi.php");
         exit;
 
     } catch (mysqli_sql_exception $ex) {
