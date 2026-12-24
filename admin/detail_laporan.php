@@ -148,7 +148,7 @@ $menuAktif = "cetak_laporan.php";
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Detail Laporan | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
+  <link rel="stylesheet" href="asset/app.css?v=<?= (int) @filemtime(__DIR__ . "/asset/app.css") ?>">
 </head>
 <body>
 <?php include __DIR__ . "/sidebar.php"; ?>

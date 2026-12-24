@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
+  <link rel="stylesheet" href="asset/app.css?v=<?= (int) @filemtime(__DIR__ . "/asset/app.css") ?>">
 
 </head>
 <body>
@@ -72,7 +72,7 @@
   </main>
 
 
-  <script src="app.js?v=<?= (int) @filemtime(__DIR__ . "/app.js") ?>" defer></script>
+  <script src="asset/app.js?v=<?= (int) @filemtime(__DIR__ . "/asset/app.js") ?>" defer></script>
 
 </body>
 </html>
