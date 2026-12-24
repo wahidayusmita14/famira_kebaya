@@ -230,7 +230,7 @@ function kepalaHtml($judul) { ?>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($judul) ?> | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="asset/app.css?v=<?= (int) @filemtime(__DIR__ . "/asset/app.css") ?>">
+  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 </head>
 <body>
 <?php }
@@ -267,7 +267,7 @@ $presetWarna = ["Hitam" => "#000000", "Putih" => "#FFFFFF", "Merah" => "#E53935"
 </div>
 
 <label class="isian">Deskripsi kebaya
-  <textarea name="deskripsi" rows="3" maxlength="500" placeholder="Masukkan deskripsi kebaya"><?= e($nilai["deskripsi"]) ?></textarea>
+  <textarea name="deskripsi" rows="3" maxlength="150" placeholder="Masukkan deskripsi kebaya"><?= e($nilai["deskripsi"]) ?></textarea>
 </label>
 
 <h2 class="judul-form">Varian Kebaya</h2>

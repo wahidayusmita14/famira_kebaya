@@ -98,24 +98,6 @@ function kelas_badge($status_kebaya) {
     return "badge-belum";
 }
 
-// Satu status untuk seluruh kebaya dalam satu pesanan
-function status_kebaya_pesanan($detail) {
-    $status = array_column($detail, "status_kebaya");
-    if ($status && count(array_unique($status)) === 1 && $status[0] === "Selesai") return "Selesai";
-    if (in_array("Berlangsung", $status, true)) return "Berlangsung";
-    return "Belum Diambil";
-}
-
-// Ubah status semua kebaya dalam satu pesanan sekaligus
-function simpan_status_kebaya($conn, $id_pemesanan, $status) {
-    if (!in_array($status, ["Belum Diambil", "Berlangsung", "Selesai"], true)) {
-        throw new Exception("Status kebaya tidak valid.");
-    }
-    $id = (int)$id_pemesanan;
-    mysqli_query($conn, "UPDATE detail_pemesanan SET status_kebaya = '" . esc($conn, $status) . "' WHERE id_pemesanan = $id");
-    if ($status === "Selesai") hapus_ktp_jika_selesai($conn, $id);
-}
-
 // Nama warna kebaya -> kode warna untuk bulatan kecil
 function hex_warna($nama) {
     $daftar = [

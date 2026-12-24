@@ -183,7 +183,7 @@ $id_nota    = $nota ? (int)$nota["id_nota"] : 0;
       href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="asset/app.css?v=<?= (int) @filemtime(__DIR__ . "/asset/app.css") ?>">
+    <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
   </head>
   <body>
     <?php sprite_ikon(); include "sidebar.php"; ?>

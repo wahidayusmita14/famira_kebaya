@@ -52,4 +52,4 @@ $halaman = $induk[$halaman] ?? $halaman;
     <a href="logout.php">↪ Keluar</a>
   </div>
 </aside>
-<script src="asset/app.js?v=<?= (int) @filemtime(__DIR__ . "/asset/app.js") ?>" defer></script>
+<script src="app.js?v=<?= (int) @filemtime(__DIR__ . "/app.js") ?>" defer></script>
