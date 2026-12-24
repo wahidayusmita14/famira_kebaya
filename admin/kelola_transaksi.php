@@ -373,6 +373,15 @@ foreach ($daftar_nota as $n) {
                   // Tombol centang hanya untuk transaksi Lunas yang masih punya kebaya belum Selesai
                   $bisa_selesai = bisa_selesai_transaksi($info, $detail);
 
+                  // Status kebaya per transaksi: Selesai (semua selesai), Berlangsung (ada yang berlangsung), selain itu Belum Diambil
+                  $status_pesanan = "";
+                  if (count($detail) > 0) {
+                      $daftar_status = array_column($detail, "status_kebaya");
+                      if (count(array_unique($daftar_status)) === 1 && $daftar_status[0] === "Selesai") $status_pesanan = "Selesai";
+                      elseif (in_array("Berlangsung", $daftar_status, true)) $status_pesanan = "Berlangsung";
+                      else $status_pesanan = "Belum Diambil";
+                  }
+
                   // Kalau tidak ada detail, buat 1 baris kosong supaya tabel tetap rapi
                   $baris_kebaya = count($detail) > 0 ? $detail : [null];
                 ?>
@@ -431,13 +440,16 @@ foreach ($daftar_nota as $n) {
                   </td>
                   <?php endif; ?>
 
-                  <td>
-                    <?php if ($k): ?>
-                      <span class="badge <?= kelas_badge($k["status_kebaya"]) ?>"><?= e($k["status_kebaya"]) ?></span>
+                  <?php if ($i === 0): ?>
+                  <td rowspan="<?= $jml_baris ?>">
+                    <!-- Satu status untuk semua kebaya dalam transaksi ini -->
+                    <?php if ($status_pesanan !== ""): ?>
+                      <span class="badge <?= kelas_badge($status_pesanan) ?>"><?= e($status_pesanan) ?></span>
                     <?php else: ?>
                       -
                     <?php endif; ?>
                   </td>
+                  <?php endif; ?>
 
                   <?php if ($i === 0): ?>
                   <td rowspan="<?= $jml_baris ?>">
