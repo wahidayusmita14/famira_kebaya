@@ -1,4 +1,4 @@
-# Cegah eksekusi PHP di folder upload
-<FilesMatch "\.(php|phtml|phar)$">
 Require all denied
-</FilesMatch>
+<IfModule !mod_authz_core.c>
+Deny from all
+</IfModule>

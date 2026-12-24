@@ -9,15 +9,13 @@ self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim(
 
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
-  var url = (e.notification.data && e.notification.data.url) || "../kelola_transaksi.php";
-  var folderAdmin = new URL("../", self.location.href).href;   // app.js ada di folder asset
+  var url = (e.notification.data && e.notification.data.url) || "kelola_transaksi.php";
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (daftar) {
       for (var i = 0; i < daftar.length; i++) {
         var c = daftar[i];
-        if (c.url.indexOf(folderAdmin) === 0 && "focus" in c) {
-          c.postMessage({ bukaUrl: url });
-          return c.focus();
+        if ("focus" in c) {
+          return c.focus().then(function (w) { return w && "navigate" in w ? w.navigate(url) : w; });
         }
       }
       return self.clients.openWindow(url);
@@ -586,16 +584,12 @@ self.addEventListener("notificationclick", function (e) {
   /* ---------- notifikasi sistem (laptop & HP) ---------- */
   function siapkanSW() {
     if (!("serviceWorker" in navigator) || swReg) return;
-    navigator.serviceWorker.onmessage = function (e) { if (e.data && e.data.bukaUrl) location.href = e.data.bukaUrl; };
-    navigator.serviceWorker.register("asset/app.js").then(function (r) {
-      if (r.active) { swReg = r; return; }
-      var w = r.installing || r.waiting;
-      if (w) w.addEventListener("statechange", function () { if (w.state === "activated") swReg = r; });
-    }).catch(function () {});
+    navigator.serviceWorker.register("app.js").then(function () { return navigator.serviceWorker.ready; })
+      .then(function (r) { swReg = r; }).catch(function () {});
   }
   function notifSistem(judul, isi, tag, url) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    var opsi = { body: isi, tag: tag, data: { url: new URL(url || URL_SEMUA, location.href).href } };
+    var opsi = { body: isi, tag: tag, data: { url: url || URL_SEMUA } };
     if (swReg && swReg.showNotification) { swReg.showNotification(judul, opsi); return; }
     try {
       var n = new Notification(judul, opsi);

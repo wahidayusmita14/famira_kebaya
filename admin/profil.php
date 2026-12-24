@@ -59,7 +59,7 @@ unset($_SESSION["pesan"], $_SESSION["sukses"]);
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profil Admin | Famira Kebaya</title>
   <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="asset/app.css?v=<?= (int) @filemtime(__DIR__ . "/asset/app.css") ?>">
+  <link rel="stylesheet" href="app.css?v=<?= (int) @filemtime(__DIR__ . "/app.css") ?>">
 </head>
 <body>
 
@@ -85,7 +85,7 @@ unset($_SESSION["pesan"], $_SESSION["sukses"]);
     <section>
       <div class="banner">
         <h2>Selamat Datang di<br>FAMIRA KEBAYA</h2>
-        <img src="asset/banner.png" alt="Selamat datang di Famira Kebaya" onerror="this.remove()">
+        <img src="banner.png" alt="Selamat datang di Famira Kebaya" onerror="this.remove()">
       </div>
       <div class="ket" style="display:flex; align-items:center; gap:18px;">
         <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" style="flex:none;">
