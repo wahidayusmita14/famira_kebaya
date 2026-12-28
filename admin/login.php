@@ -53,7 +53,9 @@
         </button>
       </div>
 
-      <button type="submit" class="btn-login" id="btnLogin">Masuk ke Dashboard</button>
+      <p style="text-align:left;font-size:12px;margin-top:8px"><a href="lupa_password.php" style="color:#808080">Lupa password?</a></p>
+
+      <button type="submit" class="btn-login" id="btnLogin" style="margin-top:8px">Masuk ke Dashboard</button>
 
       <p class="message" id="message" role="status"></p>
       <p style="text-align:center;font-size:12px"><a href="register.php" style="color:var(--maroon)">Daftar akun admin baru</a></p>
