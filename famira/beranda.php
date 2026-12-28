@@ -283,7 +283,18 @@ body.modal-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 </style>
 <style>.pop{cursor:default}</style>
-<style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}</style>
+<style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}/* ===== Testimoni: desain baru ===== */
+      #testiTitle { scroll-margin-top: 150px; }
+      .testi__grid .tcard { position: relative; overflow: hidden; min-height: 290px; padding: 30px 26px 24px; border: 1px solid #f3c3cd; border-radius: 15px; box-shadow: 0 8px 20px rgba(148, 64, 106, 0.14); }
+      .testi__grid .tcard::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; background: linear-gradient(90deg, #94406a, #e58ca0); }
+      .testi__grid .tcard::after { content: "\201D"; position: absolute; top: 14px; right: 22px; font: 110px/1 Georgia, serif; color: #f8d5dc; pointer-events: none; }
+      .testi__grid .stars { margin-left: -3px; }
+      .testi__grid .tcard__quote { margin-top: 20px; font-size: 19px; color: #7d3a55; overflow-wrap: anywhere; }
+      .testi__grid .tcard__who { border-top: 1px solid #f6d3da; }
+      .testi__grid .avatar { width: 52px; height: 52px; border: 3px solid #fbe0e5; background: #94406a; font-size: 20px; }
+      .testi__grid .tcard__name { font-size: 18px; color: #94406a; }
+      .testi__grid .tcard__meta { margin-top: 3px; font-size: 13px; }
+</style>
 </head>
 <body>
 <div class="topbar">
