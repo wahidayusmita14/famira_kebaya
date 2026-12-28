@@ -226,6 +226,42 @@ body::after {
   body::after { width: 160px; height: 160px; }
 }
 
+
+/* ===== Forgot password ===== */
+.forgot-link-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+  margin-bottom: 18px;
+}
+.forgot-link {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.forgot-link:hover { color: var(--accent); text-decoration: underline; }
+.forgot-panel[hidden], .login-panel[hidden] { display: none !important; }
+.forgot-panel .field { margin-top: 22px; }
+.forgot-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.btn-secondary {
+  width: 100%;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-input);
+  padding: 13px 16px;
+  background: transparent;
+  color: var(--primary);
+  font: 700 14px var(--font-main);
+  cursor: pointer;
+}
+.btn-secondary:hover { background: rgba(143,79,111,.08); }
+.forgot-note {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--primary);
+}
+
 </style>
 </head>
 <body>
@@ -239,6 +275,7 @@ body::after {
 
     <!-- Kolom kanan: form login -->
     <section class="card">
+      <div class="login-panel" id="loginPanel">
       <h1 class="card__title">Login</h1>
       <p class="card__subtitle">Masuk ke akunmu untuk melanjutkan pemesanan kebaya.</p>
 
@@ -277,12 +314,44 @@ body::after {
           <p class="field__error" id="passwordError" role="alert"></p>
         </div>
 
+        <div class="forgot-link-wrap">
+          <a href="#" class="forgot-link" id="showForgotPassword">Forgot Password?</a>
+        </div>
+
         <p class="form-message" id="formMessage" role="alert"></p>
 
         <button class="btn" type="submit" id="submitBtn">Masuk</button>
       </form>
 
       <p class="card__footer">Belum punya akun? <a href="register.php">Daftar disini</a></p>
+      </div>
+
+      <!-- Tampilan lupa password -->
+      <div class="forgot-panel" id="forgotPanel" hidden>
+        <h1 class="card__title">Forgot Password</h1>
+        <p class="card__subtitle">Masukkan email akunmu. Kami akan mengirimkan pemberitahuan ke email tersebut.</p>
+
+        <form id="forgotForm" action="auth/forgot_password.php" method="post" novalidate>
+          <div class="field">
+            <label class="field__label" for="forgotEmail">Email</label>
+            <div class="field__box">
+              <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/>
+              </svg>
+              <input class="field__input" type="email" id="forgotEmail" name="email"
+                     placeholder="Masukkan email terdaftar" autocomplete="email" required>
+            </div>
+            <p class="field__error" id="forgotEmailError" role="alert"></p>
+          </div>
+
+          <p class="form-message" id="forgotMessage" role="status" aria-live="polite"></p>
+          <div class="forgot-actions">
+            <button class="btn" type="submit" id="forgotSubmitBtn">Kirim ke Email</button>
+            <button class="btn-secondary" type="button" id="backToLogin">Kembali ke Login</button>
+          </div>
+        </form>
+        <p class="forgot-note">Setelah proses selesai, kamu bisa kembali ke form login.</p>
+      </div>
     </section>
 
   </main>
@@ -297,6 +366,69 @@ body::after {
   const toggleBtn     = document.getElementById('togglePassword');
   const submitBtn     = document.getElementById('submitBtn');
   const formMessage   = document.getElementById('formMessage');
+
+  const loginPanel = document.getElementById('loginPanel');
+  const forgotPanel = document.getElementById('forgotPanel');
+  const showForgotPassword = document.getElementById('showForgotPassword');
+  const backToLogin = document.getElementById('backToLogin');
+  const forgotForm = document.getElementById('forgotForm');
+  const forgotEmail = document.getElementById('forgotEmail');
+  const forgotEmailError = document.getElementById('forgotEmailError');
+  const forgotMessage = document.getElementById('forgotMessage');
+  const forgotSubmitBtn = document.getElementById('forgotSubmitBtn');
+
+  showForgotPassword.addEventListener('click', (event) => {
+    event.preventDefault();
+    loginPanel.hidden = true;
+    forgotPanel.hidden = false;
+    forgotEmail.value = identifier.value.includes('@') ? identifier.value.trim() : '';
+    forgotMessage.textContent = '';
+    forgotEmailError.textContent = '';
+    forgotEmail.focus();
+  });
+
+  backToLogin.addEventListener('click', () => {
+    forgotPanel.hidden = true;
+    loginPanel.hidden = false;
+    formMessage.textContent = '';
+    identifier.focus();
+  });
+
+  forgotForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    forgotMessage.textContent = '';
+    forgotEmailError.textContent = '';
+
+    const email = forgotEmail.value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      forgotEmailError.textContent = 'Masukkan alamat email yang valid.';
+      return;
+    }
+
+    forgotSubmitBtn.disabled = true;
+    forgotSubmitBtn.textContent = 'Mengirim...';
+
+    try {
+      const response = await fetch(forgotForm.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || 'Email belum berhasil dikirim. Coba lagi.');
+      }
+
+      forgotMessage.textContent = data.message || 'Jika email terdaftar, pemberitahuan akan dikirim ke email tersebut.';
+      forgotMessage.style.color = 'var(--primary)';
+    } catch (error) {
+      forgotMessage.textContent = error.message || 'Terjadi kesalahan. Coba lagi.';
+      forgotMessage.style.color = 'var(--accent)';
+    } finally {
+      forgotSubmitBtn.disabled = false;
+      forgotSubmitBtn.textContent = 'Kirim ke Email';
+    }
+  });
 
   /* ---------- Tampilkan / sembunyikan password ---------- */
   toggleBtn.addEventListener('click', () => {

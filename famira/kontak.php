@@ -729,7 +729,7 @@ body {
 
 </div>
 
-<?php include __DIR__ . '/../include_login/footer.php'; ?>
+<?php require __DIR__ . '/includes/footer.php'; ?>
 
 </body>
 </html>
