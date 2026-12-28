@@ -195,6 +195,46 @@
   display: inline;
 }
 
+/* ================= Link Lupa password (halaman login) ================= */
+:where(.pg-auth) .lupa-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-right: 4px;
+}
+:where(.pg-auth) .lupa-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--maroon);
+  text-decoration: none;
+  background: #FFF0F6;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+:where(.pg-auth) .lupa-link:hover {
+  background: #FFDCEB;
+}
+:where(.pg-auth) .lupa-link:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 2px;
+}
+:where(.pg-auth) .lupa-link svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:where(.pg-auth) .lupa-wrap + .btn-login {
+  margin-top: 16px;
+}
+
 /* ================= Register (dulu <style> di register.php) ================= */
 :where(.pg-register) .login-form .field + .field {
   margin-top: 10px;
