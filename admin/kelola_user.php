@@ -1,5 +1,5 @@
-
 <?php
+
 require_once __DIR__ . "/../config.php";
 require_once __DIR__ . "/soft_delete.php";
 
@@ -143,14 +143,7 @@ $cari = trim($_GET["q"] ?? "");
 
 $pelanggan = baris(
     $conn,
-    "SELECT
-        id_pelanggan,
-        nama_lengkap,
-        username,
-        email,
-        no_hp,
-        alamat,
-        created_at
+    "SELECT *
      FROM pelanggan
      WHERE deleted_at IS NULL
      AND nama_lengkap LIKE ?
@@ -437,11 +430,11 @@ function gambar($n) {
                             </td>
 
                             <td>
-                                <?= e($p["email"]) ?>
+                                <?= e($p["email"] ?? "-") ?>
                             </td>
 
                             <td>
-                                <?= e($p["no_hp"]) ?>
+                                <?= e($p["no_hp"] ?? "-") ?>
                             </td>
 
                             <td>
@@ -457,11 +450,11 @@ function gambar($n) {
                                         data-detail
                                         data-id="<?= sprintf("A%03d", $id) ?>"
                                         data-nama="<?= e($p["nama_lengkap"]) ?>"
-                                        data-username="<?= e($p["username"]) ?>"
-                                        data-email="<?= e($p["email"]) ?>"
-                                        data-hp="<?= e($p["no_hp"] ?: "-") ?>"
-                                        data-alamat="<?= e($p["alamat"] ?: "-") ?>"
-                                        data-tanggal="<?= e($p["created_at"] ?: "-") ?>"
+                                        data-username="<?= e($p["username"] ?? "-") ?>"
+                                        data-email="<?= e($p["email"] ?? "-") ?>"
+                                        data-hp="<?= e(($p["no_hp"] ?? "") ?: "-") ?>"
+                                        data-alamat="<?= e(($p["alamat"] ?? "") ?: "-") ?>"
+                                        data-tanggal="<?= e(($p["created_at"] ?? "") ?: "-") ?>"
                                     >
                                         <?= gambar("lihat") ?>
                                     </button>
