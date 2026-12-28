@@ -759,13 +759,13 @@ body {
                                 </h3>
 
                                 <p class="booking-date">
-                                    <span>▣</span>
+                                    <span><i class="fa-solid fa-box" aria-hidden="true"></i></span>
                                     Tanggal sewa:
                                     <?= htmlspecialchars($p['tanggal']); ?>
                                 </p>
 
                                 <p class="booking-date">
-                                    <span>◷</span>
+                                    <span><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
                                     Diperlukan pengembalian:
                                     <?= htmlspecialchars($p['pengembalian']); ?>
                                 </p>

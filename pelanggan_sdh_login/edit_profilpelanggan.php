@@ -161,7 +161,10 @@ $activePage = 'profil';
 
 <?php include __DIR__ . '/../include_login/header.php'; ?>
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 <style>
+.edit-field label i { width: 18px; margin-right: 8px; text-align: center; color: #913b52; }
 .edit-page {
     min-height: 530px;
     padding: 35px 16px 45px;
@@ -309,7 +312,7 @@ $activePage = 'profil';
         <section class="edit-card">
             <h3>Informasi Akun</h3>
 
-            <div class="edit-avatar">♟</div>
+            <div class="edit-avatar"><i class="fa-solid fa-user-pen" aria-hidden="true"></i></div>
 
             <?php if ($pesanError): ?>
                 <div class="edit-error">
@@ -326,7 +329,7 @@ $activePage = 'profil';
                 >
 
                 <div class="edit-field">
-                    <label>♙ Nama lengkap</label>
+                    <label><i class="fa-solid fa-user" aria-hidden="true"></i>Nama lengkap</label>
                     <input
                         type="text"
                         name="nama_lengkap"
@@ -337,7 +340,7 @@ $activePage = 'profil';
                 </div>
 
                 <div class="edit-field">
-                    <label>✉ Email</label>
+                    <label><i class="fa-solid fa-envelope" aria-hidden="true"></i>Email</label>
                     <input
                         type="email"
                         name="email"
@@ -348,7 +351,7 @@ $activePage = 'profil';
                 </div>
 
                 <div class="edit-field">
-                    <label>☎ No. Handphone</label>
+                    <label><i class="fa-solid fa-phone" aria-hidden="true"></i>No. Handphone</label>
                     <input
                         type="text"
                         name="no_hp"
@@ -359,7 +362,7 @@ $activePage = 'profil';
                 </div>
 
                 <div class="edit-field">
-                    <label>⌖ Alamat</label>
+                    <label><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Alamat</label>
                     <textarea
                         name="alamat"
                         placeholder="Masukkan alamat lengkap"
@@ -367,7 +370,7 @@ $activePage = 'profil';
                 </div>
 
                 <div class="edit-field">
-                    <label>♙ Password baru</label>
+                    <label><i class="fa-solid fa-lock" aria-hidden="true"></i>Password baru</label>
                     <input
                         type="password"
                         name="password_baru"

@@ -315,6 +315,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 
 @media(max-width:800px){.order-layout{grid-template-columns:1fr}.order-page{margin-top:24px}.form-row{grid-template-columns:1fr}.page-title{font-size:30px}}@media(max-width:480px){.order-item{grid-template-columns:68px 1fr auto}.order-item img{width:68px;height:82px}.actions{flex-wrap:wrap}.btn{flex:1;text-align:center}}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
 <?php include __DIR__ . '/../include_login/header.php'; ?>
@@ -327,7 +328,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
     <input type="hidden" name="items_json" id="itemsJson">
     <input type="hidden" name="total_harga" id="totalHargaInput">
     <input type="hidden" name="total_dp" id="totalDpInput">
-    <div class="section-pill">♟ Detail Pesanan</div>
+    <div class="section-pill"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Detail Pesanan</div>
     <div class="order-layout">
       <section class="panel">
         <div id="itemsList" class="items-list"><div class="empty">Memuat kebaya pilihan...</div></div>
@@ -345,7 +346,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
             <div class="field"><label for="tanggalMulai">Tanggal Mulai Sewa</label><input type="date" id="tanggalMulai" name="tanggal_mulai" required></div>
             <div class="field"><label for="tanggalSelesai">Tanggal Pengembalian</label><input type="date" id="tanggalSelesai" name="tanggal_selesai" required></div>
           </div>
-          <a class="calendar-link" href="kalender_sewa.php">▦ Pilih tanggal melalui kalender</a>
+          <a class="calendar-link" href="kalender_sewa.php"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Pilih tanggal melalui kalender</a>
         </div>
         <div class="form-card">
           <h2 class="form-title">2. Upload Foto KTP</h2>
@@ -389,10 +390,10 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
     <div class="payment-note" id="nominalTerpilih">Nominal yang harus dibayar: DP 50%</div>
     <p class="payment-subtitle" style="margin-top:16px">Pilih salah satu rekening tujuan</p>
     <div class="bank-grid">
-      <div class="bank-card"><span class="bank-name">🏦 BCA</span><span class="bank-number">0000000000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="0000000000" aria-label="Salin nomor BCA" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
-      <div class="bank-card"><span class="bank-name">🔵 DANA</span><span class="bank-number">0812 0000 0000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="081200000000" aria-label="Salin nomor DANA" title="Salin nomor DANA"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
-      <div class="bank-card"><span class="bank-name">🏦 BRI</span><span class="bank-number">1111111111 (CONTOH)</span><button class="copy-bank" type="button" data-copy="1111111111" aria-label="Salin nomor BRI" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
-      <div class="bank-card"><span class="bank-name">🏦 mandiri</span><span class="bank-number">2222222222 (CONTOH)</span><button class="copy-bank" type="button" data-copy="2222222222" aria-label="Salin nomor Mandiri" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> BCA</span><span class="bank-number">0000000000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="0000000000" aria-label="Salin nomor BCA" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name"><i class="fa-solid fa-wallet" aria-hidden="true"></i> DANA</span><span class="bank-number">0812 0000 0000 (CONTOH)</span><button class="copy-bank" type="button" data-copy="081200000000" aria-label="Salin nomor DANA" title="Salin nomor DANA"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> BRI</span><span class="bank-number">1111111111 (CONTOH)</span><button class="copy-bank" type="button" data-copy="1111111111" aria-label="Salin nomor BRI" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
+      <div class="bank-card"><span class="bank-name"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> mandiri</span><span class="bank-number">2222222222 (CONTOH)</span><button class="copy-bank" type="button" data-copy="2222222222" aria-label="Salin nomor Mandiri" title="Salin nomor rekening"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></div>
     </div>
     <p class="payment-note">Nomor rekening di atas hanya contoh untuk tampilan tugas, bukan rekening aktif. Jangan melakukan transfer ke nomor tersebut.</p>
     <div class="transfer-deadline"><span>Selesaikan pembayaran dalam:</span><span class="countdown"><span id="countHours">23</span><span id="countMinutes">59</span><span id="countSeconds">23</span></span></div>

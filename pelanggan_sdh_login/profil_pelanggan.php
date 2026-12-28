@@ -51,7 +51,10 @@ $activePage = 'profil';
 
 <?php include __DIR__ . '/../include_login/header.php'; ?>
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 <style>
+.profil-card h3 i, .profil-row .label i { width: 18px; margin-right: 8px; text-align: center; color: #913b52; }
 .profil-page {
     min-height: 530px;
     padding: 35px 5% 55px;
@@ -241,9 +244,9 @@ $activePage = 'profil';
         <div class="profil-grid">
 
             <section class="profil-card">
-                <h3>♟ Informasi Akun</h3>
+                <h3><i class="fa-solid fa-address-card" aria-hidden="true"></i>Informasi Akun</h3>
 
-                <div class="profil-avatar">♟</div>
+                <div class="profil-avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
 
                 <div class="profil-name">
                     <?= profilEsc($pelanggan['nama_lengkap']) ?>
@@ -256,28 +259,28 @@ $activePage = 'profil';
                 <div class="profil-info">
 
                     <div class="profil-row">
-                        <span class="label">♙ Nama lengkap</span>
+                        <span class="label"><i class="fa-solid fa-user" aria-hidden="true"></i>Nama lengkap</span>
                         <span class="value">
                             : <?= profilEsc($pelanggan['nama_lengkap']) ?>
                         </span>
                     </div>
 
                     <div class="profil-row">
-                        <span class="label">✉ Email</span>
+                        <span class="label"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Email</span>
                         <span class="value">
                             : <?= profilEsc($pelanggan['email']) ?>
                         </span>
                     </div>
 
                     <div class="profil-row">
-                        <span class="label">☎ No. Handphone</span>
+                        <span class="label"><i class="fa-solid fa-phone" aria-hidden="true"></i>No. Handphone</span>
                         <span class="value">
                             : <?= profilEsc($pelanggan['no_hp'] ?: '-') ?>
                         </span>
                     </div>
 
                     <div class="profil-row">
-                        <span class="label">⌖ Alamat</span>
+                        <span class="label"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Alamat</span>
                         <span class="value">
                             : <?= profilEsc($pelanggan['alamat'] ?: '-') ?>
                         </span>
@@ -295,7 +298,7 @@ $activePage = 'profil';
             <section>
 
                 <div class="profil-card">
-                    <h3>♥ Ringkasan Aktivitas</h3>
+                    <h3><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Ringkasan Aktivitas</h3>
 
                     <div class="profil-stats">
                         <div class="profil-stat">
@@ -311,14 +314,14 @@ $activePage = 'profil';
                         </div>
 
                         <div class="profil-stat">
-                            <div class="number">✓</div>
+                            <div class="number"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
                             <div class="caption">Terdaftar</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="profil-card" style="margin-top:18px">
-                    <h3>♧ Informasi Akun</h3>
+                    <h3><i class="fa-solid fa-id-card" aria-hidden="true"></i>Detail Akun</h3>
 
                     <div class="profil-row">
                         <span class="label">ID Pelanggan</span>
