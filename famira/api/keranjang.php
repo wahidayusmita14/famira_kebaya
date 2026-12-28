@@ -10,6 +10,8 @@ declare(strict_types=1);
  */
 require __DIR__ . '/bootstrap.php';
 $uid = require_login();
+require_once __DIR__ . '/../../admin/foto_varian.php';
+pastikan_kolom_foto_varian(db());
 $_SESSION['keranjang'] ??= [];
 
 function isi_keranjang(): array
@@ -18,7 +20,7 @@ function isi_keranjang(): array
     if (!$cart) return ['items' => [], 'total_harga' => 0, 'total_dp' => 0];
     $in = implode(',', array_fill(0, count($cart), '?'));
     $s = db()->prepare(
-        "SELECT v.id_varian, v.warna, v.ukuran, v.stok_tersedia, p.id_produk, p.nama_produk, p.harga_sewa, p.gambar
+        "SELECT v.id_varian, v.warna, v.ukuran, v.stok_tersedia, p.id_produk, p.nama_produk, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS gambar
          FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk WHERE v.id_varian IN ($in)"
     );
     $s->execute(array_map('intval', array_keys($cart)));
