@@ -65,7 +65,7 @@ try {
     $maksHal = max(1, (int) ceil($totalVarian / $perHal));
     $hal = min($hal, $maksHal);
     $offset = ($hal - 1) * $perHal;
-    $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, " . SQL_STOK_TERSEDIA . " AS stok, p.nama_produk, p.harga_sewa, p.gambar AS foto
+    $baris = $conn->query("SELECT v.id_varian, v.warna, v.ukuran, " . SQL_STOK_TERSEDIA . " AS stok, p.nama_produk, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS foto
                            FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk
                            WHERE v.deleted_at IS NULL
                            ORDER BY v.id_varian LIMIT $perHal OFFSET $offset")->fetch_all(MYSQLI_ASSOC);

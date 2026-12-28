@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayar
                             $conn->query("UPDATE pemesanan SET status_pemesanan = 'Menunggu Konfirmasi' WHERE id_pemesanan = " . (int)$idPemesanan . " AND status_pemesanan = 'Belum Bayar'");
                             $_SESSION['famira_checkout_pending']['bukti_pembayaran'] = $relativeBukti;
                             $_SESSION['famira_checkout_pending']['status_pembayaran'] = 'Menunggu verifikasi';
-                            header('Location: pemesanan.php?bukti=1');
+                            header('Location: riwayat.php');
                             exit;
                         } else {
                             @unlink($buktiDir . $namaBukti);
@@ -469,7 +469,7 @@ document.getElementById('labelNominalDp').textContent=moneyPayment(pendingDp);
 document.getElementById('labelNominalLunas').textContent=moneyPayment(pendingTotal);
 document.querySelectorAll('input[name="pilihan_pembayaran_ui"]').forEach(r=>r.addEventListener('change',updatePaymentChoice));
 updatePaymentChoice();
-document.getElementById('chooseCash').addEventListener('click',()=>{closePaymentModals();alert('Metode bayar di tempat dipilih. Silakan konfirmasi langsung kepada pihak Famira Kebaya.');});
+document.getElementById('chooseCash').addEventListener('click',()=>{closePaymentModals();alert('Metode bayar di tempat dipilih. Silakan konfirmasi langsung kepada pihak Famira Kebaya.');location.href='riwayat.php';});
 document.getElementById('buktiPembayaran').addEventListener('change',e=>{document.getElementById('proofFileName').textContent=e.target.files[0]?.name||'JPG, PNG, WEBP, atau PDF (maks. 5 MB)';});
 async function copyBankNumber(button){
  const value=button.dataset.copy||'';

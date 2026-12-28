@@ -36,7 +36,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $galat = "Varian dengan warna dan ukuran yang sama sudah ada. Gunakan Edit untuk mengubah stoknya.";
             } else {
                 $fotoBaru = unggahFoto($_FILES["foto"] ?? [], $galat);
-                if (!$galat && !$ada && !$fotoBaru) $galat = "Foto kebaya wajib diunggah.";
+                $fotoLamaWarna = $ada ? fotoWarna($conn, (int) $ada["id_produk"], $nilai["hex"]) : null;
+                if (!$galat && !$fotoBaru && !$fotoLamaWarna) $galat = "Foto wajib diunggah untuk kebaya atau warna baru.";
             }
 
             if (!$galat) {
@@ -44,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 try {
                     if ($ada) {
                         $idProduk = (int) $ada["id_produk"];
-                        $foto = $fotoBaru ?? $ada["foto"];
+                        $foto = $ada["foto"] ?: $fotoBaru;   // foto utama tidak ditimpa warna lain
                         $q = $conn->prepare("UPDATE produk SET deskripsi = ?, harga_sewa = ?, gambar = ?, deleted_at = NULL WHERE id_produk = ?");
                         $q->bind_param("sisi", $nilai["deskripsi"], $harga, $foto, $idProduk);
                         $q->execute();
@@ -58,12 +59,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $q->bind_param("issii", $idProduk, $warnaSimpan, $nilai["ukuran"], $stok, $stok);   // stok awal: total = tersedia
                     $q->execute();
                     $idVarian = (int) $conn->insert_id;
+                    $fotoLama = pasangFotoWarna($conn, $idProduk, $nilai["hex"], $fotoBaru ?? $fotoLamaWarna);
                     $conn->commit();
                 } catch (Throwable $ex) {
                     $conn->rollback();
                     throw $ex;
                 }
-                if ($ada && $fotoBaru) hapusFoto($ada["foto"]);
+                foreach ($fotoLama as $f) hapusFotoTakTerpakai($conn, $f);
                 setPesan("Kebaya " . kode($idVarian) . " berhasil ditambahkan" . ($ada ? " sebagai varian baru dari kebaya yang sudah ada." : "."));
                 header("Location: kelola_kebaya.php");
                 exit;

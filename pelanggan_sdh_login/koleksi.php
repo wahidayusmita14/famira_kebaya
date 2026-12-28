@@ -1659,7 +1659,8 @@ if ($resultStok) {
         media.append(img);
 
         const body = el("div", "card__body");
-        body.append(el("h2", "card__name", p.name));
+        const title = el("h2", "card__name", `${p.name} - ${p.colors[p.base].label || p.colors[p.base].name}`);
+        body.append(title);
 
         const price = el("p", "card__price");
         price.innerHTML = `<b></b> <span>/</span> ${p.days} hari`;
@@ -1667,7 +1668,7 @@ if ($resultStok) {
 
         const rowColor = el("div", "row row--colors");
         rowColor.append(
-          el("span", "", "warna :"),
+          el("span", "", `warna : ${p.colors[p.base].label || p.colors[p.base].name}`),
           el("span", "", `${stockFor(p, p.colors[p.base].name)} stok`),
         );
 
@@ -1679,7 +1680,8 @@ if ($resultStok) {
           b.type = "button";
           b.style.background = c.hex;
           b.setAttribute("role", "radio");
-          b.setAttribute("aria-label", c.name);
+          b.setAttribute("aria-label", c.label || c.name);
+          b.title = c.label || c.name;
           b.setAttribute("aria-checked", String(i === p.base));
           b.addEventListener("click", () => {
             state[p.id].color = i;
@@ -1690,6 +1692,9 @@ if ($resultStok) {
               );
             img.alt = `${p.name} warna ${c.name}`;
             rowColor.lastChild.textContent = `${stockFor(p, c.name)} stok`;
+            title.textContent = `${p.name} - ${c.label || c.name}`;
+            rowColor.firstChild.textContent = `warna : ${c.label || c.name}`;
+            renderSizes(c);
             swapImage(img, c.img);
           });
           swatches.append(b);
@@ -1697,24 +1702,22 @@ if ($resultStok) {
 
         const rowSize = el("div", "row row--sizes");
         const sizes = el("div", "sizes");
-        [...new Set(p.colors[p.base].sizes.map(v => v.size))].forEach((s) => {
-          const b = el("button", "size", s);
-          b.type = "button";
-          b.dataset.size = s;
-          b.setAttribute("aria-pressed", "false");
-          b.addEventListener("click", () => {
-            state[p.id].size = state[p.id].size === s ? null : s;
-            sizes
-              .querySelectorAll(".size")
-              .forEach((x) =>
-                x.setAttribute(
-                  "aria-pressed",
-                  String(x.dataset.size === state[p.id].size),
-                ),
-              );
-          });
-          sizes.append(b);
-        });
+        function renderSizes(color) {
+          state[p.id].size = null;
+          sizes.replaceChildren(...[...new Set(color.sizes.map(v => v.size))].map((s) => {
+            const b = el("button", "size", s);
+            b.type = "button";
+            b.dataset.size = s;
+            b.setAttribute("aria-pressed", "false");
+            b.addEventListener("click", () => {
+              state[p.id].size = state[p.id].size === s ? null : s;
+              sizes.querySelectorAll(".size").forEach((x) =>
+                x.setAttribute("aria-pressed", String(x.dataset.size === state[p.id].size)));
+            });
+            return b;
+          }));
+        }
+        renderSizes(p.colors[p.base]);
         rowSize.append(el("span", "", "ukuran :"), sizes);
 
         const btn = el("button", "btn-choose", "Pilih Kebaya");
@@ -1742,70 +1745,65 @@ if ($resultStok) {
         activeQty = 1;
       function openKebayaModal(product) {
         activeProduct = product;
-        activeColor = product.base || 0;
+        activeColor = state[product.id]?.color ?? product.base ?? 0;
         activeSize = null;
         activeQty = 1;
-        document.getElementById("modalProductName").textContent = product.name;
         document.getElementById("modalProductPrice").textContent =
           rupiah(product.price) + ` / ${product.days} hari`;
         document.getElementById("modalDescription").textContent = product.description || "Kebaya pilihan Famira.";
-        const stokWarna = () => product.colors[activeColor].sizes.length ? 2 : 0;
-        document.getElementById("modalStock").textContent =
-          stokWarna() > 0 ? `● Tersedia ${stokWarna()} pcs` : "● Stok habis";
         document.getElementById("modalQty").textContent = activeQty;
+        renderModalWarna();
+        kebayaModal.hidden = false;
+        document.body.classList.add("modal-open");
+      }
+      /* Foto, nama, stok, dan ukuran popup mengikuti warna yang dipilih */
+      function renderModalWarna() {
+        const product = activeProduct;
+        const color = product.colors[activeColor];
+        const label = color.label || color.name;
+        document.getElementById("modalProductName").textContent = `${product.name} - ${label}`;
         const photo = document.getElementById("modalProductImage");
-        photo.src = product.colors[activeColor].img;
-        photo.alt = `${product.name} warna ${product.colors[activeColor].name}`;
+        photo.src = color.img;
+        photo.alt = `${product.name} warna ${label}`;
+        const showStock = (n) => {
+          document.getElementById("modalStock").textContent = n > 0 ? `● Tersedia ${n} pcs` : "● Stok habis";
+        };
+        showStock(color.sizes.reduce((s, i) => s + i.stock, 0));
         const colors = document.getElementById("modalColors");
-        colors.replaceChildren();
-        product.colors.forEach((color, index) => {
+        colors.replaceChildren(...product.colors.map((c, index) => {
           const b = el("button", "kebaya-modal__color");
           b.type = "button";
+          b.title = c.label || c.name;
+          b.setAttribute("aria-label", b.title);
           b.setAttribute("aria-pressed", String(index === activeColor));
           const dot = el("span", "kebaya-modal__dot");
-          dot.style.background = color.hex;
-          b.append(dot); b.setAttribute("aria-label", color.name);
+          dot.style.background = c.hex;
+          b.append(dot);
           b.addEventListener("click", () => {
             activeColor = index;
             activeSize = null;
             activeQty = 1;
             document.getElementById("modalQty").textContent = activeQty;
-            const stokWarna = color.sizes.reduce((s, i) => s + i.stock, 0);
-            document.getElementById("modalStock").textContent = stokWarna > 0 ? `● Tersedia ${stokWarna} pcs` : "● Stok habis";
-            photo.src = color.img;
-            photo.alt = `${product.name} warna ${color.name}`;
-            colors
-              .querySelectorAll("button")
-              .forEach((x, i) =>
-                x.setAttribute("aria-pressed", String(i === index)),
-              );
+            renderModalWarna();
           });
-          colors.append(b);
-        });
+          return b;
+        }));
         const sizes = document.getElementById("modalSizes");
-        sizes.replaceChildren();
-        product.colors[activeColor].sizes.forEach((variant) => {
-          const size = variant.size;
-          const b = el("button", "kebaya-modal__size", size);
+        sizes.replaceChildren(...color.sizes.map((variant) => {
+          const b = el("button", "kebaya-modal__size", variant.size);
           b.type = "button";
           b.setAttribute("aria-pressed", "false");
           b.disabled = variant.stock <= 0;
-          if (variant.stock <= 0) b.title = "Stok habis";
+          if (b.disabled) b.title = "Stok habis";
           b.addEventListener("click", () => {
-            activeSize = size;
+            activeSize = variant.size;
             activeQty = 1;
             document.getElementById("modalQty").textContent = activeQty;
-            document.getElementById("modalStock").textContent = variant.stock > 0 ? `● Tersedia ${variant.stock} pcs` : "● Stok habis";
-            sizes
-              .querySelectorAll("button")
-              .forEach((x) =>
-                x.setAttribute("aria-pressed", String(x.textContent === size)),
-              );
+            showStock(variant.stock);
+            sizes.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
           });
-          sizes.append(b);
-        });
-        kebayaModal.hidden = false;
-        document.body.classList.add("modal-open");
+          return b;
+        }));
       }
       function closeKebayaModal() {
         kebayaModal.hidden = true;

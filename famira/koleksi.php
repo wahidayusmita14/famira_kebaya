@@ -21,16 +21,12 @@ body{font-family:var(--font-main);background:#fff;color:#4F3B14}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
 svg{display:block}
-
-/* ===== Top bar ===== */
 .topbar{height:41px;background:var(--primary);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:space-between;padding:0 47px}
 .topbar__promo{display:flex;align-items:center;gap:9px}
 .topbar__promo svg{width:24px;height:24px;padding:3px;background:#fff;border-radius:50%;color:var(--primary)}
 .topbar__right{display:flex;align-items:center;gap:20px}
 .topbar__social{display:flex;gap:12px}
 .topbar__social svg{width:18px;height:18px;padding:2px;background:#000;border-radius:4px;color:#fff}
-
-/* ===== Header ===== */
 .header{position:sticky;top:0;z-index:20;height:89px;background:var(--soft);border-bottom:1px solid var(--blush);box-shadow:0 4px 4px #F1CFD4;display:flex;align-items:center;justify-content:space-between;padding:0 47px}
 .logo{font-family:var(--font-serif);font-style:italic;font-weight:700;font-size:34px;color:var(--wine);letter-spacing:.5px;text-shadow:0 4px 4px #FFB9B9;white-space:nowrap}
 .nav{display:flex;align-items:center;gap:6px;padding:4px 40px 4px 38px;border:1px solid var(--primary);border-radius:30px}
@@ -39,8 +35,6 @@ svg{display:block}
 .nav a.is-active{background:var(--primary);color:#fff;box-shadow:0 1px 1px rgba(163,42,42,.25)}
 .btn-login{font-size:12px;font-weight:500;color:#743353;background:#FFB9B9;border-radius:15px;padding:6px 32px;transition:transform .2s,box-shadow .2s}
 .btn-login:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(116,51,83,.25)}
-
-/* ===== Hero ===== */
 .hero{position:relative;height:380px;overflow:hidden;text-align:center;
   background:radial-gradient(circle at 12% 70%,#FFD6D6 0,transparent 22%),radial-gradient(circle at 88% 30%,#FFD6D6 0,transparent 20%),radial-gradient(circle at 50% 0,#FFF7F7 0,transparent 60%),#FFEBEB}
 .hero__crumb{position:absolute;left:47px;top:26px;font-size:14px;color:var(--text-rose)}
@@ -49,27 +43,23 @@ svg{display:block}
 .hero__text{max-width:835px;margin:14px auto 0;font-family:var(--font-serif);font-size:24px;line-height:1.35;color:#990000}
 .btn-guide{display:inline-block;margin-top:34px;padding:13px 31px;font:400 24px var(--font-serif);color:#990000;background:#FFF4F4;border:1px solid var(--text-rose);border-radius:20px;box-shadow:0 4px 4px var(--blush);transition:transform .25s,box-shadow .25s}
 .btn-guide:hover{transform:translateY(-3px);box-shadow:0 10px 18px rgba(255,127,146,.35)}
-
-/* ===== Grid produk ===== */
 .catalog{background:rgba(255,217,217,.33);padding:62px 24px 142px}
 .grid{max-width:1212px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px 56px}
-
 .card{background:#fff;border:1px solid var(--blush);border-radius:20px;box-shadow:0 4px 4px #FF7F92;transition:transform .35s ease,box-shadow .35s ease}
 .card:hover{transform:translateY(-6px);box-shadow:0 14px 26px rgba(255,127,146,.45)}
 .card__media{position:relative;overflow:hidden;border-radius:20px 20px 0 0;aspect-ratio:364/357;background:#f4e9e9}
 .card__img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .28s ease,filter .5s}
 .card__img.is-swapping{opacity:0}
-.card__media::after{ /* kilap */
+.card__media::after{ 
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);
   transform:translateX(-120%)}
-.card__media::before{ /* vignette lembut */
+.card__media::before{ 
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .5s;
   background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.22),transparent 65%)}
 .card__media:hover .card__img{transform:scale(1.07);filter:saturate(1.08) contrast(1.03)}
 .card__media:hover::before{opacity:1}
 .card__media:hover::after{transform:translateX(120%);transition:transform 1.1s ease}
-
 .card__body{padding:19px 21px 22px}
 .card__name{font:400 24px/1.2 var(--font-serif);color:#000}
 .card__price{margin-top:10px;color:var(--text-rose);font-family:var(--font-serif);font-size:20px}
@@ -90,17 +80,13 @@ svg{display:block}
 .size[data-size="XXL"]{font-size:12px}
 .size:hover{transform:translateY(-2px);border-color:#FFA3A3}
 .size[aria-pressed="true"]{background:#FFA3A3;color:#fff;border-color:#FFA3A3}
-
 .btn-choose{display:block;width:100%;height:42px;margin-top:34px;border:0;border-radius:12px;background:var(--rose);color:#fff;font:400 24px var(--font-serif);
   box-shadow:0 2px 0 #B07070;transition:background .25s,transform .2s,box-shadow .2s}
 .btn-choose:hover{background:var(--rose-dark);transform:translateY(-3px);box-shadow:0 6px 0 var(--rose-deep),0 12px 18px rgba(122,68,68,.35)}
 .btn-choose:active{transform:translateY(1px);box-shadow:0 1px 0 var(--rose-deep)}
 .btn-choose:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
-
-/* ===== Toast ===== */
 .toast{position:fixed;left:50%;bottom:28px;z-index:50;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--primary);color:#fff;padding:12px 22px;border-radius:30px;font-size:15px;box-shadow:0 8px 20px rgba(143,79,111,.35);transition:opacity .3s,transform .3s}
 .toast.is-show{opacity:1;transform:translate(-50%,0)}
-/* FOOTER: mengikuti halaman koleksi Famira */
 .footer{background:var(--primary);color:#fff;padding:70px 64px 55px}
 .footer__inner{max-width:1272px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1.1fr 1.3fr;gap:32px}
 .footer .logo{color:#fff;font-size:34px}
@@ -116,105 +102,568 @@ svg{display:block}
 .footer .contact li{display:flex;align-items:flex-start;gap:10px;font-weight:300}
 .footer .contact svg{width:17px;height:17px;flex:none;margin-top:3px}
 .footer-bottom{max-width:1272px;margin:30px auto 0;padding-top:17px;border-top:1px solid #ffffff35;text-align:center;font-size:12px;color:#f2dce5}
-
 @keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:1100px){.footer__inner{grid-template-columns:1fr 1fr}.nav{gap:2px}.nav a{padding:7px 12px;font-size:14px}.logo{font-size:29px}}
-@media(max-width:720px){
- .topbar{padding:0 16px}.topbar__promo span{font-size:10px}.topbar__right{gap:10px}
- .header{padding:12px 16px;flex-wrap:wrap;min-height:auto}.header .logo{font-size:25px}.nav{order:3;width:100%;justify-content:center;gap:0;padding:3px}.nav a{font-size:12px;padding:7px 10px}.btn-login{font-size:12px;min-width:70px}
- .breadcrumb,.contact-wrap{width:calc(100% - 28px)}.breadcrumb{margin:16px auto 18px}.contact-wrap{margin-bottom:48px}
- .contact-panel{padding:25px 15px}h1{font-size:29px;margin-bottom:20px}
- .contact-card{gap:13px;padding:13px;min-height:88px}.contact-icon{width:56px;height:56px;flex-basis:56px}.contact-icon svg{width:30px;height:30px}
- .contact-label{font-size:12px}.contact-value{font-size:14px}.contact-note{font-size:11px}
- .social-title{font-size:25px;margin:25px 0 15px 2px}.social-links{margin-left:2px}.social-link{width:58px;height:58px}
- .map-section{margin-top:25px}.map-link img{height:260px}.map-cta{right:12px;bottom:12px;padding:9px 15px;font-size:12px}
- .footer{padding:48px 23px 28px}.footer__inner{grid-template-columns:1fr 1fr;gap:27px 18px}.footer .logo{font-size:23px}.footer__tag{font-size:13px;padding-left:5px}.footer__social{margin-left:30px}.footer h3{font-size:15px}.footer li{font-size:12px}
+@media(max-width:1100px){
+.footer__inner{grid-template-columns:1fr 1fr}
+.nav{gap:2px}
+.nav a{padding:7px 12px;font-size:14px}
+.logo{font-size:29px}
 }
-@media(max-width:420px){.topbar__right>a{display:none}.nav a{padding:7px 8px;font-size:11px}.footer__inner{grid-template-columns:1fr}.footer__tag{white-space:normal}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
-
-/* ===== Animasi tombol dan popup Famira ===== */
+@media(max-width:720px){
+.topbar{padding:0 16px}
+.topbar__promo span{font-size:10px}
+.topbar__right{gap:10px}
+.header{padding:12px 16px;flex-wrap:wrap;min-height:auto}
+.header .logo{font-size:25px}
+.nav{order:3;width:100%;justify-content:center;gap:0;padding:3px}
+.nav a{font-size:12px;padding:7px 10px}
+.btn-login{font-size:12px;min-width:70px}
+.breadcrumb,.contact-wrap{width:calc(100% - 28px)}
+.breadcrumb{margin:16px auto 18px}
+.contact-wrap{margin-bottom:48px}
+.contact-panel{padding:25px 15px}
+h1{font-size:29px;margin-bottom:20px}
+.contact-card{gap:13px;padding:13px;min-height:88px}
+.contact-icon{width:56px;height:56px;flex-basis:56px}
+.contact-icon svg{width:30px;height:30px}
+.contact-label{font-size:12px}
+.contact-value{font-size:14px}
+.contact-note{font-size:11px}
+.social-title{font-size:25px;margin:25px 0 15px 2px}
+.social-links{margin-left:2px}
+.social-link{width:58px;height:58px}
+.map-section{margin-top:25px}
+.map-link img{height:260px}
+.map-cta{right:12px;bottom:12px;padding:9px 15px;font-size:12px}
+.footer{padding:48px 23px 28px}
+.footer__inner{grid-template-columns:1fr 1fr;gap:27px 18px}
+.footer .logo{font-size:23px}
+.footer__tag{font-size:13px;padding-left:5px}
+.footer__social{margin-left:30px}
+.footer h3{font-size:15px}
+.footer li{font-size:12px}
+}
+@media(max-width:420px){
+.topbar__right>a{display:none}
+.nav a{padding:7px 8px;font-size:11px}
+.footer__inner{grid-template-columns:1fr}
+.footer__tag{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 button,.btn-guide,.btn-login{ -webkit-tap-highlight-color:transparent }
 button:focus-visible,a:focus-visible{outline:3px solid #8F4F6F;outline-offset:3px}
-.btn-guide,.btn-login,.btn-choose,.modal__action,.qty button,.modal__close,.guide__close{
+.btn-guide,.btn-login,.btn-choose{
   position:relative;overflow:hidden;isolation:isolate;
 }
-.btn-guide::after,.btn-login::after,.btn-choose::after,.modal__action::after{
+.btn-guide::after,.btn-login::after,.btn-choose::after{
   content:"";position:absolute;inset:-40% auto -40% -70%;width:45%;
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);
   transform:skewX(-20deg);transition:left .65s ease;z-index:-1;pointer-events:none;
 }
-.btn-guide:hover::after,.btn-login:hover::after,.btn-choose:hover::after,.modal__action:hover::after{left:130%}
-.btn-guide:active,.btn-login:active,.btn-choose:active,.modal__action:active{transform:translateY(1px) scale(.985)}
+.btn-guide:hover::after,.btn-login:hover::after,.btn-choose:hover::after{left:130%}
+.btn-guide:active,.btn-login:active,.btn-choose:active{transform:translateY(1px) scale(.985)}
 .card{animation:cardRise .65s both;animation-delay:calc(var(--card-index,0) * 70ms)}
 @keyframes cardRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(45,25,32,.48);backdrop-filter:blur(5px);display:grid;place-items:center;padding:22px;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
-.modal-backdrop.is-open{opacity:1;visibility:visible}
-.modal-panel{width:min(1014px,100%);max-height:min(92vh,900px);overflow:auto;background:#fff;border-radius:15px;box-shadow:0 24px 70px rgba(65,25,40,.28);transform:translateY(24px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-.modal-backdrop.is-open .modal-panel{transform:translateY(0) scale(1)}
-.modal__header{min-height:84px;padding:20px 34px;display:flex;align-items:center;justify-content:space-between;background:#fff}
-.modal__heading{font-size:25px;color:var(--rose);font-weight:600}
-.modal__close,.guide__close{width:38px;height:38px;border:0;border-radius:50%;background:#fff0f0;color:#8f3434;font-size:27px;line-height:1;transition:background .2s,transform .2s}
-.modal__close:hover,.guide__close:hover{background:#ffdada;transform:rotate(90deg)}
-.modal__content{background:#fff5f5;padding:34px 36px 48px;display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);gap:7%;align-items:start}
-.modal__photo-wrap{height:410px;border-radius:24px;overflow:hidden;background:#eadfda}
-.modal__photo{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s,transform .5s}
-.modal__photo-wrap:hover .modal__photo{transform:scale(1.035)}
-.modal__info{min-width:0;color:#e66f8c}
-.modal__stock{display:inline-flex;align-items:center;gap:10px;padding:6px 18px;border-radius:30px;background:#a9e8cb;color:#287e58;font-size:14px;font-weight:600}
-.modal__title{font:700 34px/1.2 var(--font-serif);color:#8e3434;margin:20px 0 12px}
-.modal__price{font:700 30px var(--font-serif);color:#ee6687;margin-bottom:12px}
-.modal__price small{font-size:15px;font-weight:400;color:#c77b8b}
-.modal__description{font-size:16px;line-height:1.65;color:#df7890;margin-bottom:22px}
-.modal__label{font-size:16px;font-weight:600;color:#e66f8c;margin:18px 0 10px}
-.modal__colors{display:flex;flex-wrap:wrap;gap:9px}
-.modal__color{min-width:145px;display:flex;align-items:center;gap:10px;justify-content:center;padding:8px 14px;border:1px solid #efb1bd;border-radius:28px;background:#fff;color:#d98b9b;box-shadow:0 3px 4px rgba(180,100,115,.13);transition:all .22s}
-.modal__color:hover{transform:translateY(-2px);box-shadow:0 6px 12px rgba(180,100,115,.2)}
-.modal__color[aria-pressed=true]{border-color:#c77b8b;background:#fff0f2;color:#9c4b5b;box-shadow:0 0 0 2px rgba(199,123,139,.12)}
-.modal__dot{width:30px;height:30px;flex:none;border:1px solid #ddd;border-radius:50%}
-.modal__size-row{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
-.modal__sizes{display:flex;gap:8px;flex-wrap:wrap}
-.modal__size{width:40px;height:41px;border:1px solid #eaa3b1;border-radius:10px;background:#fff;color:#df6f88;font-weight:600;font-size:16px;transition:all .2s}
-.modal__size:hover{transform:translateY(-3px);box-shadow:0 5px 10px #f4cbd2}
-.modal__size[aria-pressed=true]{background:#ee6687;color:#fff;border-color:#ee6687;box-shadow:0 4px 9px #edb4c0}
-.modal__recommended{text-align:center;color:#d87b8e;font-size:13px}
-.modal__recommended strong{display:block;margin:7px auto 0;width:40px;height:40px;border-radius:10px;background:#ee6687;color:#fff;font-size:18px;line-height:40px}
-.modal__guide-link{border:0;background:transparent;padding:0;color:#b47b80;font:600 16px var(--font-main);text-decoration:none;cursor:pointer;transition:color .2s}.modal__guide-link:hover{color:#8e3434;text-decoration:underline}.modal__bottom{margin-top:54px;border-bottom:1px solid #9c7777;padding:0 2px 10px;display:flex;justify-content:space-between;align-items:center;color:#b47b80;font-weight:600}
-.qty{display:flex;align-items:center;gap:12px}
-.qty button{border:0;background:transparent;color:#d96f87;font-size:24px;width:24px;height:28px;line-height:1}
-.qty output{min-width:30px;text-align:center;background:#fff;border-radius:50%;padding:5px;color:#c77b8b;font-weight:500}
-.modal__actions{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:14px}
-.modal__action{min-width:120px;padding:10px 24px;border:0;border-radius:28px;background:#c77b80;color:white;font-weight:600;font-size:16px;box-shadow:0 4px 0 #a96269,0 7px 13px rgba(130,65,75,.15);transition:all .2s}
-.modal__action:hover{background:#a95763;transform:translateY(-3px);box-shadow:0 6px 0 #85434d,0 12px 18px rgba(130,65,75,.24)}
-.modal__cart{width:44px;height:42px;min-width:44px;padding:0;font-size:20px}
-.guide-panel{width:min(751px,100%);background:#fff;border:1px solid #f3cbd1;border-radius:13px;padding:24px 38px 32px;box-shadow:0 24px 70px rgba(65,25,40,.28);transform:translateY(20px) scale(.98);transition:transform .3s}
-.modal-backdrop.is-open .guide-panel{transform:translateY(0) scale(1)}
-.guide__top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.guide__eyebrow{font-size:11px;letter-spacing:.4px;color:#b9878d}
-.guide__title{font:400 26px var(--font-serif);color:#8e3434;margin-top:3px}
-.guide__tolerance{background:#f4eeee;border-radius:24px;padding:10px 17px;color:#777;font-size:12px;white-space:nowrap}
-.guide__table-wrap{overflow-x:auto;margin-top:20px}
-.guide__table{width:100%;border-collapse:collapse;min-width:570px;font-size:13px}
-.guide__table th{padding:15px 9px;text-align:left;color:#8e3434;font-weight:500;border-bottom:1px solid #f1cbd1;white-space:nowrap}
-.guide__table td{padding:20px 9px;color:#999;border-bottom:1px solid #f1cbd1;white-space:nowrap}
-.guide__table td:first-child{color:#8e3434;font-weight:600}
-.guide__note{margin-top:38px;padding:16px 24px;border:1px solid #f0cbd0;border-radius:14px;background:linear-gradient(110deg,#fff0ef,#fff7f5);color:#98616a}
-.guide__note strong{display:block;color:#8e3434;margin-bottom:5px;font-size:15px}
-.guide__note p{font-size:13px;line-height:1.6}
-body.modal-lock{overflow:hidden}
-@media(max-width:760px){.modal-backdrop{padding:10px}.modal__header{min-height:66px;padding:14px 18px}.modal__heading{font-size:20px}.modal__content{grid-template-columns:1fr;gap:22px;padding:20px}.modal__photo-wrap{height:min(58vw,360px);max-width:100%}.modal__title{font-size:28px;margin-top:14px}.modal__price{font-size:25px}.modal__bottom{margin-top:32px}.guide-panel{padding:20px 16px}.guide__title{font-size:23px}.guide__tolerance{font-size:10px;padding:8px 10px}.guide__note{margin-top:24px;padding:14px}}
-@media(max-width:420px){.modal__color{min-width:calc(50% - 6px);flex:1}.modal__size-row{align-items:start}.modal__recommended{font-size:11px}.modal__actions{gap:10px}.modal__action{min-width:105px}.guide__tolerance{max-width:125px;white-space:normal;text-align:center}}
-
-/* ===== Responsive ===== */
-@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer__inner{grid-template-columns:1fr 1fr}.nav{display:none}}
-@media(max-width:680px){
-  .topbar{padding:0 16px}.topbar__promo span{display:none}.header{padding:0 16px}.logo{font-size:26px}
-  .hero__title{font-size:40px}.hero__text{font-size:18px;padding:0 16px}.hero__crumb{left:16px}
-  .grid{grid-template-columns:1fr}.catalog{padding:40px 16px 80px}.footer{padding:56px 24px}.footer__inner{grid-template-columns:1fr}
+@media(max-width:760px){
 }
-@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
-.modal__size:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+@media(max-width:420px){
+}
+@media(max-width:1100px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.footer__inner{grid-template-columns:1fr 1fr}
+.nav{display:none}
+}
+@media(max-width:680px){
+.topbar{padding:0 16px}
+.topbar__promo span{display:none}
+.header{padding:0 16px}
+.logo{font-size:26px}
+.hero__title{font-size:40px}
+.hero__text{font-size:18px;padding:0 16px}
+.hero__crumb{left:16px}
+.grid{grid-template-columns:1fr}
+.catalog{padding:40px 16px 80px}
+.footer{padding:56px 24px}
+.footer__inner{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+*{transition-duration:.01ms!important;animation:none!important}
+}
+
+/* Popup: sama dengan halaman pelanggan yang sudah login */
+body.modal-open{overflow: hidden;}
+.kebaya-modal[hidden],
+      .size-guide-modal[hidden]{display: none !important;}
+.kebaya-modal,
+      .size-guide-modal{position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        padding: 18px;}
+.kebaya-modal__backdrop,
+      .size-guide-modal__backdrop{position: absolute;
+        inset: 0;
+        background: rgba(255, 248, 248, 0.72);
+        backdrop-filter: blur(2px);}
+.kebaya-modal__box{position: relative;
+        z-index: 1;
+        width: min(680px, calc(100vw - 32px));
+        height: min(520px, calc(100vh - 32px));
+        overflow: hidden;
+        background: #fff7f7;
+        border: 1px solid #f1dfe1;
+        border-radius: 17px;
+        box-shadow: 0 12px 35px rgba(100, 50, 60, 0.13);
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: 54px minmax(0, 1fr);}
+.kebaya-modal__head{grid-row: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 26px;
+        background: #fff;
+        border-bottom: 1px solid #f3e5e7;
+        gap: 12px;}
+.kebaya-modal__head h2{font: 500 17px var(--font-main);
+        color: #bd8588;}
+.kebaya-modal__close{border: 0;
+        background: transparent;
+        color: #bd8588;
+        font-size: 24px;
+        line-height: 1;
+        width: 28px;
+        height: 28px;}
+.kebaya-modal__main{min-height: 0;
+        display: grid;
+        grid-template-columns: 34% 66%;
+        gap: 0;
+        padding: 28px 24px 22px;}
+.kebaya-modal__image{width: 100%;
+        height: 100%;
+        min-height: 0;
+        max-height: none;
+        object-fit: contain;
+        background: #f3e8e5;
+        border-radius: 13px;
+        padding: 8px;}
+.kebaya-modal__content{min-width: 0;
+        overflow: auto;
+        padding: 0 12px 0 28px;
+        color: #75464c;}
+.kebaya-modal__stock{display: table;
+        margin: 0 auto 9px;
+        padding: 5px 15px;
+        border-radius: 20px;
+        background: #d9f3e4;
+        color: #347b55;
+        font-size: 10px;}
+.kebaya-modal__price{font: 600 20px var(--font-serif);
+        color: #a65d5d;
+        margin: 0 0 5px;}
+.kebaya-modal__description{font-size: 10px;
+        line-height: 1.55;
+        color: #c18a91;
+        margin-bottom: 10px;}
+.kebaya-modal__label{font-size: 10px;
+        font-weight: 600;
+        color: #b87983;
+        margin: 10px 0 6px;}
+.kebaya-modal__colors,
+      .kebaya-modal__sizes{display: flex;
+        gap: 9px;
+        flex-wrap: wrap;}
+.kebaya-modal__color{min-width: 86px;
+        border: 1px solid #efd4da;
+        background: #fff;
+        border-radius: 18px;
+        padding: 5px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        color: #9b777b;
+        font-size: 10px;}
+.kebaya-modal__dot{width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        border: 1px solid #bbb;
+        display: inline-block;
+        flex: none;}
+.kebaya-modal__color[aria-pressed="true"],
+      .kebaya-modal__size[aria-pressed="true"]{outline: 1px solid #c17f89;
+        background: #fff0f2;}
+.kebaya-modal__size{min-width: 27px;
+        padding: 4px 6px;
+        border: 1px solid #efd4da;
+        border-radius: 5px;
+        background: #fff;
+        color: #9c6c74;
+        font-size: 10px;}
+.kebaya-modal__quantity{display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid #f0dfe2;
+        font-size: 10px;
+        color: #9a6972;}
+.quantity-control{display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        background: transparent;}
+.quantity-control button{width: 20px;
+        height: 20px;
+        border: 0;
+        background: transparent;
+        color: #9b6471;
+        font-size: 15px;}
+.quantity-control output{min-width: 15px;
+        text-align: center;
+        font-size: 11px;
+        color: #754652;}
+.kebaya-modal__guide{display: block;
+        margin-top: 8px;
+        border: 0;
+        background: transparent;
+        color: #98636d;
+        text-decoration: underline;
+        font-size: 10px;
+        padding: 0;}
+.kebaya-modal__actions{display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 9px;
+        margin-top: 8px;}
+.kebaya-modal__cart{display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid #b97884;
+        border-radius: 50%;
+        background: #c58b94;
+        color: #fff;
+        cursor: pointer;
+        position: relative;
+        z-index: 20;
+        visibility: visible;
+        opacity: 1;
+        box-shadow: 0 2px 4px rgba(120, 70, 80, .2);}
+.kebaya-modal__cart svg{display: block;
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;}
+.kebaya-modal__cart:hover{background: #a96c79;
+        transform: translateY(-1px);}
+.kebaya-modal__submit{min-width: 82px;
+        padding: 6px 14px;
+        border: 0;
+        border-radius: 20px;
+        background: #b77b84;
+        color: #fff;
+        font-size: 10px;}
+.kebaya-modal__submit:hover{background: #965967;}
+.size-guide-modal{z-index: 10001;}
+.size-guide-modal__box{position: relative;
+        z-index: 1;
+        width: min(1140px, calc(100vw - 40px));
+        max-height: 92vh;
+        overflow: auto;
+        background: #fff;
+        border: 1px solid #efd5dc;
+        border-radius: 13px;
+        padding: 48px 48px 44px;
+        box-shadow: 0 12px 35px rgba(100, 50, 60, 0.12);
+        color: #754652;}
+.size-guide-modal__head{display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 24px;}
+.size-guide-modal__eyebrow{font: 13px var(--font-serif);
+        color: #a77b80;}
+.size-guide-modal__title{font: 32px var(--font-serif);
+        color: #8d303b;
+        margin-top: 4px;}
+.size-guide-modal__tolerance{background: #f5f0f0;
+        border-radius: 25px;
+        padding: 12px 22px;
+        font-size: 14px;
+        color: #876c70;
+        white-space: nowrap;}
+.size-guide-modal__close{border: 0;
+        background: transparent;
+        color: #9a6870;
+        font-size: 25px;
+        padding: 0 2px;}
+.size-guide-table{width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin: 8px 0 48px;}
+.size-guide-table th{text-align: left;
+        color: #8b4e5b;
+        font-weight: 500;
+        padding: 17px 22px;
+        border-bottom: 1px solid #e9cbd2;
+        white-space: nowrap;}
+.size-guide-table td{padding: 22px;
+        color: #9b9293;
+        border-bottom: 1px solid #efd9de;}
+.size-guide-table td:first-child{color: #8b4e5b;
+        font-weight: 600;}
+.size-guide-callout{position: relative;
+        overflow: hidden;
+        border: 1px solid #f0d7dc;
+        border-radius: 13px;
+        padding: 22px 30px;
+        min-height: 138px;
+        background:
+          radial-gradient(ellipse at 10% 90%, #f7dfe3 0 2%, transparent 20%),
+          radial-gradient(ellipse at 82% 20%, #f9e6e8 0 2%, transparent 18%),
+          linear-gradient(110deg, #fff0f1, #fff8f7);
+        font-size: 14px;
+        color: #a77b80;}
+.size-guide-callout:after{content: "✿  ❀     ✿";
+        position: absolute;
+        right: 30px;
+        bottom: 12px;
+        color: #d9b6bd;
+        font-size: 28px;
+        letter-spacing: 18px;
+        opacity: 0.65;
+        pointer-events: none;}
+.size-guide-callout strong{display: block;
+        font-size: 20px;
+        color: #8b4e5b;
+        margin-bottom: 8px;}
+@media (max-width: 700px){
+.kebaya-modal__box{height: min(680px, calc(100vh - 24px));
+          grid-template-rows: 48px minmax(0, 1fr);}
+.kebaya-modal__main{grid-template-columns: 1fr;
+          grid-template-rows: 190px minmax(0, 1fr);
+          padding: 14px;}
+.kebaya-modal__image{height: 190px;}
+.kebaya-modal__content{padding: 14px 4px 0;}
+.size-guide-modal__box{padding: 22px 16px;}
+.size-guide-modal__head{align-items: flex-start;}
+.size-guide-modal__title{font-size: 25px;}
+.size-guide-modal__tolerance{font-size: 10px;
+          padding: 8px 10px;}
+.size-guide-table{font-size: 10px;
+          margin-bottom: 24px;}
+.size-guide-table th,
+        .size-guide-table td{padding: 10px 5px;}
+.size-guide-callout{padding: 16px;
+          min-height: 95px;}
+.size-guide-callout strong{font-size: 15px;}
+}
+.kebaya-modal{z-index: 5000 !important;
+        padding: 16px;
+        background: transparent;
+        pointer-events: auto;}
+.size-guide-modal{z-index: 5100 !important;
+        pointer-events: auto;}
+.kebaya-modal__backdrop{background: rgba(90, 40, 60, 0.45);
+        backdrop-filter: blur(4px);}
+.kebaya-modal__box{width: 100%;
+        max-width: 1014px;
+        height: auto;
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+        border: 0;
+        border-radius: 30px;
+        background: rgba(255, 242, 242, 0.97);
+        box-shadow: 0 30px 70px rgba(60, 20, 40, 0.4);
+        display: block;}
+.kebaya-modal__head{height: 84px;
+        padding: 0 45px;
+        background: #fff;
+        border: 0;}
+.kebaya-modal__head h2{font: 600 24px var(--font-main);
+        color: var(--rose);}
+.kebaya-modal__close{display: grid;
+        place-items: center;
+        width: 33px;
+        height: 33px;
+        border-radius: 50%;
+        background: #ffe9e9;
+        color: var(--wine);
+        font-size: 23px;
+        transition: background .3s, color .3s, transform .3s;}
+.kebaya-modal__close:hover{background: var(--wine);
+        color: #fff;
+        transform: rotate(90deg) scale(1.1);
+        box-shadow: 0 4px 10px rgba(147, 46, 46, .4);}
+.kebaya-modal__main{grid-template-columns: 330px minmax(0, 1fr);
+        gap: 73px;
+        padding: 43px 66px 50px 37px;}
+.kebaya-modal__image{width: 330px;
+        height: 407px;
+        aspect-ratio: 330 / 407;
+        object-fit: cover;
+        padding: 0;
+        border-radius: 25px;
+        background: #f1e3e3;
+        box-shadow: 0 8px 20px rgba(147, 46, 46, .18);}
+.kebaya-modal__content{overflow: visible;
+        padding: 0;
+        color: var(--wine);}
+.kebaya-modal__stock{display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        padding: 5px 22px;
+        border-radius: 25px;
+        background: #a4ebc5;
+        color: #1d8143;
+        font: 600 14px var(--font-main);}
+.kebaya-modal__price{margin-top: 6px;
+        font: 700 32px var(--font-serif);
+        color: #ff6078;}
+.kebaya-modal__description{margin: 12px 0 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: #ff6178;}
+.kebaya-modal__label{margin: 22px 0 12px;
+        font: 600 16px var(--font-main);
+        color: #ff6178;}
+.kebaya-modal__colors{gap: 8px 12px;}
+.kebaya-modal__color{width: 176px;
+        min-height: 41px;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 4px 14px;
+        border: 1px solid #ffa3a3;
+        border-radius: 30px;
+        box-shadow: 0 2px 2px #ffc6c6;
+        color: #a6a6a6;
+        font: 500 15px var(--font-main);
+        transition: transform .25s, box-shadow .25s, color .25s, border-color .25s, background .25s;}
+.kebaya-modal__color:hover{transform: translateY(-3px);
+        box-shadow: 0 8px 12px rgba(255, 127, 146, .35);}
+.kebaya-modal__dot{width: 27px;
+        height: 27px;}
+.kebaya-modal__color[aria-pressed="true"]{border-color: #ff6178;
+        color: #ff6178;
+        background: #fff5f5;
+        box-shadow: 0 0 0 2px #ffc6c6, 0 6px 10px rgba(255, 127, 146, .35);}
+.kebaya-modal__sizes{gap: 12px;}
+.kebaya-modal__size{width: 40px;
+        min-width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid #ffa3a3;
+        border-radius: 10px;
+        color: #ff6178;
+        font: 600 17px var(--font-main);
+        transition: transform .2s, background .2s, color .2s, box-shadow .2s;}
+.kebaya-modal__size:hover{transform: translateY(-3px);
+        box-shadow: 0 6px 10px rgba(255, 127, 146, .35);}
+.kebaya-modal__size[aria-pressed="true"]{outline: 0;
+        border-color: #ff6078;
+        background: #ff6078;
+        color: #fff;}
+.kebaya-modal__quantity{margin-top: 28px;
+        padding: 14px 0 8px;
+        border-top: 1px solid #d9a9ae;
+        color: #ff6178;
+        font-size: 14px;}
+.quantity-control{gap: 12px;}
+.quantity-control button{width: 30px;
+        height: 30px;
+        border: 1px solid #ffa3a3;
+        border-radius: 50%;
+        background: #fff;
+        color: #ff6178;
+        font-size: 20px;}
+.quantity-control output{font-size: 16px; color: var(--wine);}
+.quantity-control,
+      .quantity-control button{position: relative;
+        z-index: 10002;
+        pointer-events: auto !important;
+        cursor: pointer;
+        touch-action: manipulation;}
+.kebaya-modal__guide{margin-top: 15px;
+        color: var(--text-rose);
+        font: 600 15px var(--font-main);}
+.kebaya-modal__actions{position: relative;
+        z-index: 10010 !important;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 14px;
+        margin-top: 22px;
+        padding-top: 15px;
+        border-top: 1px solid #d9a9ae;
+        pointer-events: auto;}
+.kebaya-modal__actions button{position: relative;
+        z-index: 10011 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto !important;
+        cursor: pointer;
+        touch-action: manipulation;}
+.kebaya-modal__cart,
+      .kebaya-modal__submit{pointer-events: auto !important;
+        cursor: pointer;}
+.kebaya-modal__cart svg{pointer-events: none;}
+.kebaya-modal__cart{width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+        border: 1px solid #b97884;
+        background: #c58b94;
+        box-shadow: 0 3px 0 #965967, 0 5px 8px rgba(0,0,0,.16);}
+.kebaya-modal__cart svg{width: 22px; height: 22px;}
+.kebaya-modal__description{font-size: 13px;
+        line-height: 1.7;
+        color: #956b73;
+        margin: 8px 0 16px;}
+.kebaya-modal__submit{min-width: 140px;
+        min-height: 46px;
+        padding: 0 28px;
+        border-radius: 30px;
+        background: var(--rose);
+        color: #fff;
+        font: 600 16px var(--font-main);
+        box-shadow: 0 3px 0 #a65d5d, 0 5px 8px rgba(0,0,0,.2);
+        transition: .25s;}
+.kebaya-modal__submit:hover{background: #a65d5d;
+        transform: translateY(-3px);
+        box-shadow: 0 7px 0 #7a4444, 0 12px 18px rgba(122,68,68,.35);}
+@media (max-width: 850px){
+.kebaya-modal__main{grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+          padding: 24px;}
+.kebaya-modal__image{width: min(100%, 330px);
+          height: auto;
+          max-height: 360px;
+          justify-self: center;
+          aspect-ratio: 330 / 300;}
+}
+@media (max-width: 520px){
+.kebaya-modal__head{height: 62px; padding: 0 20px;}
+.kebaya-modal__head h2{font-size: 18px;}
+.kebaya-modal__main{padding: 18px;}
+.kebaya-modal__price{font-size: 25px;}
+.kebaya-modal__color{width: auto; min-width: 130px;}
+.kebaya-modal__actions{justify-content: stretch;}
+.kebaya-modal__submit{flex: 1; min-width: 0;}
+}
+.kebaya-modal__description{color: #ff6178 !important;}
 </style>
 <style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}</style>
 </head>
@@ -252,71 +701,183 @@ body.modal-lock{overflow:hidden}
 <?php require __DIR__ . '/includes/footer.php'; ?>
 
 
-<!-- Popup detail produk -->
-<div class="modal-backdrop" id="productModal" aria-hidden="true">
-  <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <header class="modal__header"><h2 class="modal__heading" id="modalHeading">Detail Kebaya</h2><button class="modal__close" type="button" data-close-product aria-label="Tutup">&times;</button></header>
-    <div class="modal__content">
-      <div class="modal__photo-wrap"><img class="modal__photo" id="modalPhoto" alt="Foto kebaya"></div>
-      <div class="modal__info">
-        <span class="modal__stock" id="modalStock">● Tersedia</span>
-        <h2 class="modal__title" id="modalTitle">Nama Kebaya</h2>
-        <p class="modal__price" id="modalPrice"></p>
-        <p class="modal__description" id="modalDescription">Kebaya elegan dengan detail bordir yang anggun untuk menemani momen istimewamu.</p>
-        <p class="modal__label">PILIH WARNA:</p><div class="modal__colors" id="modalColors"></div>
-        <div class="modal__size-row"><div><p class="modal__label">PILIH UKURAN TERSEDIA:</p><div class="modal__sizes" id="modalSizes"></div></div><div class="modal__recommended">Ukuran yang disarankan<strong id="recommendedSize">M</strong></div></div>
-        <div class="modal__bottom"><button type="button" class="modal__guide-link" id="openGuideFromProduct">Panduan ukuran :</button><div class="qty"><button type="button" id="qtyMinus" aria-label="Kurangi jumlah">−</button><output id="qtyValue">1</output><button type="button" id="qtyPlus" aria-label="Tambah jumlah">+</button></div></div>
-        <div class="modal__actions"><!-- Tombol Keranjang -->
+<div class="kebaya-modal" id="kebayaModal" hidden>
+      <div class="kebaya-modal__backdrop" data-modal-close></div>
+      <section
+        class="kebaya-modal__box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalProductName"
+      >
+        <div class="kebaya-modal__head">
+          <h2 id="modalProductName">Kebaya Kutubaru</h2>
           <button
-              class="modal__cart"
-              type="button"
-              id="cartButton"
-              title="Keranjang">
-              🛒
+            class="kebaya-modal__close"
+            type="button"
+            data-modal-close
+            aria-label="Tutup"
+          >
+            ×
           </button>
-
-          <!-- Tombol Submit -->
-          <button
-              class="modal__action"
-              type="button"
-              id="submitButton">
-              Submit
-          </button></div>
-                </div>
-              </div>
-            </section>
         </div>
-<!-- Popup panduan ukuran -->
-<div class="modal-backdrop" id="guideModal" aria-hidden="true">
-  <section class="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-    <div class="guide__top"><div><p class="guide__eyebrow">SIZE CHART STANDAR</p><h2 class="guide__title" id="guideTitle">Ukuran Kebaya</h2></div><div style="display:flex;align-items:center;gap:10px"><span class="guide__tolerance">Toleransi Jahitan 2–3 cm</span><button class="guide__close" type="button" data-close-guide aria-label="Tutup">&times;</button></div></div>
-    <div class="guide__table-wrap"><table class="guide__table"><thead><tr><th>Ukuran</th><th>Lingkar Dada</th><th>Lingkar Pinggang</th><th>Lingkar Pinggul</th><th>Panjang Baju</th></tr></thead><tbody>
-      <tr><td>S</td><td>84–88 cm</td><td>68–72 cm</td><td>90–94 cm</td><td>65 cm</td></tr>
-      <tr><td>M</td><td>90–94 cm</td><td>74–78 cm</td><td>96–100 cm</td><td>67 cm</td></tr>
-      <tr><td>L</td><td>96–100 cm</td><td>80–84 cm</td><td>102–106 cm</td><td>68 cm</td></tr>
-      <tr><td>XL</td><td>102–106 cm</td><td>86–90 cm</td><td>108–112 cm</td><td>70 cm</td></tr>
-      <tr><td>XXL</td><td>108–114 cm</td><td>92–98 cm</td><td>114–120 cm</td><td>72 cm</td></tr>
-    </tbody></table></div>
-    <div class="guide__note"><strong>Bingung menentukan ukuran?</strong><p>Konsultasikan lingkar badanmu dengan stylis kami sebelum booking.</p></div>
-  </section>
-</div>
+        <div class="kebaya-modal__main">
+          <img
+            class="kebaya-modal__image"
+            id="modalProductImage"
+            src=""
+            alt=""
+          />
+          <div class="kebaya-modal__content">
+            <span class="kebaya-modal__stock" id="modalStock">● Tersedia</span>
+            <p class="kebaya-modal__price" id="modalProductPrice"></p>
+            <p class="kebaya-modal__description" id="modalDescription">
+              Kebaya elegan dengan detail bordir dan payet yang menambah kesan
+              anggun untuk berbagai acara spesial.
+            </p>
+            <p class="kebaya-modal__label">PILIH WARNA:</p>
+            <div class="kebaya-modal__colors" id="modalColors"></div>
+            <p class="kebaya-modal__label">PILIH UKURAN TERSEDIA:</p>
+            <div class="kebaya-modal__sizes" id="modalSizes"></div>
+            <div class="kebaya-modal__quantity">
+              <span>Jumlah pesan:</span>
+              <div class="quantity-control">
+                <button type="button" id="qtyMinus" aria-label="Kurangi">
+                  −</button
+                ><output id="modalQty">1</output
+                ><button type="button" id="qtyPlus" aria-label="Tambah">
+                  +
+                </button>
+              </div>
+              <span>Rekomendasi ukuranmu: <b>–</b></span>
+            </div>
+            <button
+              class="kebaya-modal__guide"
+              type="button"
+              id="openSizeGuide"
+            >
+              Panduan ukuran ›
+            </button>
+            <div class="kebaya-modal__actions">
+              <button
+                class="kebaya-modal__cart"
+                type="button"
+                id="modalCart"
+                aria-label="Tambahkan ke keranjang"
+                title="Tambahkan ke keranjang"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.5L21 8H6"></path>
+                  <circle cx="10" cy="19" r="1.2"></circle>
+                  <circle cx="18" cy="19" r="1.2"></circle>
+                </svg>
+              </button
+              ><button
+                class="kebaya-modal__submit"
+                type="button"
+                id="modalConfirm"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="size-guide-modal" id="sizeGuideModal" hidden>
+      <div class="size-guide-modal__backdrop" data-size-guide-close></div>
+      <section
+        class="size-guide-modal__box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sizeGuideTitle"
+      >
+        <div class="size-guide-modal__head">
+          <div>
+            <p class="size-guide-modal__eyebrow">SIZE CHART STANDAR</p>
+            <h2 class="size-guide-modal__title" id="sizeGuideTitle">
+              Ukuran Kebaya
+            </h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span class="size-guide-modal__tolerance"
+              >Toleransi Jahitan 2-3 cm</span
+            ><button
+              class="size-guide-modal__close"
+              type="button"
+              data-size-guide-close
+              aria-label="Tutup"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <table class="size-guide-table">
+          <thead>
+            <tr>
+              <th>Ukuran</th>
+              <th>Lingkar Dada</th>
+              <th>Lingkar Pinggang</th>
+              <th>Lingkar Pinggul</th>
+              <th>Panjang Baju</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>S</td>
+              <td>84–88 cm</td>
+              <td>68–72 cm</td>
+              <td>90–94 cm</td>
+              <td>65 cm</td>
+            </tr>
+            <tr>
+              <td>M</td>
+              <td>90–94 cm</td>
+              <td>74–78 cm</td>
+              <td>96–100 cm</td>
+              <td>67 cm</td>
+            </tr>
+            <tr>
+              <td>L</td>
+              <td>96–100 cm</td>
+              <td>80–84 cm</td>
+              <td>102–106 cm</td>
+              <td>68 cm</td>
+            </tr>
+            <tr>
+              <td>XL</td>
+              <td>102–106 cm</td>
+              <td>86–90 cm</td>
+              <td>108–112 cm</td>
+              <td>70 cm</td>
+            </tr>
+            <tr>
+              <td>XXL</td>
+              <td>108–114 cm</td>
+              <td>92–98 cm</td>
+              <td>114–120 cm</td>
+              <td>72 cm</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="size-guide-callout">
+          <strong>Bingung menentukan ukuran?</strong>Konsultasikan lingkar
+          badanmu dengan stylis kami sebelum booking.
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
-/* BACKEND: ganti PRODUCTS dengan data dari API, mis. fetch('/api/kebaya').then(r => r.json()).
-   Tiap warna punya `img` (foto kebaya pada warna tsb). `base` = index warna default. */
-const FALLBACK_PRODUCTS = [];
-let PRODUCTS = FALLBACK_PRODUCTS;   // diganti data database setelah api/produk.php berhasil dimuat
-let SUGGESTED = null;             // ukuran saran untuk pelanggan yang sedang login
-const CHECKOUT_URL = 'pemesanan.html'; // halaman checkout setelah login: sesuaikan dengan nama file Anda
-
+/* Katalog berasal dari kebaya yang diinput admin (api/produk.php). Pengunjung belum login:
+   semua kebaya bisa dilihat, tombol keranjang dan Submit mengarah ke halaman login. */
+const LOGIN_URL = 'login.php';
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 const grid  = document.getElementById('productGrid');
 const toast = document.getElementById('toast');
 const rupiah = (n) => 'Rp. ' + n.toLocaleString('id-ID');
-const state = {}; // { [id]: { color: index, size: string|null } }
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -346,300 +907,134 @@ let activeProduct = null;
 let activeColor = 0;
 let activeSize = null;
 let activeQty = 1;
-const productModal = document.getElementById('productModal');
-const guideModal = document.getElementById('guideModal');
-const modalPhoto = document.getElementById('modalPhoto');
-const modalColors = document.getElementById('modalColors');
-const modalSizes = document.getElementById('modalSizes');
-const loginUrl = 'login.html'; // Sesuaikan jika nama file login berbeda.
+const kebayaModal = document.getElementById('kebayaModal');
+const sizeGuideModal = document.getElementById('sizeGuideModal');
+const ukuranTersedia = (color) => SIZES.filter((s) => color.sizes[s]);   // hanya ukuran yang diinput admin
+const byId = (id) => document.getElementById(id);
+const tampilStok = (n) => { byId('modalStock').textContent = n > 0 ? `● Tersedia ${n} pcs` : '● Stok habis'; };
 
-function openModal(modal) {
-  modal.classList.add('is-open');
-  modal.setAttribute('aria-hidden', 'false');
-  document.body.classList.add('modal-lock');
-}
-function closeModal(modal) {
-  modal.classList.remove('is-open');
-  modal.setAttribute('aria-hidden', 'true');
-  if (![productModal, guideModal].some(m => m.classList.contains('is-open'))) document.body.classList.remove('modal-lock');
-}
-function openGuide() { closeModal(productModal); openModal(guideModal); }
-document.getElementById('openGuideFromHero').addEventListener('click', openGuide);
-document.getElementById('openGuideFromProduct').addEventListener('click', openGuide);
-document.querySelectorAll('[data-close-product]').forEach(b => b.addEventListener('click', () => closeModal(productModal)));
-document.querySelectorAll('[data-close-guide]').forEach(b => b.addEventListener('click', () => closeModal(guideModal)));
-[productModal, guideModal].forEach(modal => modal.addEventListener('click', e => { if (e.target === modal) closeModal(modal); }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (guideModal.classList.contains('is-open')) closeModal(guideModal); else if (productModal.classList.contains('is-open')) closeModal(productModal); } });
+/* Isi popup mengikuti warna yang dipilih */
+function renderModal() {
+  const color = activeProduct.colors[activeColor];
+  byId('modalProductName').textContent = `${activeProduct.name} - ${color.label}`;
+  byId('modalProductImage').src = color.img;
+  byId('modalProductImage').alt = `${activeProduct.name} warna ${color.label}`;
+  byId('modalQty').textContent = activeQty;
+  tampilStok(activeSize ? color.sizes[activeSize].stok : color.stock);
 
-function updateModalPhoto() {
-  if (!activeProduct) return;
-  const selected = activeProduct.colors[activeColor];
-  modalPhoto.style.opacity = '0.35';
-  const next = new Image();
-  next.onload = () => { modalPhoto.src = selected.img; modalPhoto.alt = `${activeProduct.name} warna ${selected.name}`; modalPhoto.style.opacity = '1'; };
-  next.onerror = () => { modalPhoto.src = selected.img; modalPhoto.style.opacity = '1'; };
-  next.src = selected.img;
-}
-function renderModalColors() {
-  modalColors.replaceChildren();
-  activeProduct.colors.forEach((color, index) => {
-    const button = el('button', 'modal__color'); button.type = 'button';
-    button.setAttribute('aria-pressed', String(index === activeColor));
-    const dot = el('span', 'modal__dot'); dot.style.background = color.hex;
-    button.append(dot); button.setAttribute('aria-label', color.name);
-    button.addEventListener('click', () => { activeColor = index; if (!(((activeProduct.colors[index].sizes || {})[activeSize] || {}).stok > 0)) activeSize = null; renderModalColors(); renderModalSizes(); updateStockLabel(); updateModalPhoto(); });
-    modalColors.append(button);
-  });
-}
-function renderModalSizes() {
-  modalSizes.replaceChildren();
-  SIZES.forEach(size => {
-    const button = el('button', 'modal__size', size); button.type = 'button';
-    button.setAttribute('aria-pressed', String(activeSize === size));
-    const stok = stokUkuran(size); button.disabled = stok < 1; button.title = stok < 1 ? 'Stok habis' : `${stok} tersedia`;
-    button.addEventListener('click', () => { activeSize = size; activeQty = Math.min(activeQty, stok); document.getElementById('qtyValue').textContent = activeQty; renderModalSizes(); updateStockLabel(); });
-    modalSizes.append(button);
-  });
-}
-function openProduct(p) {
-  activeProduct = p; activeColor = p.base; activeSize = null; activeQty = 1;
-  document.getElementById('modalHeading').textContent = p.name;
-  document.getElementById('modalTitle').textContent = p.name;
-  updateStockLabel();
-  document.getElementById('modalPrice').innerHTML = '';
-  const price = el('span', '', rupiah(p.price));
-  const small = el('small', '', ` / ${p.days} hari sewa (set lengkap)`);
-  document.getElementById('modalPrice').append(price, small);
-  document.getElementById('qtyValue').textContent = activeQty;
-  document.getElementById('recommendedSize').textContent = SUGGESTED || '–';
-  renderModalColors(); renderModalSizes(); updateModalPhoto(); openModal(productModal);
-}
-document.getElementById('qtyMinus').addEventListener('click', () => { activeQty = Math.max(1, activeQty - 1); document.getElementById('qtyValue').textContent = activeQty; });
-document.getElementById('qtyPlus').addEventListener('click', () => { if (!activeProduct) return; if (activeQty < maxQty()) activeQty++; else showToast('Jumlah melebihi stok yang tersedia.'); document.getElementById('qtyValue').textContent = activeQty; });
-function stokUkuran(size) { return (((activeProduct.colors[activeColor].sizes || {})[size] || {}).stok) || 0; }
-function maxQty() { return activeSize ? stokUkuran(activeSize) : activeProduct.colors[activeColor].stock; }
-function updateStockLabel() {
-  const stok = activeSize ? stokUkuran(activeSize) : activeProduct.colors[activeColor].stock;
-  document.getElementById('modalStock').textContent = stok > 0 ? `● Tersedia ${stok} pcs` : '● Stok habis';
-}
-
-/* Tambah ke keranjang lewat api/keranjang.php. Jika belum login (401) -> arahkan ke halaman login. */
-async function kirimPilihan(menujuCheckout) {
-  if (!activeProduct) return;
-  if (!activeSize) { showToast('Silakan pilih ukuran kebaya terlebih dahulu.'); return; }
-  const v = (activeProduct.colors[activeColor].sizes || {})[activeSize];
-  if (!v || v.stok < 1) { showToast(v ? 'Ukuran ini sedang habis.' : 'Katalog sedang tidak tersedia, coba lagi nanti.'); return; }
-  try {
-    const res = await fetch('api/keranjang.php', {
-      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'add', id_varian: v.id_varian, jumlah: activeQty })
-    });
-    if (res.status === 401) {
-      // Simpan pilihan sementara agar bisa dilanjutkan setelah login.
-      try { sessionStorage.setItem('famira_selected_kebaya', JSON.stringify({ id_varian: v.id_varian, name: activeProduct.name, color: activeProduct.colors[activeColor].name, size: activeSize, quantity: activeQty })); } catch (e) {}
-      showToast('Silakan login terlebih dahulu.');
-      setTimeout(() => { window.location.href = loginUrl; }, 1000);
-      return;
-    }
-    const data = await res.json();
-    if (!res.ok) { showToast(data.message || 'Gagal menambahkan ke keranjang.'); return; }
-    showToast('Ditambahkan ke keranjang.');
-    if (menujuCheckout) setTimeout(() => { window.location.href = CHECKOUT_URL; }, 700);
-  } catch (err) { showToast('Server tidak dapat dihubungi.'); }
-}
-document.getElementById('submitButton').addEventListener('click', () => kirimPilihan(true));
-document.getElementById('cartButton').addEventListener('click', () => kirimPilihan(false));
-
-function renderCard(p, index) {
-  state[p.id] = { color: p.base, size: null };
-  const card = el('article', 'card'); card.style.setProperty('--card-index', index);
-  const media = el('div', 'card__media');
-  const img = el('img', 'card__img'); img.src = p.colors[p.base].img; img.alt = `${p.name} warna ${p.colors[p.base].name}`; img.loading = 'lazy'; media.append(img);
-  const body = el('div', 'card__body'); body.append(el('h2', 'card__name', p.name));
-  const price = el('p', 'card__price'); price.innerHTML = `<b></b> <span>/</span> ${p.days} hari`; price.querySelector('b').textContent = rupiah(p.price);
-  const rowColor = el('div', 'row row--colors'); rowColor.append(el('span', '', 'warna :'), el('span', '', `${p.stock} stok`));
-  const swatches = el('div', 'swatches'); swatches.setAttribute('role', 'radiogroup'); swatches.setAttribute('aria-label', `Pilihan warna ${p.name}`);
-  p.colors.forEach((c, i) => { const b = el('button', 'swatch'); b.type = 'button'; b.style.background = c.hex; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', c.name); b.setAttribute('aria-checked', String(i === p.base)); b.addEventListener('click', () => { state[p.id].color = i; swatches.querySelectorAll('.swatch').forEach((s,k) => s.setAttribute('aria-checked', String(k === i))); img.alt = `${p.name} warna ${c.name}`; swapImage(img,c.img); }); swatches.append(b); });
-  const rowSize = el('div', 'row row--sizes'); const sizes = el('div', 'sizes');
-  SIZES.forEach(size => { const b = el('button', 'size', size); b.type = 'button'; b.dataset.size = size; b.setAttribute('aria-pressed','false'); b.addEventListener('click', () => { state[p.id].size = state[p.id].size === size ? null : size; sizes.querySelectorAll('.size').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.size === state[p.id].size))); }); sizes.append(b); });
-  rowSize.append(el('span', '', 'ukuran :'), sizes);
-  const btn = el('button', 'btn-choose', 'Login untuk memesan'); btn.type = 'button'; btn.addEventListener('click', () => { window.location.href = 'login.php'; });
-  body.append(price,rowColor,swatches,el('div','divider'),btn); card.append(media,body); return card;
-}
-
-
-/* Muat katalog dari database (api/produk.php). Foto: pakai foto yang diunggah admin;
-   bila belum ada, pakai foto bawaan halaman ini yang namanya sama. Jika API gagal, tampilkan data bawaan. */
-function dariApi(p) {
-  const lama = FALLBACK_PRODUCTS.find(x => x.name.toLowerCase() === p.name.toLowerCase());
-  const foto = (nama) => { const c = lama && lama.colors.find(k => k.name.toLowerCase() === nama.toLowerCase()); return (c || (lama && lama.colors[lama.base]) || {}).img || ''; };
-  p.colors.forEach(c => { c.img = c.img || p.img || foto(c.name); });
-  if (!p.colors.length) p.colors = [{ name: '-', hex: '#CCCCCC', img: p.img || foto(''), stock: 0, sizes: {} }];
-  return p;
-}
-/* ===== PERBAIKAN FAMIRA =====
-   Tempel SEMUA isi file ini di dalam <script> koleksi.php,
-   tepat DI ATAS baris  muatKatalog();
-   Fungsi bernama sama di bawah ini otomatis menggantikan yang lama. */
-
-const URUTAN = ['S', 'M', 'L', 'XL', 'XXL'];
-const rapikan = (t) => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
-const posisi = (s) => (URUTAN.indexOf(s) + 1) || 99;
-const daftarUkuran = (color) => Object.keys(color.sizes).sort((a, b) => posisi(a) - posisi(b));
-
-/* Gabungkan kebaya dengan nama + jenis (+ harga & durasi) yang sama */
-function gabungkan(list) {
-  const grup = new Map();
-  list.forEach((p) => {
-    const key = [rapikan(p.name), rapikan(p.jenis || p.kategori), p.price, p.days].join('|');
-    if (!grup.has(key)) grup.set(key, { ...p, colors: [], stock: 0, base: 0 });
-    const g = grup.get(key);
-    (p.colors || []).forEach((c) => {
-      let warna = g.colors.find((x) => rapikan(x.name) === rapikan(c.name));
-      if (!warna) {
-        warna = { name: c.name, hex: c.hex, img: p.img || c.img || '', sizes: {}, stock: 0 };
-        g.colors.push(warna);
-      }
-      Object.entries(c.sizes || {}).forEach(([nama, v]) => {
-        const ukuran = nama.trim().toUpperCase();
-        const s = warna.sizes[ukuran] || (warna.sizes[ukuran] = { stok: 0, varian: [] });
-        const stok = Number(v.stok) || 0;
-        s.stok += stok;
-        s.varian.push({ id_varian: v.id_varian, stok });
-        warna.stock += stok;
-        g.stock += stok;
-      });
-    });
-  });
-  return [...grup.values()].map((g) => {
-    if (!g.colors.length) g.colors = [{ name: '-', hex: '#CCCCCC', img: g.img || '', sizes: {}, stock: 0 }];
-    g.base = Math.max(0, g.colors.findIndex((c) => c.stock > 0));
-    return g;
-  });
-}
-
-async function muatKatalog() {
-  try {
-    const res = await fetch('api/produk.php', { credentials: 'same-origin' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    PRODUCTS = gabungkan(data.products);
-    SUGGESTED = data.suggested;
-    if (!PRODUCTS.length) { grid.replaceChildren(el('p', '', 'Belum ada kebaya yang tersedia.')); return; }
-    grid.replaceChildren(...PRODUCTS.map(renderCard));
-  } catch (err) {
-    console.warn('Katalog gagal dimuat', err);
-    showToast('Katalog sedang tidak tersedia.');
-  }
-}
-
-function renderCard(p, index) {
-  const card = el('article', 'card'); card.style.setProperty('--card-index', index);
-  const media = el('div', 'card__media');
-  const img = el('img', 'card__img'); img.loading = 'lazy'; img.src = p.colors[p.base].img; img.alt = p.name; media.append(img);
-  const price = el('p', 'card__price'); price.append(el('b', '', rupiah(p.price)), ` / ${p.days} hari`);
-  const rowColor = el('div', 'row row--colors'); rowColor.append(el('span', '', 'warna :'), el('span', '', `${p.stock} stok`));
-  const swatches = el('div', 'swatches');
-  const sizes = el('div', 'sizes');
-  const tampilUkuran = (c) => sizes.replaceChildren(...daftarUkuran(c).map((nama) => {
-    const b = el('button', 'size', nama); b.type = 'button'; b.dataset.size = nama;
-    b.disabled = c.sizes[nama].stok < 1; b.style.opacity = b.disabled ? '.35' : '';
-    b.addEventListener('click', () => sizes.querySelectorAll('.size').forEach((x) => x.setAttribute('aria-pressed', String(x === b))));
+  byId('modalColors').replaceChildren(...activeProduct.colors.map((c, i) => {
+    const b = el('button', 'kebaya-modal__color'); b.type = 'button'; b.title = c.label;
+    b.setAttribute('aria-label', c.label);
+    b.setAttribute('aria-pressed', String(i === activeColor));
+    const dot = el('span', 'kebaya-modal__dot'); dot.style.background = c.hex; b.append(dot);
+    b.addEventListener('click', () => { activeColor = i; activeSize = null; activeQty = 1; renderModal(); });
     return b;
   }));
+  byId('modalSizes').replaceChildren(...ukuranTersedia(color).map((size) => {
+    const n = color.sizes[size].stok;
+    const b = el('button', 'kebaya-modal__size', size); b.type = 'button';
+    b.disabled = n < 1; if (b.disabled) b.title = 'Stok habis';
+    b.setAttribute('aria-pressed', String(activeSize === size));
+    b.addEventListener('click', () => { activeSize = size; activeQty = 1; renderModal(); });
+    return b;
+  }));
+}
+function openProduct(p, colorIndex) {
+  activeProduct = p; activeColor = colorIndex; activeSize = null; activeQty = 1;
+  byId('modalProductPrice').textContent = `${rupiah(p.price)} / ${p.days} hari`;
+  byId('modalDescription').textContent = p.description || 'Kebaya pilihan Famira.';
+  renderModal();
+  kebayaModal.hidden = false;
+  document.body.classList.add('modal-open');
+}
+function closeProduct() {
+  kebayaModal.hidden = true;
+  sizeGuideModal.hidden = true;
+  document.body.classList.remove('modal-open');
+}
+function openGuide() { sizeGuideModal.hidden = false; document.body.classList.add('modal-open'); }
+function closeGuide() {
+  sizeGuideModal.hidden = true;
+  if (kebayaModal.hidden) document.body.classList.remove('modal-open');
+}
+kebayaModal.querySelectorAll('[data-modal-close]').forEach((b) => b.addEventListener('click', closeProduct));
+sizeGuideModal.querySelectorAll('[data-size-guide-close]').forEach((b) => b.addEventListener('click', closeGuide));
+byId('openSizeGuide').addEventListener('click', openGuide);
+byId('openGuideFromHero').addEventListener('click', openGuide);
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!sizeGuideModal.hidden) closeGuide(); else if (!kebayaModal.hidden) closeProduct();
+});
+byId('qtyMinus').addEventListener('click', () => { activeQty = Math.max(1, activeQty - 1); byId('modalQty').textContent = activeQty; });
+byId('qtyPlus').addEventListener('click', () => {
+  if (!activeProduct) return;
+  const color = activeProduct.colors[activeColor];
+  const maks = activeSize ? color.sizes[activeSize].stok : color.stock;
+  if (activeQty < maks) activeQty++; else showToast('Jumlah sudah mencapai stok tersedia.');
+  byId('modalQty').textContent = activeQty;
+});
+
+/* Belum login: keranjang dan Submit langsung ke halaman login */
+['modalCart', 'modalConfirm'].forEach((id) =>
+  byId(id).addEventListener('click', () => { window.location.href = LOGIN_URL; }));
+
+function renderCard(p, index) {
+  let dipilih = p.base;
+  const card = el('article', 'card'); card.style.setProperty('--card-index', index);
+  const media = el('div', 'card__media');
+  const img = el('img', 'card__img'); img.loading = 'lazy'; media.append(img);
+  const name = el('h2', 'card__name');
+  const price = el('p', 'card__price'); price.append(el('b', '', rupiah(p.price)), ` / ${p.days} hari`);
+  const rowColor = el('div', 'row row--colors'); const label = el('span'); const stok = el('span'); rowColor.append(label, stok);
+  const swatches = el('div', 'swatches'); swatches.setAttribute('role', 'radiogroup'); swatches.setAttribute('aria-label', `Pilihan warna ${p.name}`);
+  const sizes = el('div', 'sizes');
+
+  const pilihWarna = (i) => {
+    dipilih = i;
+    const c = p.colors[i];
+    if (img.getAttribute('src')) swapImage(img, c.img); else img.src = c.img;
+    img.alt = `${p.name} warna ${c.label}`;
+    name.textContent = `${p.name} - ${c.label}`;
+    label.textContent = `warna : ${c.label}`;
+    stok.textContent = `${c.stock} stok`;
+    [...swatches.children].forEach((s, k) => s.setAttribute('aria-checked', String(k === i)));
+    sizes.replaceChildren(...ukuranTersedia(c).map((nama) => {
+      const b = el('button', 'size', nama); b.type = 'button'; b.dataset.size = nama;
+      b.disabled = c.sizes[nama].stok < 1; b.style.opacity = b.disabled ? '.35' : '';
+      b.addEventListener('click', () => [...sizes.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))));
+      return b;
+    }));
+  };
   p.colors.forEach((c, i) => {
-    const b = el('button', 'swatch'); b.type = 'button'; b.style.background = c.hex; b.title = c.name;
-    b.setAttribute('aria-label', c.name); b.setAttribute('aria-checked', String(i === p.base));
-    b.addEventListener('click', () => {
-      swatches.querySelectorAll('.swatch').forEach((s) => s.setAttribute('aria-checked', String(s === b)));
-      swapImage(img, c.img); tampilUkuran(c);
-    });
+    const b = el('button', 'swatch'); b.type = 'button'; b.style.background = c.hex; b.title = c.label;
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-label', c.label);
+    b.addEventListener('click', () => pilihWarna(i));
     swatches.append(b);
   });
-  tampilUkuran(p.colors[p.base]);
+  pilihWarna(dipilih);
+
   const rowSize = el('div', 'row row--sizes'); rowSize.append(el('span', '', 'ukuran :'), sizes);
-  const btn = el('button', 'btn-choose', 'Login untuk memesan'); btn.type = 'button';
-  btn.addEventListener('click', () => { window.location.href = 'login.php'; });
+  const btn = el('button', 'btn-choose', 'Pilih Kebaya'); btn.type = 'button';
+  btn.addEventListener('click', () => openProduct(p, dipilih));
   const body = el('div', 'card__body');
-  body.append(el('h2', 'card__name', p.name), price, rowColor, swatches, el('div', 'divider'), rowSize, btn);
+  body.append(name, price, rowColor, swatches, el('div', 'divider'), rowSize, btn);
   card.append(media, body); return card;
 }
 
-/* Popup hanya menampilkan ukuran yang diinput admin */
-function renderModalSizes() {
-  modalSizes.replaceChildren(...daftarUkuran(activeProduct.colors[activeColor]).map((size) => {
-    const stok = stokUkuran(size);
-    const b = el('button', 'modal__size', size); b.type = 'button';
-    b.disabled = stok < 1; b.title = stok < 1 ? 'Stok habis' : `${stok} tersedia`;
-    b.setAttribute('aria-pressed', String(activeSize === size));
-    b.addEventListener('click', () => {
-      activeSize = size; activeQty = Math.min(activeQty, stok);
-      document.getElementById('qtyValue').textContent = activeQty;
-      renderModalSizes(); updateStockLabel();
-    });
-    return b;
-  }));
-}
-
-/* Keranjang: respons langsung, anti klik ganda, ada batas waktu */
-let sedangKirim = false;
-async function kirimPilihan(menujuCheckout) {
-  if (!activeProduct || sedangKirim) return;
-  if (!activeSize) { showToast('Silakan pilih ukuran kebaya terlebih dahulu.'); return; }
-  const data = activeProduct.colors[activeColor].sizes[activeSize];
-  if (!data || data.stok < activeQty) { showToast('Stok tidak mencukupi.'); return; }
-
-  const tombol = [document.getElementById('cartButton'), document.getElementById('submitButton')];
-  const kunci = (ya) => { sedangKirim = ya; tombol.forEach((t) => { t.disabled = ya; t.style.opacity = ya ? '.6' : ''; }); };
-  kunci(true);
-  if (!menujuCheckout) closeModal(productModal);   // langsung tutup, tidak menunggu server
-  showToast(menujuCheckout ? 'Memproses pesanan…' : 'Menambahkan ke keranjang…');
-
-  let sisa = activeQty;
-  try {
-    // Jika stok tersebar di beberapa data admin, jumlahnya dibagi otomatis
-    for (const v of data.varian) {
-      const jumlah = Math.min(sisa, v.stok);
-      if (jumlah < 1) continue;
-      const res = await fetch('api/keranjang.php', {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'add', id_varian: v.id_varian, jumlah }),
-        signal: AbortSignal.timeout(10000)
-      });
-      if (res.status === 401) { window.location.href = 'login.php'; return; }
-      const hasil = await res.json().catch(() => null);
-      if (!res.ok || !hasil) throw new Error((hasil && hasil.message) || 'Gagal menambahkan ke keranjang.');
-      sisa -= jumlah;
-      if (!sisa) break;
-    }
-    if (menujuCheckout) window.location.href = CHECKOUT_URL;
-    else showToast('Ditambahkan ke keranjang.');
-  } catch (err) {
-    openModal(productModal);
-    showToast(err.name === 'Error' ? err.message : 'Koneksi bermasalah. Cek keranjang sebelum mencoba lagi.');
-  } finally {
-    kunci(false);
-  }
-}
-
 async function muatKatalog() {
   try {
     const res = await fetch('api/produk.php', { credentials: 'same-origin' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    PRODUCTS = data.products.map(dariApi);
-    SUGGESTED = data.suggested;
-    if (!PRODUCTS.length) { grid.replaceChildren(el('p', '', 'Belum ada kebaya yang tersedia.')); return; }
+    const { products } = await res.json();
+    if (!products.length) { grid.replaceChildren(el('p', '', 'Belum ada kebaya yang tersedia.')); return; }
+    products.forEach((p) => { p.base = Math.max(0, p.colors.findIndex((c) => c.stock > 0)); });
+    grid.replaceChildren(...products.map(renderCard));
   } catch (err) {
-    console.warn('Katalog dari database tidak tersedia, ', err);
-    showToast('Katalog sedang tidak tersedia.');
+    console.warn('Katalog gagal dimuat', err);
+    grid.replaceChildren(el('p', '', 'Katalog sedang tidak tersedia. Muat ulang halaman untuk mencoba lagi.'));
   }
-  grid.replaceChildren(...PRODUCTS.map((product, index) => renderCard(product, index)));
 }
 muatKatalog();
-
-
 </script>
 </body>
 </html>

@@ -52,21 +52,22 @@ if ($v && $_SERVER["REQUEST_METHOD"] === "POST") {
             }
 
             if (!$galat) {
-                $foto = $fotoBaru ?? $v["foto"];
+                $fotoVarian = $fotoBaru ?? fotoWarna($conn, $idProduk, $nilai["hex"]) ?? $v["foto"];
                 $conn->begin_transaction();
                 try {
-                    $q = $conn->prepare("UPDATE produk SET nama_produk = ?, deskripsi = ?, harga_sewa = ?, gambar = ? WHERE id_produk = ?");
-                    $q->bind_param("ssisi", $nilai["nama"], $nilai["deskripsi"], $harga, $foto, $idProduk);
+                    $q = $conn->prepare("UPDATE produk SET nama_produk = ?, deskripsi = ?, harga_sewa = ? WHERE id_produk = ?");
+                    $q->bind_param("ssii", $nilai["nama"], $nilai["deskripsi"], $harga, $idProduk);
                     $q->execute();
                     $q = $conn->prepare("UPDATE varian_produk SET warna = ?, ukuran = ?, stok_total = ?, stok_tersedia = ? WHERE id_varian = ?");
                     $q->bind_param("ssiii", $warnaSimpan, $nilai["ukuran"], $stok, $tersediaBaru, $id);
                     $q->execute();
+                    $fotoLama = pasangFotoWarna($conn, $idProduk, $nilai["hex"], $fotoVarian);
                     $conn->commit();
                 } catch (Throwable $ex) {
                     $conn->rollback();
                     throw $ex;
                 }
-                if ($fotoBaru) hapusFoto($v["foto"]);
+                foreach ($fotoLama as $f) hapusFotoTakTerpakai($conn, $f);
                 setPesan("Kebaya " . kode($id) . " berhasil diperbarui.");
                 header("Location: kelola_kebaya.php");
                 exit;
@@ -91,7 +92,7 @@ tampilSidebar();
   <form class="kartu-form" method="post" enctype="multipart/form-data">
     <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
     <?php formKebaya($nilai, $fotoSaatIni, $labelStok, $teksSimpan) ?>
-    <p class="catatan">Perubahan nama, harga, foto, dan deskripsi berlaku untuk semua varian kebaya ini. Warna, ukuran, dan stok hanya untuk varian <?= e(kode($id)) ?>.</p>
+    <p class="catatan">Perubahan nama, harga, dan deskripsi berlaku untuk semua varian kebaya ini. Foto berlaku untuk semua ukuran dengan warna yang sama. Warna, ukuran, dan stok hanya untuk varian <?= e(kode($id)) ?>.</p>
   </form>
   <?php endif ?>
 </main>

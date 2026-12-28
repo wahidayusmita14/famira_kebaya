@@ -9,6 +9,7 @@
  *   detail_pemesanan: id_pemesanan, id_varian, jumlah
  */
 require_once __DIR__ . "/../config.php";
+require_once __DIR__ . "/foto_varian.php";
 header("Cache-Control: no-store");
 if (empty($_SESSION["admin"])) { header("Location: login.php"); exit; }
 if (empty($_SESSION["token"])) $_SESSION["token"] = bin2hex(random_bytes(32));
@@ -96,28 +97,6 @@ function pesanKolomWarna($batas) {
     return "Kolom warna di database hanya muat $batas karakter (butuh minimal 7). Jalankan sekali di phpMyAdmin: "
          . "ALTER TABLE varian_produk MODIFY warna VARCHAR(40);";
 }
-/** Tebakan nama warna terdekat dari kode hex (hanya untuk data lama yang belum punya nama). */
-function namaWarnaTerdekat($hex) {
-    $daftar = [
-        "Hitam" => "#000000", "Putih" => "#FFFFFF", "Abu-abu" => "#808080", "Merah" => "#E53935",
-        "Maroon" => "#800000", "Merah Muda" => "#FF8FB8", "Pink" => "#FF4D94", "Fuchsia" => "#C2185B",
-        "Oranye" => "#FB8C00", "Kuning" => "#FDD835", "Emas" => "#D4AF37", "Krem" => "#F5E6C8",
-        "Coklat" => "#6D4C41", "Hijau" => "#43A047", "Hijau Muda" => "#88FB54", "Hijau Tua" => "#1B5E20",
-        "Tosca" => "#00A8A0", "Biru" => "#1E66F5", "Biru Muda" => "#90C3FE", "Navy" => "#0D1B4C",
-        "Ungu" => "#7B1FA2", "Lavender" => "#C9A8F0", "Peach" => "#FFCBA4", "Salem" => "#FA8072",
-    ];
-    if (!preg_match('/^#[0-9a-fA-F]{6}$/', (string) $hex)) $hex = "#CCCCCC";
-    [$r, $g, $b] = sscanf($hex, "#%02x%02x%02x");
-    $terbaik = "Hitam"; $jarak = PHP_INT_MAX;
-    foreach ($daftar as $nama => $h) {
-        [$r2, $g2, $b2] = sscanf($h, "#%02x%02x%02x");
-        $rata = ($r + $r2) / 2;   // jarak warna berbobot (lebih dekat dengan persepsi mata)
-        $d = (2 + $rata / 256) * ($r - $r2) ** 2 + 4 * ($g - $g2) ** 2 + (2 + (255 - $rata) / 256) * ($b - $b2) ** 2;
-        if ($d < $jarak) { $jarak = $d; $terbaik = $nama; }
-    }
-    return $terbaik;
-}
-
 /* ===== Foto ===== */
 function fotoUrl($nama) { return $nama ? FOTO_URL . rawurlencode(basename($nama)) : ""; }
 function hapusFoto($nama) {
@@ -144,9 +123,42 @@ function unggahFoto(array $f, &$galat) {
 }
 
 /* ===== Query ===== */
+/** Hapus file foto hanya bila sudah tidak dipakai kebaya/warna mana pun. */
+function hapusFotoTakTerpakai($conn, $nama) {
+    if (!$nama) return;
+    $q = $conn->prepare("SELECT (SELECT COUNT(*) FROM produk WHERE gambar = ?) + (SELECT COUNT(*) FROM varian_produk WHERE gambar = ?)");
+    $q->bind_param("ss", $nama, $nama);
+    $q->execute();
+    if ((int) $q->get_result()->fetch_row()[0] === 0) hapusFoto($nama);
+}
+/** Foto yang sudah dipakai warna ini pada kebaya yang sama (null bila belum ada). */
+function fotoWarna($conn, $idProduk, $warna) {
+    $q = $conn->prepare("SELECT warna, gambar FROM varian_produk WHERE id_produk = ? AND gambar IS NOT NULL AND deleted_at IS NULL ORDER BY id_varian DESC");
+    $q->bind_param("i", $idProduk);
+    $q->execute();
+    foreach ($q->get_result() as $r) if (kunciWarna(namaWarna($r["warna"])) === kunciWarna($warna)) return $r["gambar"];
+    return null;
+}
+/** Terapkan satu foto ke semua ukuran dengan warna yang sama. Mengembalikan daftar foto lama. */
+function pasangFotoWarna($conn, $idProduk, $warna, $foto) {
+    $q = $conn->prepare("SELECT id_varian, warna, gambar FROM varian_produk WHERE id_produk = ?");
+    $q->bind_param("i", $idProduk);
+    $q->execute();
+    $varian = $q->get_result()->fetch_all(MYSQLI_ASSOC);
+    $lama = [];
+    $u = $conn->prepare("UPDATE varian_produk SET gambar = ? WHERE id_varian = ?");
+    foreach ($varian as $r) {
+        if (kunciWarna(namaWarna($r["warna"])) !== kunciWarna($warna)) continue;
+        $id = (int) $r["id_varian"];
+        $u->bind_param("si", $foto, $id);
+        $u->execute();
+        $lama[] = $r["gambar"];
+    }
+    return array_unique(array_filter($lama));
+}
 function ambilVarian($conn, $id) {
     $q = $conn->prepare("SELECT v.id_varian, v.id_produk, v.warna, v.ukuran, v.stok_total AS stok, v.stok_tersedia,
-                                p.nama_produk, p.deskripsi, p.harga_sewa, p.gambar AS foto
+                                p.nama_produk, p.deskripsi, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS foto
                          FROM varian_produk v JOIN produk p ON p.id_produk = v.id_produk
                          WHERE v.id_varian = ? AND v.deleted_at IS NULL LIMIT 1");
     $q->bind_param("i", $id);
@@ -256,7 +268,7 @@ $presetWarna = ["Hitam" => "#000000", "Putih" => "#FFFFFF", "Merah" => "#E53935"
 </div>
 
 <div class="isian">
-  <span class="label-teks">Foto Kebaya</span>
+  <span class="label-teks">Foto kebaya untuk warna ini</span>
   <label class="berkas">
     <input type="file" name="foto" accept="image/jpeg,image/png,image/webp">
     <span class="berkas-btn">Pilih File</span>

@@ -35,8 +35,9 @@ foreach ($rows as $r) {
     if ($r['id_varian'] === null) continue;
 
     $w = $r['warna'];
-    $produk[$id]['colors'][$w] ??= ['name' => $w, 'hex' => hex_warna($w), 'img' => '../assets/img/kebaya/' . rawurlencode(basename($r['gambar'])), 'stock' => 0, 'sizes' => new stdClass()];
-    $produk[$id]['colors'][$w]['sizes']->{$r['ukuran']} = ['id_varian' => (int) $r['id_varian'], 'stok' => (int) $r['stok_tersedia']];
+    $produk[$id]['colors'][$w] ??= ['name' => $w, 'label' => label_warna($w), 'hex' => hex_warna($w), 'img' => '../assets/img/kebaya/' . rawurlencode(basename($r['gambar'])), 'stock' => 0, 'sizes' => new stdClass()];
+    $lama = $produk[$id]['colors'][$w]['sizes']->{$r['ukuran']}['stok'] ?? 0;
+    $produk[$id]['colors'][$w]['sizes']->{$r['ukuran']} = ['id_varian' => (int) $r['id_varian'], 'stok' => $lama + (int) $r['stok_tersedia']];
     $produk[$id]['colors'][$w]['stock'] += (int) $r['stok_tersedia'];
     $produk[$id]['stock']               += (int) $r['stok_tersedia'];
 }

@@ -6,27 +6,32 @@ $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
 $conn->set_charset('utf8mb4');
 require_once __DIR__ . '/admin/soft_delete.php';
 pastikan_kolom_soft_delete($conn);
+require_once __DIR__ . '/admin/foto_varian.php';
+pastikan_kolom_foto_varian($conn);
 
 // Katalog dari data yang diisi admin. $base = awalan path menuju folder utama.
 function katalog_produk(mysqli $conn, string $base = '../'): array {
     $hex = ['hitam'=>'#000000','putih'=>'#FFFFFF','maroon'=>'#932E2E','merah marun'=>'#932E2E','navy'=>'#38469B','pink'=>'#FFA3A3','hijau muda'=>'#9BE275','hijau tua'=>'#306C37','kuning'=>'#FAF07C','cokelat'=>'#7E5A18'];
-    $q = $conn->query("SELECT p.id_produk, p.nama_produk, p.harga_sewa, p.gambar, p.deskripsi, v.id_varian, v.warna, v.ukuran, v.stok_tersedia
+    $q = $conn->query("SELECT p.id_produk, p.nama_produk, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS gambar, p.deskripsi, v.id_varian, v.warna, v.ukuran, v.stok_tersedia
         FROM produk p JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
         WHERE p.deleted_at IS NULL ORDER BY p.id_produk, v.id_varian");
     $out = [];
+    $grup = [];   // nama kebaya sama = satu kartu
     while ($r = $q->fetch_assoc()) {
         // tampil hanya jika admin sudah mengisi harga dan foto
         if ($r['harga_sewa'] <= 0 || !$r['gambar'] || !is_file(__DIR__ . '/assets/img/kebaya/' . basename($r['gambar']))) continue;
-        $id = (int)$r['id_produk'];
+        $id = $grup[mb_strtolower(trim(preg_replace('/\s+/u', ' ', $r['nama_produk'])))] ??= (int)$r['id_produk'];
         $img = $r['gambar'] ? $base . 'assets/img/kebaya/' . rawurlencode(basename($r['gambar'])) : $base . 'assets/img/kosong.svg';
         $out[$id] ??= ['id'=>$id,'name'=>$r['nama_produk'],'price'=>(int)$r['harga_sewa'],'days'=>3,'stock'=>0,'base'=>0,'img'=>$img,'description'=>(string)$r['deskripsi'],'colors'=>[]];
         if (!$r['id_varian']) continue;
         $w = $r['warna']; $n = (int)$r['stok_tersedia'];
-        $out[$id]['colors'][$w] ??= ['name'=>$w,'hex'=>preg_match('/#[0-9a-fA-F]{6}$/', $w, $m) ? $m[0] : ($hex[strtolower($w)] ?? '#CCCCCC'),'img'=>$img,'stock'=>0,'sizes'=>[]];
+        $out[$id]['colors'][$w] ??= ['name'=>$w,'label'=>label_warna($w),'hex'=>preg_match('/#[0-9a-fA-F]{6}$/', $w, $m) ? $m[0] : ($hex[strtolower($w)] ?? '#CCCCCC'),'img'=>$img,'stock'=>0,'sizes'=>[]];
         $out[$id]['colors'][$w]['sizes'][] = ['id'=>(int)$r['id_varian'],'size'=>$r['ukuran'],'stock'=>$n];
         $out[$id]['colors'][$w]['stock'] += $n; $out[$id]['stock'] += $n;
     }
     foreach ($out as &$p) {
+        foreach ($p['colors'] as &$c) usort($c['sizes'], fn($x, $y) => array_search($x['size'], ['S','M','L','XL','XXL']) <=> array_search($y['size'], ['S','M','L','XL','XXL']));
+        unset($c);
         $p['colors'] = array_values($p['colors']) ?: [['name'=>'-','hex'=>'#CCCCCC','img'=>$p['img'],'stock'=>0,'sizes'=>[]]];
     }
     return array_values($out);

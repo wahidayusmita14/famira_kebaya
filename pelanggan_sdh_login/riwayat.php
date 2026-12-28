@@ -47,6 +47,8 @@ if ($idPelanggan > 0) {
 
             pr.nama_produk,
             pr.gambar,
+            v.gambar AS foto_warna,
+            (SELECT GROUP_CONCAT(x.gambar) FROM varian_produk x WHERE x.id_produk = pr.id_produk) AS foto_lain,
 
             COALESCE(pay.total_dibayar, 0) AS total_dibayar
 
@@ -167,11 +169,19 @@ if ($idPelanggan > 0) {
                         'harga' => (float)$row['subtotal']
                     ];
 
-                    if (
-                        empty($pesananList[$idPesanan]['gambar'])
-                        && !empty($row['gambar'])
-                    ) {
-                        $pesananList[$idPesanan]['gambar'] = $row['gambar'];
+                    /* Foto warna yang dipesan, lalu foto utama, lalu foto lain dari kebaya yang sama.
+                       Hanya file yang benar-benar ada yang dipakai. */
+                    if (empty($pesananList[$idPesanan]['gambar'])) {
+                        $calon = array_merge(
+                            [$row['foto_warna'], $row['gambar']],
+                            explode(',', (string)$row['foto_lain'])
+                        );
+                        foreach ($calon as $foto) {
+                            if ($foto && is_file(__DIR__ . '/../assets/img/kebaya/' . basename($foto))) {
+                                $pesananList[$idPesanan]['gambar'] = $foto;
+                                break;
+                            }
+                        }
                     }
                 }
             }
