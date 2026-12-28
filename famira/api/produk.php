@@ -3,20 +3,24 @@ declare(strict_types=1);
 // GET /api/produk.php  -> katalog (produk + warna + stok per ukuran). Publik, tidak perlu login.
 require __DIR__ . '/bootstrap.php';
 require_method('GET');
+require_once __DIR__ . '/../../admin/foto_varian.php';
+pastikan_kolom_foto_varian(db());
 
 $rows = db()->query(
-    "SELECT p.id_produk, p.nama_produk, p.harga_sewa, p.gambar, p.deskripsi,
+    "SELECT p.id_produk, p.nama_produk, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS gambar, p.deskripsi,
             v.id_varian, v.warna, v.ukuran, v.stok_tersedia
      FROM produk p
      JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
      WHERE p.deleted_at IS NULL
-     ORDER BY p.id_produk, v.warna, FIELD(v.ukuran, 'S','M','L','XL','XXL')"
+     ORDER BY p.id_produk, v.id_varian, FIELD(v.ukuran, 'S','M','L','XL','XXL')"
 )->fetchAll();
 
 $produk = [];
+$grup = [];   // nama sama = satu card
 foreach ($rows as $r) {
     if ($r['harga_sewa'] <= 0 || !$r['gambar'] || !is_file(__DIR__ . '/../../assets/img/kebaya/' . basename($r['gambar']))) continue;
-    $id = (int) $r['id_produk'];
+    $kunci = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $r['nama_produk'])));
+    $id = $grup[$kunci] ??= (int) $r['id_produk'];
     $produk[$id] ??= [
         'id'    => $id,
         'name'  => $r['nama_produk'],
@@ -25,13 +29,13 @@ foreach ($rows as $r) {
         'days'  => DURASI_HARI,
         'stock' => 0,
         'base'  => 0,
-        'img'   => $r['gambar'] ? '../assets/img/kebaya/' . rawurlencode($r['gambar']) : null,
+        'img'   => $r['gambar'] ? '../assets/img/kebaya/' . rawurlencode(basename($r['gambar'])) : null,
         'colors' => [],
     ];
     if ($r['id_varian'] === null) continue;
 
     $w = $r['warna'];
-    $produk[$id]['colors'][$w] ??= ['name' => $w, 'hex' => hex_warna($w), 'img' => $produk[$id]['img'], 'stock' => 0, 'sizes' => new stdClass()];
+    $produk[$id]['colors'][$w] ??= ['name' => $w, 'hex' => hex_warna($w), 'img' => '../assets/img/kebaya/' . rawurlencode(basename($r['gambar'])), 'stock' => 0, 'sizes' => new stdClass()];
     $produk[$id]['colors'][$w]['sizes']->{$r['ukuran']} = ['id_varian' => (int) $r['id_varian'], 'stok' => (int) $r['stok_tersedia']];
     $produk[$id]['colors'][$w]['stock'] += (int) $r['stok_tersedia'];
     $produk[$id]['stock']               += (int) $r['stok_tersedia'];

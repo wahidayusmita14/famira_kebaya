@@ -82,6 +82,7 @@ svg{display:block}
 .swatch:hover{transform:scale(1.15)}
 .swatch[aria-checked="true"]{outline-color:var(--rose)}
 .swatch:focus-visible{outline-color:var(--primary)}
+.swatch[aria-checked="true"]{filter:brightness(.75);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
 .divider{height:1px;background:var(--blush);margin:20px 0 16px}
 .row--sizes{align-items:flex-start}
 .sizes{display:flex;gap:4px}
@@ -350,7 +351,7 @@ const guideModal = document.getElementById('guideModal');
 const modalPhoto = document.getElementById('modalPhoto');
 const modalColors = document.getElementById('modalColors');
 const modalSizes = document.getElementById('modalSizes');
-const loginUrl = 'login.php'; // Sesuaikan jika nama file login berbeda.
+const loginUrl = 'login.html'; // Sesuaikan jika nama file login berbeda.
 
 function openModal(modal) {
   modal.classList.add('is-open');
@@ -472,10 +473,156 @@ function renderCard(p, index) {
 function dariApi(p) {
   const lama = FALLBACK_PRODUCTS.find(x => x.name.toLowerCase() === p.name.toLowerCase());
   const foto = (nama) => { const c = lama && lama.colors.find(k => k.name.toLowerCase() === nama.toLowerCase()); return (c || (lama && lama.colors[lama.base]) || {}).img || ''; };
-  p.colors.forEach(c => { c.img = p.img || foto(c.name); });
+  p.colors.forEach(c => { c.img = c.img || p.img || foto(c.name); });
   if (!p.colors.length) p.colors = [{ name: '-', hex: '#CCCCCC', img: p.img || foto(''), stock: 0, sizes: {} }];
   return p;
 }
+/* ===== PERBAIKAN FAMIRA =====
+   Tempel SEMUA isi file ini di dalam <script> koleksi.php,
+   tepat DI ATAS baris  muatKatalog();
+   Fungsi bernama sama di bawah ini otomatis menggantikan yang lama. */
+
+const URUTAN = ['S', 'M', 'L', 'XL', 'XXL'];
+const rapikan = (t) => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const posisi = (s) => (URUTAN.indexOf(s) + 1) || 99;
+const daftarUkuran = (color) => Object.keys(color.sizes).sort((a, b) => posisi(a) - posisi(b));
+
+/* Gabungkan kebaya dengan nama + jenis (+ harga & durasi) yang sama */
+function gabungkan(list) {
+  const grup = new Map();
+  list.forEach((p) => {
+    const key = [rapikan(p.name), rapikan(p.jenis || p.kategori), p.price, p.days].join('|');
+    if (!grup.has(key)) grup.set(key, { ...p, colors: [], stock: 0, base: 0 });
+    const g = grup.get(key);
+    (p.colors || []).forEach((c) => {
+      let warna = g.colors.find((x) => rapikan(x.name) === rapikan(c.name));
+      if (!warna) {
+        warna = { name: c.name, hex: c.hex, img: p.img || c.img || '', sizes: {}, stock: 0 };
+        g.colors.push(warna);
+      }
+      Object.entries(c.sizes || {}).forEach(([nama, v]) => {
+        const ukuran = nama.trim().toUpperCase();
+        const s = warna.sizes[ukuran] || (warna.sizes[ukuran] = { stok: 0, varian: [] });
+        const stok = Number(v.stok) || 0;
+        s.stok += stok;
+        s.varian.push({ id_varian: v.id_varian, stok });
+        warna.stock += stok;
+        g.stock += stok;
+      });
+    });
+  });
+  return [...grup.values()].map((g) => {
+    if (!g.colors.length) g.colors = [{ name: '-', hex: '#CCCCCC', img: g.img || '', sizes: {}, stock: 0 }];
+    g.base = Math.max(0, g.colors.findIndex((c) => c.stock > 0));
+    return g;
+  });
+}
+
+async function muatKatalog() {
+  try {
+    const res = await fetch('api/produk.php', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    PRODUCTS = gabungkan(data.products);
+    SUGGESTED = data.suggested;
+    if (!PRODUCTS.length) { grid.replaceChildren(el('p', '', 'Belum ada kebaya yang tersedia.')); return; }
+    grid.replaceChildren(...PRODUCTS.map(renderCard));
+  } catch (err) {
+    console.warn('Katalog gagal dimuat', err);
+    showToast('Katalog sedang tidak tersedia.');
+  }
+}
+
+function renderCard(p, index) {
+  const card = el('article', 'card'); card.style.setProperty('--card-index', index);
+  const media = el('div', 'card__media');
+  const img = el('img', 'card__img'); img.loading = 'lazy'; img.src = p.colors[p.base].img; img.alt = p.name; media.append(img);
+  const price = el('p', 'card__price'); price.append(el('b', '', rupiah(p.price)), ` / ${p.days} hari`);
+  const rowColor = el('div', 'row row--colors'); rowColor.append(el('span', '', 'warna :'), el('span', '', `${p.stock} stok`));
+  const swatches = el('div', 'swatches');
+  const sizes = el('div', 'sizes');
+  const tampilUkuran = (c) => sizes.replaceChildren(...daftarUkuran(c).map((nama) => {
+    const b = el('button', 'size', nama); b.type = 'button'; b.dataset.size = nama;
+    b.disabled = c.sizes[nama].stok < 1; b.style.opacity = b.disabled ? '.35' : '';
+    b.addEventListener('click', () => sizes.querySelectorAll('.size').forEach((x) => x.setAttribute('aria-pressed', String(x === b))));
+    return b;
+  }));
+  p.colors.forEach((c, i) => {
+    const b = el('button', 'swatch'); b.type = 'button'; b.style.background = c.hex; b.title = c.name;
+    b.setAttribute('aria-label', c.name); b.setAttribute('aria-checked', String(i === p.base));
+    b.addEventListener('click', () => {
+      swatches.querySelectorAll('.swatch').forEach((s) => s.setAttribute('aria-checked', String(s === b)));
+      swapImage(img, c.img); tampilUkuran(c);
+    });
+    swatches.append(b);
+  });
+  tampilUkuran(p.colors[p.base]);
+  const rowSize = el('div', 'row row--sizes'); rowSize.append(el('span', '', 'ukuran :'), sizes);
+  const btn = el('button', 'btn-choose', 'Login untuk memesan'); btn.type = 'button';
+  btn.addEventListener('click', () => { window.location.href = 'login.php'; });
+  const body = el('div', 'card__body');
+  body.append(el('h2', 'card__name', p.name), price, rowColor, swatches, el('div', 'divider'), rowSize, btn);
+  card.append(media, body); return card;
+}
+
+/* Popup hanya menampilkan ukuran yang diinput admin */
+function renderModalSizes() {
+  modalSizes.replaceChildren(...daftarUkuran(activeProduct.colors[activeColor]).map((size) => {
+    const stok = stokUkuran(size);
+    const b = el('button', 'modal__size', size); b.type = 'button';
+    b.disabled = stok < 1; b.title = stok < 1 ? 'Stok habis' : `${stok} tersedia`;
+    b.setAttribute('aria-pressed', String(activeSize === size));
+    b.addEventListener('click', () => {
+      activeSize = size; activeQty = Math.min(activeQty, stok);
+      document.getElementById('qtyValue').textContent = activeQty;
+      renderModalSizes(); updateStockLabel();
+    });
+    return b;
+  }));
+}
+
+/* Keranjang: respons langsung, anti klik ganda, ada batas waktu */
+let sedangKirim = false;
+async function kirimPilihan(menujuCheckout) {
+  if (!activeProduct || sedangKirim) return;
+  if (!activeSize) { showToast('Silakan pilih ukuran kebaya terlebih dahulu.'); return; }
+  const data = activeProduct.colors[activeColor].sizes[activeSize];
+  if (!data || data.stok < activeQty) { showToast('Stok tidak mencukupi.'); return; }
+
+  const tombol = [document.getElementById('cartButton'), document.getElementById('submitButton')];
+  const kunci = (ya) => { sedangKirim = ya; tombol.forEach((t) => { t.disabled = ya; t.style.opacity = ya ? '.6' : ''; }); };
+  kunci(true);
+  if (!menujuCheckout) closeModal(productModal);   // langsung tutup, tidak menunggu server
+  showToast(menujuCheckout ? 'Memproses pesanan…' : 'Menambahkan ke keranjang…');
+
+  let sisa = activeQty;
+  try {
+    // Jika stok tersebar di beberapa data admin, jumlahnya dibagi otomatis
+    for (const v of data.varian) {
+      const jumlah = Math.min(sisa, v.stok);
+      if (jumlah < 1) continue;
+      const res = await fetch('api/keranjang.php', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add', id_varian: v.id_varian, jumlah }),
+        signal: AbortSignal.timeout(10000)
+      });
+      if (res.status === 401) { window.location.href = 'login.php'; return; }
+      const hasil = await res.json().catch(() => null);
+      if (!res.ok || !hasil) throw new Error((hasil && hasil.message) || 'Gagal menambahkan ke keranjang.');
+      sisa -= jumlah;
+      if (!sisa) break;
+    }
+    if (menujuCheckout) window.location.href = CHECKOUT_URL;
+    else showToast('Ditambahkan ke keranjang.');
+  } catch (err) {
+    openModal(productModal);
+    showToast(err.name === 'Error' ? err.message : 'Koneksi bermasalah. Cek keranjang sebelum mencoba lagi.');
+  } finally {
+    kunci(false);
+  }
+}
+
 async function muatKatalog() {
   try {
     const res = await fetch('api/produk.php', { credentials: 'same-origin' });
