@@ -666,6 +666,56 @@ body.modal-open{overflow: hidden;}
 .kebaya-modal__description{color: #ff6178 !important;}
 </style>
 <style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}</style>
+<style>
+/* Popup detail kebaya: ukuran ringkas agar muat tanpa digeser */
+#kebayaModal .kebaya-modal__box{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 24px)}
+#kebayaModal .kebaya-modal__head{height:auto;min-height:0;padding:12px 22px}
+#kebayaModal .kebaya-modal__head h2{font-size:18px}
+#kebayaModal .kebaya-modal__close{width:30px;height:30px;font-size:19px}
+#kebayaModal .kebaya-modal__main{grid-template-columns:240px minmax(0,1fr);gap:24px;padding:18px 22px;align-items:start}
+#kebayaModal .kebaya-modal__image{width:100%;height:320px;min-height:0;border-radius:16px;object-fit:cover}
+#kebayaModal .kebaya-modal__stock{padding:4px 12px;font-size:11px}
+#kebayaModal .kebaya-modal__price{font-size:22px;margin:6px 0 2px}
+#kebayaModal .kebaya-modal__description{font-size:12px;line-height:1.45;margin:0;max-height:36px;overflow-y:auto}
+#kebayaModal .kebaya-modal__label{font-size:12px;margin:10px 0 6px}
+#kebayaModal .kebaya-modal__color{width:30px!important;height:30px!important;min-height:0!important;max-height:30px!important;padding:3px!important}
+#kebayaModal .kebaya-modal__sizes{gap:8px}
+#kebayaModal .kebaya-modal__size{width:34px;min-width:34px;height:34px;font-size:13px;border-radius:8px}
+#kebayaModal .kebaya-modal__quantity{margin-top:12px;padding:9px 0 0;gap:10px;font-size:12px}
+#kebayaModal .kebaya-modal__quantity button{width:26px;height:26px;font-size:15px}
+#kebayaModal .kebaya-modal__guide{margin:8px 0 0;font-size:12px}
+#kebayaModal .kebaya-modal__actions{margin-top:8px;padding-top:10px;gap:10px}
+#kebayaModal .kebaya-modal__cart{width:38px!important;height:38px!important;min-height:0!important;min-width:38px!important;padding:0!important}
+#kebayaModal .kebaya-modal__cart svg{width:18px;height:18px}
+#kebayaModal .kebaya-modal__submit{height:38px!important;min-height:0!important;min-width:120px;padding:0 24px!important;font-size:13px}
+@media(max-width:640px){
+  #kebayaModal .kebaya-modal__main{grid-template-columns:1fr;gap:12px;padding:14px 16px}
+  #kebayaModal .kebaya-modal__image{height:200px;object-fit:contain}
+  #kebayaModal .kebaya-modal__quantity{flex-wrap:wrap}
+}
+
+/* Popup panduan ukuran: ringkas agar muat tanpa digeser */
+#sizeGuideModal .size-guide-modal__box{width:min(620px,calc(100vw - 32px))!important;max-height:calc(100vh - 24px)!important;min-height:0!important;padding:18px 22px!important;border-radius:16px}
+#sizeGuideModal .size-guide-modal__head{margin:0 0 8px!important;padding:0!important;min-height:0!important;gap:10px}
+#sizeGuideModal .size-guide-modal__eyebrow{font-size:10px!important;margin:0!important}
+#sizeGuideModal .size-guide-modal__title{font-size:20px!important;margin:0!important}
+#sizeGuideModal .size-guide-modal__tolerance{font-size:10px!important;padding:5px 10px!important}
+#sizeGuideModal .size-guide-modal__close{width:30px!important;height:30px!important;font-size:19px!important;flex:none}
+#sizeGuideModal .size-guide-table{margin:0!important;min-width:0!important;width:100%}
+#sizeGuideModal .size-guide-table th,#sizeGuideModal .size-guide-table td{padding:7px 6px!important;font-size:12px!important;line-height:1.3!important;height:auto!important}
+#sizeGuideModal .size-guide-callout{margin:12px 0 0!important;padding:10px 14px!important;min-height:0!important;height:auto!important;font-size:11.5px!important;line-height:1.5!important;border-radius:12px}
+#sizeGuideModal .size-guide-callout strong{font-size:13px!important;margin:0 0 2px!important;display:block}
+#sizeGuideModal .size-guide-callout::after{display:none!important}
+@media(max-width:480px){
+  #sizeGuideModal .size-guide-modal__box{padding:14px 12px!important}
+  #sizeGuideModal .size-guide-modal__tolerance{display:none}
+  #sizeGuideModal .size-guide-table th,#sizeGuideModal .size-guide-table td{padding:7px 3px!important;font-size:10.5px!important;white-space:normal!important}
+}
+
+/* Rekomendasi ukuran: label dengan kotak ukuran di bawahnya */
+#kebayaModal .kebaya-modal__quantity>span:last-child{display:flex;flex-direction:column;align-items:center;gap:5px;margin-left:auto;text-align:center}
+#kebayaModal .kebaya-modal__quantity>span:last-child b{display:grid;place-items:center;min-width:36px;height:36px;padding:0 6px;border-radius:9px;background:#ee6687;color:#fff;font-size:15px;font-weight:700;line-height:1;box-shadow:0 3px 7px rgba(238,102,135,.3)}
+</style>
 </head>
 <body>
 
