@@ -1,5 +1,4 @@
 <?php
-
 require_once __DIR__ . "/../config.php";
 require_once __DIR__ . "/soft_delete.php";
 
@@ -147,7 +146,7 @@ $pelanggan = baris(
      FROM pelanggan
      WHERE deleted_at IS NULL
      AND nama_lengkap LIKE ?
-     ORDER BY id_pelanggan ASC",
+     ORDER BY id_pelanggan DESC",
     "s",
     "%" . addcslashes($cari, "%_\\") . "%"
 );
@@ -167,6 +166,27 @@ $daftarAdmin = $isSuper
         ORDER BY id_admin
     ")->fetch_all(MYSQLI_ASSOC)
     : [];
+
+/* ===== UKURAN PELANGGAN ===== */
+
+// Pakai hitungan yang sama dengan sisi pelanggan (BMI dari tinggi & berat)
+function ukuranPelanggan($p) {
+
+    $tinggi = (float) ($p["tinggi_badan"] ?? 0);
+    $berat  = (float) ($p["berat_badan"] ?? 0);
+
+    if ($tinggi <= 0 || $berat <= 0) {
+        return ($p["rekomendasi_ukuran"] ?? "") ?: "-";
+    }
+
+    $bmi = $berat / (($tinggi / 100) ** 2);
+
+    if ($bmi < 18.5) return "S";
+    if ($bmi < 23)   return "M";
+    if ($bmi < 27)   return "L";
+    if ($bmi < 31)   return "XL";
+    return "XXL";
+}
 
 /* ===== IKON DETAIL ===== */
 
@@ -454,7 +474,9 @@ function gambar($n) {
                                         data-email="<?= e($p["email"] ?? "-") ?>"
                                         data-hp="<?= e(($p["no_hp"] ?? "") ?: "-") ?>"
                                         data-alamat="<?= e(($p["alamat"] ?? "") ?: "-") ?>"
-                                        data-tanggal="<?= e(($p["created_at"] ?? "") ?: "-") ?>"
+                                        data-tb="<?= !empty($p["tinggi_badan"]) ? e($p["tinggi_badan"] . " cm") : "-" ?>"
+                                        data-bb="<?= !empty($p["berat_badan"]) ? e($p["berat_badan"] . " kg") : "-" ?>"
+                                        data-ukuran="<?= e(ukuranPelanggan($p)) ?>"
                                     >
                                         <?= gambar("lihat") ?>
                                     </button>
@@ -638,22 +660,32 @@ function gambar($n) {
 
             <div class="dd-baris">
                 <span class="lb">
-                    <?= ikonDetail("id") ?>Username
+                    <?= ikonDetail("id") ?>Tinggi Badan
                 </span>
 
                 <b class="titik">:</b>
 
-                <span id="dUsername"></span>
+                <span id="dTb"></span>
             </div>
 
             <div class="dd-baris">
                 <span class="lb">
-                    <?= ikonDetail("id") ?>Tanggal Bergabung
+                    <?= ikonDetail("id") ?>Berat Badan
                 </span>
 
                 <b class="titik">:</b>
 
-                <span id="dTanggal"></span>
+                <span id="dBb"></span>
+            </div>
+
+            <div class="dd-baris">
+                <span class="lb">
+                    <?= ikonDetail("id") ?>Ukuran
+                </span>
+
+                <b class="titik">:</b>
+
+                <span id="dUkuran"></span>
             </div>
 
         </div>
