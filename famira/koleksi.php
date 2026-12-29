@@ -664,6 +664,11 @@ body.modal-open{overflow: hidden;}
 .kebaya-modal__submit{flex: 1; min-width: 0;}
 }
 .kebaya-modal__description{color: #ff6178 !important;}
+.card__media.is-habis .card__img,.card__media.is-habis:hover .card__img{filter:blur(5px) grayscale(.35);transform:scale(1.06)}
+.kebaya-modal__image.is-habis{filter:blur(5px) grayscale(.35)}
+#modalStock.is-habis{background:#fbdada;color:#a22d3d}
+.kebaya-modal__actions button:disabled{opacity:.45;cursor:not-allowed!important}
+#kebayaModal .kebaya-modal__size:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
 </style>
 <style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}</style>
 <style>
@@ -961,7 +966,11 @@ const kebayaModal = document.getElementById('kebayaModal');
 const sizeGuideModal = document.getElementById('sizeGuideModal');
 const ukuranTersedia = (color) => SIZES.filter((s) => color.sizes[s]);   // hanya ukuran yang diinput admin
 const byId = (id) => document.getElementById(id);
-const tampilStok = (n) => { byId('modalStock').textContent = n > 0 ? `● Tersedia ${n} pcs` : '● Stok habis'; };
+const tampilStok = (n) => {
+  byId('modalStock').textContent = n > 0 ? `● Tersedia ${n} pcs` : '● Habis';
+  ['modalStock', 'modalProductImage'].forEach((id) => byId(id).classList.toggle('is-habis', n <= 0));
+  ['modalCart', 'modalConfirm'].forEach((id) => { byId(id).disabled = n <= 0; });
+};
 
 /* Isi popup mengikuti warna yang dipilih */
 function renderModal() {
@@ -1046,7 +1055,8 @@ function renderCard(p, index) {
     img.alt = `${p.name} warna ${c.label}`;
     name.textContent = `${p.name} - ${c.label}`;
     label.textContent = `warna : ${c.label}`;
-    stok.textContent = `${c.stock} stok`;
+    stok.textContent = c.stock > 0 ? `${c.stock} stok` : 'habis';
+    media.classList.toggle('is-habis', c.stock <= 0);
     [...swatches.children].forEach((s, k) => s.setAttribute('aria-checked', String(k === i)));
     sizes.replaceChildren(...ukuranTersedia(c).map((nama) => {
       const b = el('button', 'size', nama); b.type = 'button'; b.dataset.size = nama;
