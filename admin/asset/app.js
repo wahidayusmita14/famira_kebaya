@@ -301,6 +301,16 @@ self.addEventListener("notificationclick", function (e) {
           return "Rp " + n.toLocaleString("id-ID");
         }
 
+        // Biaya sewa lebih dari 3 hari (angkanya sama dengan config.php)
+        var mulai = document.getElementById("tgl-mulai"), kembali = document.getElementById("tgl-kembali");
+        var tanggalAwal = mulai.value + "|" + kembali.value;
+        function biayaHari() {
+          if (mulai.value + "|" + kembali.value === tanggalAwal) return parseInt(totalEl.dataset.biaya) || 0;
+          if (!mulai.value || !kembali.value) return 0;
+          var hari = Math.round((Date.parse(kembali.value) - Date.parse(mulai.value)) / 86400000) + 1;
+          return Math.max(0, hari - 3) * 5000;
+        }
+
         function hitung(dariStatus) {
           var total = 0;
           document.querySelectorAll(".jumlah").forEach(function (input) {
@@ -308,6 +318,7 @@ self.addEventListener("notificationclick", function (e) {
             document.getElementById(input.dataset.sub).value = rp(sub);
             total += sub;
           });
+          total += biayaHari();
           totalEl.textContent = rp(total);
           teksTotal.textContent = rp(total);
 
@@ -325,6 +336,8 @@ self.addEventListener("notificationclick", function (e) {
         }
 
         status.addEventListener("change", function () { hitung(true); });
+        mulai.addEventListener("change", function () { hitung(false); });
+        kembali.addEventListener("change", function () { hitung(false); });
         dp.addEventListener("input", function () { hitung(false); });
         document.querySelectorAll(".jumlah").forEach(function (i) {
           i.addEventListener("input", function () { hitung(false); });
