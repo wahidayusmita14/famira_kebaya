@@ -186,7 +186,7 @@ fill: currentColor;
 
 <main class="wrap">
   <section class="intro">
-    <nav class="crumb" aria-label="Breadcrumb"><a href="#">Cara sewa</a> / Panduan Ukuran</nav>
+    <nav class="crumb" aria-label="Breadcrumb">Cara sewa / Panduan Ukuran</nav>
     <p class="intro__eyebrow">A PERFECT FIT, JUST FOR YOU</p>
     <h1 class="intro__title">Panduan Ukuran Kebaya</h1>
     <p class="intro__text">Temukan ukuran yang nyaman dan pas untuk menemani hari istimewa mu</p>
