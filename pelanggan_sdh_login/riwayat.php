@@ -135,12 +135,6 @@ if ($idPelanggan > 0) {
                         'pengembalian' => $tanggalKembali,
 
                         'status' => $status,
-<<<<<<< HEAD
-
-                        'bisa_edit' => $row['status_pemesanan'] === 'Belum Bayar' && empty($row['deleted_at']),
-
-=======
->>>>>>> 73239e29b113a42aabf410f8b3e61f456b96576d
                         'varian' => [],
 
                         'gambar' => '',
@@ -887,15 +881,12 @@ body {
                                     Lihat Detail
                                 </a>
 
-<<<<<<< HEAD
                                 <?php if ($p['bisa_edit']): ?>
                                     <a href="pemesanan.php?edit=<?= (int)$p['id_db']; ?>">
                                         <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
                                     </a>
                                 <?php endif; ?>
 
-=======
->>>>>>> 73239e29b113a42aabf410f8b3e61f456b96576d
                                 <?php if (
                                     isset($jenisNota[$p['id_db']]) &&
                                     $p['status'] !== 'gagal'
@@ -911,15 +902,7 @@ body {
                                                 true
                                             )
                                         ) ? 'Nota Lunas' : 'Nota DP' ?>
-<<<<<<< HEAD
                                     </a>
-=======
-
-                                    <a href="nota.php?id=<?= urlencode((string)$p['id_db']); ?>" target="_blank">
-                                        <?= ($p['status'] === 'lunas' || in_array($jenisNota[$p['id_db']], ['Lunas', 'Pelunasan'], true)) ? 'Nota Lunas' : 'Nota DP' ?>
-                                    </a>
-
->>>>>>> 73239e29b113a42aabf410f8b3e61f456b96576d
                                 <?php endif; ?>
 
                                 <?php if ($p['status'] === 'lunas'): ?>
