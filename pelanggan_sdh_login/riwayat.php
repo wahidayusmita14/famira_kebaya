@@ -135,12 +135,6 @@ if ($idPelanggan > 0) {
                         'pengembalian' => $tanggalKembali,
 
                         'status' => $status,
-<<<<<<< HEAD
-
-                        'bisa_edit' => $row['status_pemesanan'] === 'Belum Bayar' && empty($row['deleted_at']),
-
-=======
->>>>>>> 73239e29b113a42aabf410f8b3e61f456b96576d
                         'varian' => [],
 
                         'gambar' => '',
