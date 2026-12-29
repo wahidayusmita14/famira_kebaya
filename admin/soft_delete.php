@@ -28,3 +28,16 @@ function pastikan_kolom_soft_delete($conn) {
         error_log("soft_delete: gagal menambah kolom deleted_at: " . $ex->getMessage());
     }
 }
+
+// ---------- Role admin: super_admin (hanya 1, pemilik toko) dan admin ----------
+// Kalau sudah ada super admin, dia tetap. Kalau belum ada, akun yang PERTAMA daftar yang dijadikan super admin.
+// Selain satu akun itu, semuanya menjadi admin biasa.
+function pastikan_satu_super_admin($conn) {
+    $r = $conn->query("SELECT id_admin FROM admin WHERE deleted_at IS NULL
+                       ORDER BY (role = 'super_admin') DESC, id_admin ASC LIMIT 1");
+    $pemilik = $r->fetch_assoc();
+    if (!$pemilik) return;   // belum ada akun sama sekali
+
+    $id = (int) $pemilik["id_admin"];
+    $conn->query("UPDATE admin SET role = IF(id_admin = $id, 'super_admin', 'admin')");
+}
