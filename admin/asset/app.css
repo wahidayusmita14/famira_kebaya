@@ -1730,6 +1730,27 @@
   border-radius: 8px;
   color: var(--pink);
 }
+:where(.pg-trx) .status-display {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+:where(.pg-trx) .status-display .isian {
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--pink);
+}
+:where(.pg-trx) .jenis-bayar {
+  flex: none;
+  padding: 7px 8px;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--pink);
+  font-size: 12px;
+  white-space: nowrap;
+}
 :where(.pg-trx) .rupiah {
   display: flex;
 }
