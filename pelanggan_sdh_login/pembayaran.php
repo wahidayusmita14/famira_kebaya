@@ -112,6 +112,8 @@ foreach ($q as $d): preg_match('/#[0-9a-fA-F]{6}$/', $d['warna'], $m); ?>
 <?php endforeach; ?>
 <div class="total">
 <p><span>Total</span><span><?= $rp($o['total_harga']) ?></span></p>
+<?php $tambahan = $o['total_harga'] - (int)$conn->query("SELECT COALESCE(SUM(subtotal),0) FROM detail_pemesanan WHERE id_pemesanan = $id")->fetch_row()[0];
+if ($tambahan > 0): ?><p><span>Termasuk biaya tambahan hari</span><span><?= $rp($tambahan) ?></span></p><?php endif; ?>
 <p><span>Sudah dibayar</span><span><?= $rp($o['dibayar']) ?></span></p>
 <p class="sisa"><span>Sisa tagihan</span><span><?= $rp($sisa) ?></span></p>
 </div>

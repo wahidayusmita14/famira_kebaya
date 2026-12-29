@@ -34,6 +34,7 @@ if ($idPelanggan > 0) {
             p.total_harga,
             p.total_dp,
             p.status_pemesanan,
+            p.deleted_at,
 
             d.id_detail,
             d.id_varian,
@@ -132,6 +133,12 @@ if ($idPelanggan > 0) {
                         'tanggal' => $tanggalMulai . ' - ' . $tanggalKembali,
                         'pengembalian' => $tanggalKembali,
                         'status' => $status,
+<<<<<<< HEAD
+=======
+
+                        'bisa_edit' => $row['status_pemesanan'] === 'Belum Bayar' && empty($row['deleted_at']),
+
+>>>>>>> cfbcf15a958b162038b4e397db7132a5aba47010
                         'varian' => [],
                         'gambar' => '',
                         'total' => (float)$row['total_harga'],
@@ -1232,6 +1239,7 @@ a {
                                     Lihat Detail
                                 </a>
 
+<<<<<<< HEAD
                                 <?php if (
                                     isset($jenisNota[$p['id_db']]) &&
                                     $p['status'] !== 'gagal'
@@ -1248,6 +1256,15 @@ a {
                                                 true
                                             )
                                         ) ? 'Nota Lunas' : 'Nota DP' ?>
+=======
+                                <?php if ($p['bisa_edit']): ?>
+                                    <a href="pemesanan.php?edit=<?= (int)$p['id_db'] ?>">
+                                        <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
+                                    </a>
+                                <?php endif; ?>
+
+                                <?php if (isset($jenisNota[$p['id_db']]) && $p['status'] !== 'gagal'): ?>
+>>>>>>> cfbcf15a958b162038b4e397db7132a5aba47010
 
                                     </a>
 

@@ -33,12 +33,34 @@ try {
 
     $daftar = [];
     foreach ($baris as $b) {
+        // Nominal yang ditampilkan. Belum bayar: total harga pesanan
+        $nominal = rupiah($b["total_harga"]);
+
+        // Menunggu verifikasi: nominal sesuai pilihan pelanggan (DP 50% / Lunas),
+        // diambil dari pembayaran terakhir pesanan ini, bukan dari total harga
+        if ($b["status_pemesanan"] === STATUS_MENUNGGU) {
+            $bayar = ambil_satu($conn, "SELECT jenis_pembayaran, jumlah_bayar FROM pembayaran
+                WHERE id_pemesanan = " . (int)$b["id_pemesanan"] . "
+                ORDER BY id_pembayaran DESC LIMIT 1");
+
+            if ($bayar) {
+                if (strpos($bayar["jenis_pembayaran"], "DP") === 0) {
+                    $pilihan = "DP 50%";
+                } elseif ((int)$bayar["jumlah_bayar"] >= (int)$b["total_harga"]) {
+                    $pilihan = "Lunas";        // langsung bayar penuh
+                } else {
+                    $pilihan = "Pelunasan";    // membayar sisa setelah DP
+                }
+                $nominal = $pilihan . " " . rupiah($bayar["jumlah_bayar"]);
+            }
+        }
+
         $daftar[] = [
             "id"     => (int)$b["id_pemesanan"],
             "kode"   => kode_transaksi((int)$b["id_pemesanan"]),
             "nama"   => $b["nama_lengkap"],
             "status" => $b["status_pemesanan"],
-            "total"  => rupiah($b["total_harga"]),
+            "total"  => $nominal,
         ];
     }
 

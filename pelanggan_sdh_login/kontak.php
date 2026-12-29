@@ -558,7 +558,7 @@ require_once __DIR__ . '/../config.php';
 
                 <!-- WHATSAPP -->
                 <div class="contact-item-card">
-                    <a href="https://wa.me/6285700751234?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
+                    <a href="https://wa.me/6285700754289?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
                        target="_blank" rel="noopener noreferrer"
                        class="contact-item-main">
 
@@ -568,13 +568,13 @@ require_once __DIR__ . '/../config.php';
 
                         <div>
                             <p class="contact-label">Telepon &amp; WhatsApp Admin</p>
-                            <p class="contact-value">+62 857-0075-1234</p>
+                            <p class="contact-value">+62 857-0075-4289</p>
                             <p class="contact-subtext">Aktif setiap hari 08.00–20.00 WIB</p>
                         </div>
                     </a>
 
                     <div class="contact-action-wrap">
-                        <a href="https://wa.me/6285700751234?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
+                        <a href="https://wa.me/6285700754289?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
                            target="_blank" rel="noopener noreferrer"
                            class="btn-wa">
                             <i class="fa-brands fa-whatsapp"></i>
@@ -594,7 +594,7 @@ require_once __DIR__ . '/../config.php';
 
                         <div>
                             <p class="contact-label">Email Resmi</p>
-                            <p class="contact-value">famiraa213@gmail.com</p>
+                            <p class="contact-value">famiraaa334@gmail.com</p>
                         </div>
                     </a>
 
