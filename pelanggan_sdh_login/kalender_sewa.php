@@ -21,9 +21,9 @@ require_once __DIR__ . '/../config.php';
 <section class="calendar-card">
 <h1 class="calendar-title">Pilih Periode Sewa</h1>
 <div class="calendar-controls">
- <div class="field"><label for="duration">Durasi</label><select id="duration"><option value="1">1 hari</option><option value="2">2 hari</option><option value="3" selected>3 hari</option><option value="4">4 hari</option><option value="5">5 hari</option><option value="7">7 hari</option></select></div>
+ <div class="field"><label for="duration">Durasi</label><select id="duration"><option value="3" selected>3 hari</option><option value="4">4 hari</option><option value="5">5 hari</option><option value="6">6 hari</option><option value="7">7 hari</option></select></div>
  <div class="field"><label for="startDate">Mulai dari</label><input type="date" id="startDate"></div>
- <div class="field"><label for="endDate">Sampai</label><input type="date" id="endDate"><small>Pengembalian minimal pada tanggal mulai.</small></div>
+ <div class="field"><label for="endDate">Sampai</label><input type="date" id="endDate"><small>Minimal 3 hari. Lebih dari 3 hari tambah Rp 5.000 per hari.</small></div>
 </div>
 <div class="calendar-area"><div class="month" id="monthA"></div><div class="month" id="monthB"></div></div>
 <div class="selection" id="selectionText">Pilih tanggal mulai, lalu tanggal pengembalian.</div>
@@ -37,7 +37,8 @@ const KEY='famira_rental_dates_v1';const monthA=document.getElementById('monthA'
 const fmt=d=>{if(!d)return'';return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const parse=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const same=(a,b)=>a&&b&&fmt(a)===fmt(b);
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');start=parse(saved.start);end=parse(saved.end);}catch(e){}
 if(start)startInput.value=fmt(start);if(end)endInput.value=fmt(end);
-function setDates(){startInput.value=fmt(start);endInput.value=fmt(end);document.getElementById('selectionText').textContent=(start?'Mulai: '+start.toLocaleDateString('id-ID'):'Mulai belum dipilih')+'  •  '+(end?'Pengembalian: '+end.toLocaleDateString('id-ID'):'Pengembalian belum dipilih');}
+// Sewa minimal 3 hari: tanggal kembali yang terlalu cepat dimajukan ke hari ke-3
+function setDates(){if(start&&end){const min=new Date(start);min.setDate(min.getDate()+2);if(end<min)end=min;}startInput.value=fmt(start);endInput.value=fmt(end);document.getElementById('selectionText').textContent=(start?'Mulai: '+start.toLocaleDateString('id-ID'):'Mulai belum dipilih')+'  •  '+(end?'Pengembalian: '+end.toLocaleDateString('id-ID'):'Pengembalian belum dipilih');}
 function choose(d){if(d<first)return;if(!start||end){start=d;end=null;}else if(d<start){start=d;end=null;}else{end=d;}setDates();render();}
 function renderMonth(el,date){const y=date.getFullYear(),m=date.getMonth();const title=date.toLocaleDateString('id-ID',{month:'long',year:'numeric'});const offset=new Date(y,m,1).getDay();const days=new Date(y,m+1,0).getDate();let html='<div class="month-head"><button type="button" data-move="-1" aria-label="Bulan sebelumnya">‹</button><strong>'+title+'</strong><button type="button" data-move="1" aria-label="Bulan berikutnya">›</button></div><div class="week"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div><div class="days">';for(let i=0;i<offset;i++)html+='<span></span>';for(let n=1;n<=days;n++){const d=new Date(y,m,n);const past=d<first;const chosen=same(d,start)||same(d,end);const range=start&&end&&d>start&&d<end;html+='<button type="button" class="day '+(past?'disabled ':'')+(chosen?'selected ':'')+(range?'in-range ':'')+(same(d,start)?'start ':'')+(same(d,end)?'finish ':'')+'" data-date="'+fmt(d)+'" '+(past?'disabled':'')+'>'+n+'</button>';}html+='</div>';el.innerHTML=html;el.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{view.setMonth(view.getMonth()+Number(b.dataset.move));render()});el.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>choose(parse(b.dataset.date)));}
 function render(){renderMonth(monthA,new Date(view.getFullYear(),view.getMonth(),1));renderMonth(monthB,new Date(view.getFullYear(),view.getMonth()+1,1));}

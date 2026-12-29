@@ -4,45 +4,6 @@ require_once __DIR__ . '/../config.php';
 
 $pesanError = '';
 
-/* Mode edit: pemesanan.php?edit=ID, hanya untuk pesanan sendiri yang belum dibayar */
-$editId = (int)($_GET['edit'] ?? 0);
-$editOrder = null;
-$editItems = [];
-if (isset($_GET['edit'])) {
-    $idUser = (int)($_SESSION['user_id'] ?? 0);
-    $stmt = $conn->prepare("SELECT tgl_mulai_sewa, tgl_pengembalian, foto_ktp FROM pemesanan p
-        WHERE id_pemesanan = ? AND id_pelanggan = ? AND status_pemesanan = 'Belum Bayar' AND deleted_at IS NULL
-        AND NOT EXISTS (SELECT 1 FROM detail_pemesanan d WHERE d.id_pemesanan = p.id_pemesanan AND d.status_kebaya <> 'Belum Diambil')");
-    $stmt->bind_param('ii', $editId, $idUser);
-    $stmt->execute();
-    $editOrder = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-    if (!$editOrder) {
-        header('Location: riwayat.php');
-        exit;
-    }
-    $stmt = $conn->prepare("SELECT pr.nama_produk, pr.harga_sewa, COALESCE(v.gambar, pr.gambar) AS gambar, v.warna, v.ukuran, d.jumlah
-        FROM detail_pemesanan d
-        JOIN varian_produk v ON v.id_varian = d.id_varian
-        JOIN produk pr ON pr.id_produk = v.id_produk
-        WHERE d.id_pemesanan = ? ORDER BY d.id_detail");
-    $stmt->bind_param('i', $editId);
-    $stmt->execute();
-    foreach ($stmt->get_result() as $r) {
-        $editItems[] = [
-            'name' => $r['nama_produk'],
-            'price' => (int)$r['harga_sewa'],
-            'image' => $r['gambar'] ? '../assets/img/kebaya/' . rawurlencode(basename($r['gambar'])) : '',
-            'color' => $r['warna'],
-            'size' => $r['ukuran'],
-            'quantity' => (int)$r['jumlah'],
-        ];
-    }
-    $stmt->close();
-}
-/* KTP lama boleh dipakai lagi saat edit */
-$adaKtpLama = !empty($editOrder['foto_ktp']);
-
 /* Simpan bukti pembayaran ke tabel pembayaran */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_bukti_pembayaran'])) {
     $pending = $_SESSION['famira_checkout_pending'] ?? [];
@@ -142,20 +103,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
         $pesanError = 'Keranjang masih kosong. Silakan pilih kebaya terlebih dahulu.';
     } elseif (empty($_POST['tanggal_mulai']) || empty($_POST['tanggal_selesai'])) {
         $pesanError = 'Tanggal sewa dan pengembalian wajib dipilih.';
-    } elseif ((!$adaKtpLama || !empty($_FILES['foto_ktp']['name'])) && (empty($_FILES['foto_ktp']['name']) || $_FILES['foto_ktp']['error'] !== UPLOAD_ERR_OK)) {
+    } elseif (empty($_FILES['foto_ktp']['name']) || $_FILES['foto_ktp']['error'] !== UPLOAD_ERR_OK) {
         $pesanError = 'Silakan upload foto KTP terlebih dahulu.';
     } else {
         $mulai = $_POST['tanggal_mulai'];
         $selesai = $_POST['tanggal_selesai'];
         $d1 = DateTime::createFromFormat('Y-m-d', $mulai);
         $d2 = DateTime::createFromFormat('Y-m-d', $selesai);
-        if (!$d1 || !$d2 || $d2 < $d1) {
-            $pesanError = 'Tanggal pengembalian harus sama atau setelah tanggal mulai sewa.';
+        if (!$d1 || !$d2 || $d2 < $d1 || lama_sewa($mulai, $selesai) < HARI_SEWA) {
+            $pesanError = 'Lama sewa minimal 3 hari. Periksa tanggal mulai dan tanggal pengembalian.';
         } else {
-            $adaKtpBaru = !empty($_FILES['foto_ktp']['name']);
-            $ext = strtolower(pathinfo($_FILES['foto_ktp']['name'] ?? '', PATHINFO_EXTENSION));
+            $ext = strtolower(pathinfo($_FILES['foto_ktp']['name'], PATHINFO_EXTENSION));
             $allowed = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
-            if ($adaKtpBaru && (!in_array($ext, $allowed, true) || $_FILES['foto_ktp']['size'] > 5 * 1024 * 1024)) {
+            if (!in_array($ext, $allowed, true) || $_FILES['foto_ktp']['size'] > 5 * 1024 * 1024) {
                 $pesanError = 'File harus JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB.';
             } else {
                 // Ambil ID pelanggan dari session login. Fallback nama hanya jika cocok tepat di database.
@@ -196,10 +156,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
                     if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
                         $pesanError = 'Folder upload KTP tidak dapat dibuat.';
                     } else {
-                        // $namaFile kosong = tidak ada file baru, jadi KTP lama tidak pernah ikut terhapus
-                        $namaFile = $adaKtpBaru ? 'ktp_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $ext : '';
-                        if (!$adaKtpBaru || move_uploaded_file($_FILES['foto_ktp']['tmp_name'], $uploadDir . $namaFile)) {
-                            $relativeKtp = $adaKtpBaru ? 'uploads/ktp/' . $namaFile : $editOrder['foto_ktp'];
+                        $namaFile = 'ktp_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $ext;
+                        if (move_uploaded_file($_FILES['foto_ktp']['tmp_name'], $uploadDir . $namaFile)) {
+                            $relativeKtp = 'uploads/ktp/' . $namaFile;
                             $detailSiap = [];
                             $totalDatabase = 0;
                             $errorItem = '';
@@ -243,37 +202,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
                                 @unlink($uploadDir . $namaFile);
                                 $pesanError = $errorItem;
                             } else {
+                                // Lebih dari 3 hari: tambah biaya per hari, DP dihitung dari total yang sudah ditambah
+                                $totalDatabase += biaya_tambahan($mulai, $selesai);
                                 $dpDatabase = (int)ceil($totalDatabase / 2);
                                 $tglPemesanan = date('Y-m-d H:i:s');
                                 $statusPemesanan = 'Belum Bayar';
                                 $conn->begin_transaction();
                                 try {
-                                    if ($editOrder) {
-                                        // Kunci baris dan pastikan statusnya belum berubah
-                                        $cek = $conn->prepare("SELECT id_pemesanan FROM pemesanan WHERE id_pemesanan = ? AND id_pelanggan = ? AND status_pemesanan = 'Belum Bayar' AND deleted_at IS NULL FOR UPDATE");
-                                        $cek->bind_param('ii', $editId, $idPelanggan);
-                                        $cek->execute();
-                                        if (!$cek->get_result()->fetch_assoc()) throw new Exception('Pesanan ini sudah tidak bisa diedit.');
-                                        $cek->close();
-
-                                        $ubah = $conn->prepare("UPDATE pemesanan SET tgl_mulai_sewa = ?, tgl_pengembalian = ?, total_harga = ?, total_dp = ?, foto_ktp = ? WHERE id_pemesanan = ?");
-                                        $ubah->bind_param('ssiisi', $mulai, $selesai, $totalDatabase, $dpDatabase, $relativeKtp, $editId);
-                                        if (!$ubah->execute()) throw new Exception('Gagal memperbarui pemesanan: ' . $ubah->error);
-                                        $ubah->close();
-
-                                        $hapus = $conn->prepare("DELETE FROM detail_pemesanan WHERE id_pemesanan = ?");
-                                        $hapus->bind_param('i', $editId);
-                                        if (!$hapus->execute()) throw new Exception('Gagal memperbarui detail kebaya: ' . $hapus->error);
-                                        $hapus->close();
-                                        $idPemesananBaru = $editId;
-                                    } else {
                                     $stmtOrder = $conn->prepare("INSERT INTO pemesanan (id_pelanggan, tgl_pemesanan, tgl_mulai_sewa, tgl_pengembalian, total_harga, total_dp, foto_ktp, status_pemesanan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                                     if (!$stmtOrder) throw new Exception('Gagal menyiapkan data pemesanan: ' . $conn->error);
                                     $stmtOrder->bind_param('isssiiss', $idPelanggan, $tglPemesanan, $mulai, $selesai, $totalDatabase, $dpDatabase, $relativeKtp, $statusPemesanan);
                                     if (!$stmtOrder->execute()) throw new Exception('Gagal menyimpan pemesanan: ' . $stmtOrder->error);
                                     $idPemesananBaru = (int)$conn->insert_id;
                                     $stmtOrder->close();
-                                    }
 
                                     $stmtDetail = $conn->prepare("INSERT INTO detail_pemesanan (id_pemesanan, id_varian, jumlah, harga_sewa, subtotal) VALUES (?, ?, ?, ?, ?)");
                                     if (!$stmtDetail) throw new Exception('Gagal menyiapkan detail pemesanan: ' . $conn->error);
@@ -287,15 +228,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
                                     }
                                     $stmtDetail->close();
                                     $conn->commit();
-
-                                    if ($editOrder) {
-                                        // Data pembayaran sementara untuk pesanan ini sudah usang
-                                        if ((int)($_SESSION['famira_checkout_pending']['id_pemesanan'] ?? 0) === $editId) {
-                                            unset($_SESSION['famira_checkout_pending']);
-                                        }
-                                        header('Location: riwayat.php');
-                                        exit;
-                                    }
 
                                     $_SESSION['famira_checkout_pending'] = [
                                         'id_pemesanan' => $idPemesananBaru,
@@ -327,7 +259,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
     }
 }
 $checkoutTersimpan = !empty($_GET['tersimpan']) && !empty($_SESSION['famira_checkout_pending']);
-$checkoutPending = $editOrder ? [] : ($_SESSION['famira_checkout_pending'] ?? []);
+$checkoutPending = $_SESSION['famira_checkout_pending'] ?? [];
 $batasPembayaran = (int)($checkoutPending['batas_pembayaran'] ?? 0);
 $pembayaranKedaluwarsa = $batasPembayaran > 0 && time() >= $batasPembayaran;
 if ($pembayaranKedaluwarsa && !empty($_SESSION['famira_checkout_pending'])) {
@@ -390,8 +322,8 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 <body>
 <?php include __DIR__ . '/../include_login/header.php'; ?>
 <main class="order-page">
-  <div class="crumb"><?= $editOrder ? 'Beranda / Riwayat / Edit Pemesanan' : 'Beranda / Keranjang / Form Pemesanan' ?></div>
-  <h1 class="page-title"><?= $editOrder ? 'Edit Pesanan FMR-' . str_pad((string)$editId, 6, '0', STR_PAD_LEFT) : 'Formulir Pemesanan' ?></h1>
+  <div class="crumb">Beranda / Keranjang / Form Pemesanan</div>
+  <h1 class="page-title">Formulir Pemesanan</h1>
   <p class="page-sub">Lengkapi data sewa kebaya dengan benar, lalu cek kembali sebelum mengirim pesanan.</p>
   <?php if ($pesanError): ?><div class="notice"><?= htmlspecialchars($pesanError) ?></div><?php endif; ?>
   <form method="post" enctype="multipart/form-data" id="orderForm">
@@ -404,10 +336,11 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
         <div id="itemsList" class="items-list"><div class="empty">Memuat kebaya pilihan...</div></div>
         <div class="summary">
           <div class="summary-row"><span>Jumlah Kebaya</span><strong id="jumlahKebaya">0 pcs</strong></div>
+          <div class="summary-row" id="barisTambahan" hidden><span id="labelTambahan">Biaya tambahan</span><strong id="biayaTambahan">Rp 0</strong></div>
           <div class="summary-row total"><span>Total Harga</span><strong id="totalHarga">Rp 0</strong></div>
           <div class="summary-row"><span>DP (50%)</span><strong id="totalDP">Rp 0</strong></div>
         </div>
-        <?php if (!$editOrder): ?><div class="add-more-wrap"><a class="add-more-link" href="koleksi.php">＋ Tambah kebaya dari koleksi</a></div><?php endif; ?>
+        <div class="add-more-wrap"><a class="add-more-link" href="koleksi.php">＋ Tambah kebaya dari koleksi</a></div>
       </section>
       <section>
         <div class="form-card">
@@ -416,14 +349,14 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
             <div class="field"><label for="tanggalMulai">Tanggal Mulai Sewa</label><input type="date" id="tanggalMulai" name="tanggal_mulai" required></div>
             <div class="field"><label for="tanggalSelesai">Tanggal Pengembalian</label><input type="date" id="tanggalSelesai" name="tanggal_selesai" required></div>
           </div>
-          <?php if (!$editOrder): ?><a class="calendar-link" href="kalender_sewa.php"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Pilih tanggal melalui kalender</a><?php endif; ?>
+          <a class="calendar-link" href="kalender_sewa.php"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Pilih tanggal melalui kalender</a>
         </div>
         <div class="form-card">
           <h2 class="form-title">2. Upload Foto KTP</h2>
-          <div class="upload-box"><div class="field"><label for="fotoKtp">Upload Foto KTP / Identitas</label><input type="file" id="fotoKtp" name="foto_ktp" accept=".jpg,.jpeg,.png,.webp,.pdf"<?= $adaKtpLama ? '' : ' required' ?>><small>Format JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.</small></div><small id="fileName"><?= $adaKtpLama ? 'KTP sebelumnya tetap dipakai jika tidak memilih file baru.' : 'Belum ada file dipilih.' ?></small></div>
+          <div class="upload-box"><div class="field"><label for="fotoKtp">Upload Foto KTP / Identitas</label><input type="file" id="fotoKtp" name="foto_ktp" accept=".jpg,.jpeg,.png,.webp,.pdf" required><small>Format JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.</small></div><small id="fileName">Belum ada file dipilih.</small></div>
         </div>
-        <div class="dp-box">Bayar lunas / DP minimal 50%<br><span style="font-size:11px;font-weight:400">Nominal DP dihitung otomatis dari total harga kebaya.</span></div>
-        <div class="actions"><a href="<?= $editOrder ? 'riwayat.php' : 'keranjang_multiple.php' ?>" class="btn btn-cancel">Batal</a><button type="submit" name="submit_pemesanan" class="btn btn-next"><?= $editOrder ? 'Simpan Perubahan' : 'Lanjutkan Pembayaran' ?></button></div>
+        <div class="dp-box">Bayar lunas / DP minimal 50%<br><span style="font-size:11px;font-weight:400">Sewa 3 hari; lebih dari itu tambah Rp 5.000 per hari. DP dihitung otomatis dari total.</span></div>
+        <div class="actions"><a href="keranjang_multiple.php" class="btn btn-cancel">Batal</a><button type="submit" name="submit_pemesanan" class="btn btn-next">Lanjutkan Pembayaran</button></div>
       </section>
     </div>
   </form>
@@ -490,18 +423,11 @@ const CART_KEY='famira_cart_multiple_v1';
 const DATE_KEY='famira_rental_dates_v1';
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const list=document.getElementById('itemsList');
-// Saat edit, data berasal dari database dan keranjang di browser tidak disentuh.
-// Jika penyimpanan gagal, isian terakhir yang dikirim ditampilkan lagi.
-const EDIT=<?= json_encode($editOrder ? [
-  'items' => json_decode($_POST['items_json'] ?? '', true) ?? $editItems,
-  'start' => $_POST['tanggal_mulai'] ?? $editOrder['tgl_mulai_sewa'],
-  'end' => $_POST['tanggal_selesai'] ?? $editOrder['tgl_pengembalian'],
-] : null, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 let cart=[];
-if(EDIT){cart=EDIT.items;}else try{cart=JSON.parse(localStorage.getItem(CART_KEY)||'[]');if(!Array.isArray(cart))cart=[];}catch(e){cart=[];}
-function save(){if(!EDIT)localStorage.setItem(CART_KEY,JSON.stringify(cart));render();}
+try{cart=JSON.parse(localStorage.getItem(CART_KEY)||'[]');if(!Array.isArray(cart))cart=[];}catch(e){cart=[];}
+function save(){localStorage.setItem(CART_KEY,JSON.stringify(cart));render();}
 function render(){list.replaceChildren();let qty=0,total=0;
- if(!cart.length){list.innerHTML=EDIT?'<div class="empty">Semua kebaya dihapus. Tekan Batal untuk membatalkan perubahan.</div>':'<div class="empty">Keranjang masih kosong.<br><a href="koleksi.php">Pilih kebaya dari koleksi</a></div>';}
+ if(!cart.length){list.innerHTML='<div class="empty">Keranjang masih kosong.<br><a href="koleksi.php">Pilih kebaya dari koleksi</a></div>';}
  cart.forEach((item,i)=>{let q=Number(item.quantity||1),price=Number(item.price||0);qty+=q;total+=q*price;
   const row=document.createElement('article');row.className='order-item';
   const img=document.createElement('img');img.src=item.image||'';img.alt=item.name||'Kebaya';img.onerror=()=>{img.style.visibility='hidden'};
@@ -517,14 +443,24 @@ function render(){list.replaceChildren();let qty=0,total=0;
   const remove=document.createElement('button');remove.type='button';remove.className='item-remove';remove.textContent='×';remove.title='Hapus kebaya';remove.onclick=()=>{cart.splice(i,1);save()};
   row.append(img,info,remove);list.append(row);
  });
+ // Biaya hari tambahan (angkanya sama dengan config.php)
+ const hari=lamaSewa(), ekstra=Math.max(0,hari-3), biaya=cart.length?ekstra*5000:0;
+ total+=biaya;
+ const baris=document.getElementById('barisTambahan');baris.hidden=!biaya;baris.style.display=biaya?'':'none';
+ document.getElementById('labelTambahan').textContent='Biaya tambahan ('+ekstra+' hari)';
+ document.getElementById('biayaTambahan').textContent=money(biaya);
  const dp=Math.ceil(total/2);document.getElementById('jumlahKebaya').textContent=qty+' pcs';document.getElementById('totalHarga').textContent=money(total);document.getElementById('totalDP').textContent=money(dp);document.getElementById('itemsJson').value=JSON.stringify(cart);document.getElementById('totalHargaInput').value=total;document.getElementById('totalDpInput').value=dp;
 }
 const start=document.getElementById('tanggalMulai'),end=document.getElementById('tanggalSelesai');
-function loadDates(){if(EDIT){start.value=EDIT.start;end.value=EDIT.end;end.min=EDIT.start;return;}try{const d=JSON.parse(localStorage.getItem(DATE_KEY)||'{}');if(d.start)start.value=d.start;if(d.end)end.value=d.end;}catch(e){}}
-function storeDates(){if(!EDIT)localStorage.setItem(DATE_KEY,JSON.stringify({start:start.value,end:end.value}));}
-start.addEventListener('change',()=>{end.min=start.value;if(end.value&&end.value<start.value)end.value='';storeDates()});end.addEventListener('change',storeDates);
+function loadDates(){try{const d=JSON.parse(localStorage.getItem(DATE_KEY)||'{}');if(d.start)start.value=d.start;if(d.end)end.value=d.end;}catch(e){}}
+function storeDates(){localStorage.setItem(DATE_KEY,JSON.stringify({start:start.value,end:end.value}));}
+// Lama sewa (hari), tanggal mulai dan kembali ikut dihitung
+function lamaSewa(){const a=document.getElementById('tanggalMulai').value,b=document.getElementById('tanggalSelesai').value;return a&&b?Math.round((Date.parse(b)-Date.parse(a))/86400000)+1:0;}
+// Tanggal kembali paling cepat = hari ke-3; kalau kurang, diisi otomatis
+function aturTanggal(){if(start.value){const d=new Date(start.value+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+2);end.min=d.toISOString().slice(0,10);if(!end.value||end.value<end.min)end.value=end.min;storeDates();}render();}
+start.addEventListener('change',aturTanggal);end.addEventListener('change',aturTanggal);
 document.getElementById('fotoKtp').addEventListener('change',e=>{document.getElementById('fileName').textContent=e.target.files[0]?.name||'Belum ada file dipilih.'});
-document.getElementById('orderForm').addEventListener('submit',e=>{if(!cart.length){e.preventDefault();alert('Keranjang masih kosong.');return;}if(!start.value||!end.value||end.value<start.value){e.preventDefault();alert('Pilih periode sewa yang benar.');return;}storeDates();});
+document.getElementById('orderForm').addEventListener('submit',e=>{if(!cart.length){e.preventDefault();alert('Keranjang masih kosong.');return;}if(lamaSewa()<3){e.preventDefault();alert('Lama sewa minimal 3 hari.');return;}storeDates();});
 
 const paymentMethodModal=document.getElementById('paymentMethodModal');
 const bankTransferModal=document.getElementById('bankTransferModal');
@@ -595,7 +531,7 @@ if(paymentExpiredOnLoad){
  showPaymentModal();
 }
 
-loadDates();render();
+loadDates();aturTanggal();
 </script>
 </body>
 </html>

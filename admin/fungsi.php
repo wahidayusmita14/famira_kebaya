@@ -251,6 +251,9 @@ function html_nota($conn, $id_nota) {
         . "<tr><td>Tanggal Sewa</td><td>: " . tgl($p["tgl_mulai_sewa"]) . " s/d " . tgl($p["tgl_pengembalian"]) . "</td></tr>"
         . "<tr><td>Metode Bayar</td><td>: " . e(ucfirst((string)($pb["metode"] ?? "-"))) . "</td></tr></table>"
         . "<table><tr><th>Kebaya</th><th>Warna</th><th>Ukuran</th><th class='r'>Jumlah</th><th class='r'>Harga</th><th class='r'>Subtotal</th></tr>" . $baris
+        // Selisih total dengan jumlah subtotal = biaya sewa lebih dari 3 hari
+        . (($tambahan = $p["total_harga"] - array_sum(array_column($kebaya, "subtotal"))) > 0
+            ? "<tr class='total'><td colspan='5' class='r'>Biaya Tambahan Hari</td><td class='r'>" . rupiah($tambahan) . "</td></tr>" : "")
         . "<tr class='total'><td colspan='5' class='r'>Total Harga</td><td class='r'>" . rupiah($p["total_harga"]) . "</td></tr>"
         . "<tr class='total'><td colspan='5' class='r'>Dibayar (" . e($jenis) . ")</td><td class='r'>" . rupiah($pb["jumlah_bayar"]) . "</td></tr>"
         . "<tr class='total'><td colspan='5' class='r'>Total Terbayar</td><td class='r'>" . rupiah($terbayar) . "</td></tr>"

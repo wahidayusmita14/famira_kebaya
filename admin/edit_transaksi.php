@@ -153,6 +153,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             alamat       = '" . esc($conn, $alamat) . "'
             WHERE id_pelanggan = " . (int)$t["id_pelanggan"]);
 
+        // Biaya hari tambahan yang sudah tercatat (total dikurangi jumlah subtotal), dicek sebelum detail diubah
+        $lama = ambil_satu($conn, "SELECT COALESCE(SUM(subtotal), 0) AS total FROM detail_pemesanan WHERE id_pemesanan = $id");
+        $biaya = max(0, (int)$t["total_harga"] - (int)$lama["total"]);
+
+        // Hitung ulang biaya hanya kalau tanggal sewa diganti (transaksi lama tidak ikut berubah)
+        if ($mulai !== substr($t["tgl_mulai_sewa"], 0, 10) || $kembali !== substr($t["tgl_pengembalian"], 0, 10)) {
+            if (lama_sewa($mulai, $kembali) < HARI_SEWA) throw new Exception("Lama sewa minimal 3 hari.");
+            $biaya = biaya_tambahan($mulai, $kembali);
+        }
+
         // 2. Detail kebaya (bisa diedit selama statusnya belum "Selesai")
         $kebaya_post = isset($_POST["kebaya"]) ? $_POST["kebaya"] : [];
         foreach ($kebaya_post as $id_detail => $isi) {
@@ -211,13 +221,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         // 3. Hitung ulang total harga dari semua detail
         $hit = ambil_satu($conn, "SELECT COALESCE(SUM(subtotal), 0) AS total FROM detail_pemesanan WHERE id_pemesanan = $id");
-        $total_baru = (int)$hit["total"];
+        $total_baru = (int)$hit["total"] + $biaya;
 
         mysqli_query($conn, "UPDATE pemesanan SET
             tgl_mulai_sewa   = '" . esc($conn, $mulai) . "',
             tgl_pengembalian = '" . esc($conn, $kembali) . "',
             total_harga      = $total_baru
             WHERE id_pemesanan = $id");
+
+        // Total berubah dan belum diverifikasi: DP ikut 50% dari total baru
+        if ($status === "Menunggu Konfirmasi" && $total_baru !== (int)$t["total_harga"]) {
+            mysqli_query($conn, "UPDATE pemesanan SET total_dp = " . (int)ceil($total_baru / 2) . " WHERE id_pemesanan = $id");
+        }
 
         // 4. Status + DP (setelah total terbaru tersimpan)
         simpan_status($conn, $id, $status, $dp);
@@ -371,11 +386,11 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
               <div class="grid-2">
                 <div class="field">
                   <label for="tgl-mulai">Tanggal Mulai</label>
-                  <input class="isian" id="tgl-mulai" name="tgl_mulai" type="date" value="<?= e($t["tgl_mulai_sewa"]) ?>" required />
+                  <input class="isian" id="tgl-mulai" name="tgl_mulai" type="date" value="<?= e(substr($t["tgl_mulai_sewa"], 0, 10)) ?>" required />
                 </div>
                 <div class="field">
                   <label for="tgl-kembali">Tanggal Kembali</label>
-                  <input class="isian" id="tgl-kembali" name="tgl_kembali" type="date" value="<?= e($t["tgl_pengembalian"]) ?>" min="<?= e($t["tgl_mulai_sewa"]) ?>" required />
+                  <input class="isian" id="tgl-kembali" name="tgl_kembali" type="date" value="<?= e(substr($t["tgl_pengembalian"], 0, 10)) ?>" min="<?= e(substr($t["tgl_mulai_sewa"], 0, 10)) ?>" required />
                 </div>
               </div>
             </section>
@@ -489,7 +504,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
           </div>
 
           <div class="total-edit">
-            <span>Total Harga :</span><strong id="total-harga"><?= rupiah($t["total_harga"]) ?></strong>
+            <span>Total Harga :</span><strong id="total-harga" data-biaya="<?= max(0, (int)$t["total_harga"] - (int)array_sum(array_column($detail, "subtotal"))) ?>"><?= rupiah($t["total_harga"]) ?></strong>
           </div>
         </section>
 
