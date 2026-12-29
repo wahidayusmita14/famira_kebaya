@@ -2,6 +2,12 @@
 $halaman = basename($_SERVER['PHP_SELF'] ?? '');
 ?>
 
+<!-- GOOGLE FONTS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- BOOTSTRAP 5 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -22,7 +28,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     min-height: 41px;
     background: #914d70;
     color: #fff;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Poppins', sans-serif !important;
     font-size: 13px;
     display: flex;
     align-items: center;
@@ -53,6 +59,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
 .famira-topbar a {
     color: #fff;
     text-decoration: none;
+    font-family: 'Poppins', sans-serif !important;
 }
 
 .famira-social a {
@@ -70,11 +77,8 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     transform: translateY(-3px);
 }
 
-.famira-social svg {
-    width: 18px;
-    height: 18px;
-    padding: 2px;
-    fill: currentColor;
+.famira-social i {
+    font-size: 14px;
 }
 
 /* HEADER */
@@ -84,7 +88,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     background: #fff2f2;
     border-bottom: 1px solid #ffcaca;
     box-shadow: 0 4px 4px #F1CFD4;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Poppins', sans-serif !important;
 }
 
 .famira-header .container-fluid {
@@ -93,10 +97,10 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     padding-right: 47px;
 }
 
-/* LOGO */
+/* LOGO - SAMA DENGAN HEADER SUDAH LOGIN */
 .famira-logo {
     color: #a52e3e;
-    font-family: 'Cardo', serif;
+    font-family: 'Cardo', serif !important;
     font-style: italic;
     font-weight: 700;
     font-size: 34px;
@@ -104,6 +108,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     text-shadow: 0 4px 4px #FFB9B9;
     white-space: nowrap;
     text-decoration: none;
+    line-height: 1.2;
 }
 
 .famira-logo:hover,
@@ -119,9 +124,12 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     padding: 4px 40px 4px 38px;
     border: 1px solid #d99a9a;
     border-radius: 30px;
+    font-family: 'Poppins', sans-serif !important;
 }
 
 .famira-menu .nav-link {
+    font-family: 'Poppins', sans-serif !important;
+    font-weight: 400;
     text-decoration: none;
     color: #4F3B14;
     font-size: 20px;
@@ -148,7 +156,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     border-radius: 999px;
     padding: 9px 32px;
     text-decoration: none;
-    font: 500 13px 'Poppins', sans-serif;
+    font: 500 13px 'Poppins', sans-serif !important;
     min-width: 96px;
     text-align: center;
     transition: .2s;
@@ -271,7 +279,7 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
             <div class="container-fluid">
 
                 <a href="beranda.php" class="famira-logo">
-                    FAMIRA_KEBAYA
+                    FAMIRA~KEBAYA
                 </a>
 
                 <div class="d-flex align-items-center gap-3 order-lg-3">
@@ -334,4 +342,5 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
 
 </div>
 
+<!-- BOOTSTRAP 5 JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
