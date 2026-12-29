@@ -1,7 +1,10 @@
 <?php
 require_once __DIR__ . '/../config.php';
-if (pelangganSudahLogin()) { header('Location: ../pelanggan_sdh_login/kontak.php'); exit; }
-require_once __DIR__ . '/../config.php';
+
+if (pelangganSudahLogin()) {
+    header('Location: ../pelanggan_sdh_login/kontak.php');
+    exit;
+}
 ?>
 
 <!doctype html>
@@ -14,13 +17,29 @@ require_once __DIR__ . '/../config.php';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Carattere&family=Kapakana&family=Poppins:wght@300;400;500;600&display=swap"
-      rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Carattere&family=Kapakana&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
-        /* CSS KHUSUS HALAMAN KONTAK */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fff;
+        }
+
+        /* =========================
+           HALAMAN KONTAK
+        ========================= */
         .kontak-page,
         .kontak-page * {
             box-sizing: border-box;
@@ -36,23 +55,17 @@ require_once __DIR__ . '/../config.php';
             --blush-border: #ebb7c3;
             --ink: #733752;
             --ink-muted: #9d7184;
-            --font-serif: "Playfair Display", serif;
-            --font-sans: "Plus Jakarta Sans", sans-serif;
 
             width: 100%;
             background: #fff;
             color: var(--ink);
-            font-family: var(--font-sans);
+            font-family: 'Poppins', sans-serif;
             line-height: 1.5;
         }
 
         .kontak-page a {
             text-decoration: none;
             color: inherit;
-        }
-
-        .kontak-page ul {
-            list-style: none;
         }
 
         .kontak-page .container {
@@ -73,10 +86,6 @@ require_once __DIR__ . '/../config.php';
             font-size: 13px;
             color: var(--ink-muted);
             font-weight: 500;
-        }
-
-        .kontak-page .breadcrumb a:hover {
-            color: var(--plum);
         }
 
         .kontak-page .breadcrumb .sep {
@@ -108,11 +117,11 @@ require_once __DIR__ . '/../config.php';
         }
 
         .kontak-page .section-heading {
-            font-family: var(--font-serif);
+            font-family: 'Cardo', serif;
             font-weight: 600;
             font-size: 30px;
             color: var(--plum);
-            margin-bottom: 30px;
+            margin: 0 0 30px;
         }
 
         .kontak-page .contact-list {
@@ -170,13 +179,14 @@ require_once __DIR__ . '/../config.php';
             font-size: 14px;
             color: var(--ink-muted);
             font-weight: 500;
+            margin: 0;
         }
 
         .kontak-page .contact-value {
             font-size: 19px;
             font-weight: 700;
             color: var(--plum);
-            margin-top: 3px;
+            margin: 3px 0 0;
             word-break: break-word;
         }
 
@@ -184,7 +194,7 @@ require_once __DIR__ . '/../config.php';
             font-size: 13px;
             color: #e05a75;
             font-weight: 500;
-            margin-top: 4px;
+            margin: 4px 0 0;
         }
 
         .kontak-page .contact-address {
@@ -192,7 +202,7 @@ require_once __DIR__ . '/../config.php';
             font-weight: 700;
             color: var(--plum);
             line-height: 1.7;
-            margin-top: 4px;
+            margin: 4px 0 0;
         }
 
         .kontak-page .contact-address span {
@@ -278,7 +288,7 @@ require_once __DIR__ . '/../config.php';
             border: 1px solid var(--blush-border);
             background: var(--blush-50);
             color: var(--plum);
-            font-family: var(--font-sans);
+            font-family: 'Poppins', sans-serif;
             font-size: 13px;
             font-weight: 600;
             padding: 7px;
@@ -293,11 +303,11 @@ require_once __DIR__ . '/../config.php';
         }
 
         .kontak-page .sosmed-heading {
-            font-family: var(--font-serif);
+            font-family: 'Cardo', serif;
             font-weight: 600;
             font-size: 23px;
             color: var(--plum);
-            margin-bottom: 18px;
+            margin: 0 0 18px;
         }
 
         .kontak-page .sosmed-list {
@@ -372,6 +382,7 @@ require_once __DIR__ . '/../config.php';
             color: #374151;
             line-height: 1.6;
             font-weight: 500;
+            margin: 0;
         }
 
         .kontak-page .map-info-actions {
@@ -434,7 +445,7 @@ require_once __DIR__ . '/../config.php';
             transform: scale(1.04);
         }
 
-        /* RESPONSIVE */
+        /* RESPONSIVE HALAMAN KONTAK */
         @media (max-width: 900px) {
             .kontak-page .container {
                 padding-left: 25px;
@@ -512,32 +523,20 @@ require_once __DIR__ . '/../config.php';
                 align-items: flex-start;
             }
         }
-        html,
-body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100%;
-}
-
-.famira-navbar {
-    width: 100%;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-.cara-sewa-page {
-    width: 100%;
-    margin: 0;
-}
     </style>
 </head>
 
 <body>
 
-<?php include __DIR__ . '/../include_login/header.php'; ?>
+<!-- NAVBAR BELUM LOGIN -->
+<?php
+$activePage = 'kontak';
+require __DIR__ . '/includes/navbar.php';
+?>
 
 <div class="kontak-page">
 
+    <!-- BREADCRUMB -->
     <div class="container breadcrumb-wrap">
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="beranda.php">Beranda</a>
@@ -558,7 +557,7 @@ body {
 
                 <!-- WHATSAPP -->
                 <div class="contact-item-card">
-                    <a href="https://wa.me/6285700754289?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
+                    <a href="https://wa.me/6285700751234?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
                        target="_blank" rel="noopener noreferrer"
                        class="contact-item-main">
 
@@ -574,7 +573,7 @@ body {
                     </a>
 
                     <div class="contact-action-wrap">
-                        <a href="https://wa.me/6285700754289?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
+                        <a href="https://wa.me/6285700751234?text=Halo%20Admin%20Famira%20Kebaya%2C%20saya%20ingin%20bertanya%20mengenai%20sewa%20kebaya."
                            target="_blank" rel="noopener noreferrer"
                            class="btn-wa">
                             <i class="fa-brands fa-whatsapp"></i>
@@ -623,7 +622,8 @@ body {
 
                 <!-- LOKASI -->
                 <a href="https://www.google.com/maps/search/?api=1&query=Jl.+Raya+Kandeman+No.+KM.+04+Kallongkek+Kandeman+Kabupaten+Batang+Jawa+Tengah+51261"
-                   target="_blank" rel="noopener noreferrer"
+                   target="_blank"
+                   rel="noopener noreferrer"
                    class="contact-item-card">
 
                     <div class="contact-item-main">
@@ -652,7 +652,8 @@ body {
                 <div class="sosmed-list">
 
                     <a href="https://www.tiktok.com/@famira_tech?is_from_webapp=1&sender_device=pc"
-                       target="_blank" rel="noopener noreferrer"
+                       target="_blank"
+                       rel="noopener noreferrer"
                        aria-label="TikTok Famira Kebaya"
                        class="sosmed-box">
                         <span class="sosmed-inner-badge">
@@ -661,7 +662,8 @@ body {
                     </a>
 
                     <a href="https://www.instagram.com/famira_tech?jplx=MTNhb3RhOGVhaDdpdA=="
-                       target="_blank" rel="noopener noreferrer"
+                       target="_blank"
+                       rel="noopener noreferrer"
                        aria-label="Instagram Famira Kebaya"
                        class="sosmed-box">
                         <span class="sosmed-inner-badge">
@@ -670,7 +672,8 @@ body {
                     </a>
 
                     <a href="https://www.youtube.com/@FAMIRA-tech"
-                       target="_blank" rel="noopener noreferrer"
+                       target="_blank"
+                       rel="noopener noreferrer"
                        aria-label="YouTube Famira Kebaya"
                        class="sosmed-box">
                         <span class="sosmed-inner-badge">
@@ -702,13 +705,15 @@ body {
 
                 <div class="map-info-actions">
                     <a href="https://www.google.com/maps/search/?api=1&query=Jl.+Basuki+Rahmat+No.+3,+Karanganyar,+Batang,+Jawa+Tengah"
-                       target="_blank" rel="noopener noreferrer"
+                       target="_blank"
+                       rel="noopener noreferrer"
                        class="btn-open-maps">
                         Open in Maps
                     </a>
 
                     <a href="https://www.google.com/maps/dir/?api=1&destination=Jl.+Basuki+Rahmat+No.+3,+Karanganyar,+Batang,+Jawa+Tengah"
-                       target="_blank" rel="noopener noreferrer"
+                       target="_blank"
+                       rel="noopener noreferrer"
                        title="Petunjuk Arah"
                        aria-label="Petunjuk Arah"
                        class="btn-directions-icon">
@@ -718,7 +723,8 @@ body {
             </div>
 
             <a href="https://www.google.com/maps/search/?api=1&query=Jl.+Basuki+Rahmat+No.+3,+Karanganyar,+Batang,+Jawa+Tengah"
-               target="_blank" rel="noopener noreferrer"
+               target="_blank"
+               rel="noopener noreferrer"
                class="btn-buka-gmaps">
                 Buka Google Maps
             </a>
@@ -726,10 +732,26 @@ body {
         </section>
 
     </main>
-
 </div>
 
+<!-- FOOTER BELUM LOGIN -->
 <?php require __DIR__ . '/includes/footer.php'; ?>
+
+<!-- MENYAMAKAN FONT LOGO DAN TAGLINE FOOTER -->
+<style>
+    .footer .logo {
+        font-family: "Cardo", serif !important;
+        font-style: italic;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-shadow: 0 3px 4px #ffc6c6;
+    }
+
+    .footer .footer__tag {
+        font-family: "Cardo", serif !important;
+        font-style: italic;
+    }
+</style>
 
 </body>
 </html>

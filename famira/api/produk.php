@@ -3,17 +3,22 @@ declare(strict_types=1);
 // GET /api/produk.php  -> katalog (produk + warna + stok per ukuran). Publik, tidak perlu login.
 require __DIR__ . '/bootstrap.php';
 require_method('GET');
+require_once __DIR__ . '/../../stok.php';
 require_once __DIR__ . '/../../admin/foto_varian.php';
 pastikan_kolom_foto_varian(db());
 
 $rows = db()->query(
     "SELECT p.id_produk, p.nama_produk, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS gambar, p.deskripsi,
+<<<<<<< HEAD
             v.id_varian, v.warna, v.ukuran,
             GREATEST(0, CAST(v.stok_total AS SIGNED) - COALESCE((
                 SELECT SUM(d.jumlah) FROM detail_pemesanan d
                 JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
                 WHERE d.id_varian = v.id_varian AND d.status_kebaya <> 'Selesai' AND o.status_pemesanan <> 'Gagal'
                   AND o.deleted_at IS NULL), 0)) AS stok_tersedia
+=======
+            v.id_varian, v.warna, v.ukuran, " . sql_stok_sisa() . " AS stok_tersedia
+>>>>>>> f3f1a01b8d19513062902d6aabf9dc8d66fe0ca3
      FROM produk p
      JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
      WHERE p.deleted_at IS NULL

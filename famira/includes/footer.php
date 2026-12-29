@@ -1,5 +1,5 @@
+
 <style>
-/* FOOTER: disamakan dengan include_login/footer.php */
 .footer {
     background: var(--primary, #914d70);
     color: #fff;
@@ -119,17 +119,7 @@
     color: #f2dce5;
 }
 
-@keyframes riseIn {
-    from {
-        opacity: 0;
-        transform: translateY(18px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
+/* RESPONSIVE */
 @media (max-width: 1100px) {
     .footer__inner {
         grid-template-columns: 1fr 1fr;
@@ -189,6 +179,7 @@
 </style>
 
 <footer class="footer">
+
     <div class="footer__inner">
 
         <!-- LOGO DAN SOSIAL MEDIA -->
@@ -206,12 +197,12 @@
                    target="_blank"
                    rel="noopener noreferrer"
                    aria-label="Instagram">
+
                     <svg viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="18" height="18" rx="5"/>
                         <circle cx="12" cy="12" r="4"/>
-                        <circle cx="17.5" cy="6.5" r=".8"
-                                fill="currentColor"/>
+                        <circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/>
                     </svg>
                 </a>
 
@@ -219,6 +210,7 @@
                    target="_blank"
                    rel="noopener noreferrer"
                    aria-label="TikTok">
+
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M14 3v11a3.5 3.5 0 1 1-3.5-3.5v-2.2A5.7 5.7 0 1 0 16.2 14V8.6a6.5 6.5 0 0 0 4 1.3V7.6A4.3 4.3 0 0 1 16.2 3z"/>
                     </svg>
@@ -228,6 +220,7 @@
                    target="_blank"
                    rel="noopener noreferrer"
                    aria-label="WhatsApp">
+
                     <svg viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2">
                         <path d="M4 20l1.2-4A8 8 0 1 1 8 18.8z"/>
@@ -239,9 +232,10 @@
             </div>
         </div>
 
-        <!-- NAVIGASI: TETAP VERSI NON-LOGIN -->
+        <!-- NAVIGASI BELUM LOGIN -->
         <div>
             <h3>Navigasi</h3>
+
             <ul>
                 <li><a href="beranda.php">Beranda</a></li>
                 <li><a href="koleksi.php">Koleksi</a></li>
@@ -250,9 +244,10 @@
             </ul>
         </div>
 
-        <!-- LAYANAN KAMI: TETAP VERSI NON-LOGIN -->
+        <!-- LAYANAN KAMI -->
         <div>
             <h3>Layanan Kami</h3>
+
             <ul>
                 <li><a href="koleksi.php">Koleksi terawat</a></li>
                 <li><a href="ukuran.php">Ukuran lengkap</a></li>
@@ -266,6 +261,7 @@
             <h3>Hubungi Kami</h3>
 
             <ul>
+
                 <li>
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M6.6 3.5 9.3 3l1.6 4-1.8 1.3a11 11 0 0 0 5.6 5.6L16 12l4 1.6-.5 2.7A2.5 2.5 0 0 1 17 18.5 14.5 14.5 0 0 1 5.5 7 2.5 2.5 0 0 1 6.6 3.5z"/>
@@ -301,12 +297,15 @@
                         Jl. Basuki Rahmat No. 2
                     </a>
                 </li>
+
             </ul>
         </div>
 
     </div>
 
+    <!-- COPYRIGHT -->
     <div class="footer-bottom">
         © 2026 Famira Kebaya. Semua hak dilindungi.
     </div>
+
 </footer>
