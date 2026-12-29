@@ -35,6 +35,7 @@ if ($idPelanggan > 0) {
             p.total_dp,
             p.status_pemesanan,
             p.deleted_at,
+            UNIX_TIMESTAMP(p.waktu_pesan) + 86400 - UNIX_TIMESTAMP() AS sisa_detik,
 
             d.id_detail,
             d.id_varian,
@@ -146,7 +147,10 @@ if ($idPelanggan > 0) {
                                 : ($status === 'dp' ? $row['total_dp'] : 0)
                         ),
 
-                        'expiry' => ''
+                        /* Sisa detik untuk membayar (0 = tidak ada hitung mundur) */
+                        'sisa' => ($statusDatabase === 'Belum Bayar' && empty($row['deleted_at']))
+                            ? max(0, (int)$row['sisa_detik'])
+                            : 0
                     ];
                 }
 
@@ -256,7 +260,7 @@ if (empty($_SESSION['csrf_testi'])) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Carattere&family=Kapakana&family=Poppins:wght@300;400;500;600&display=swap"
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Carattere&family=Kapakana&family=Poppins:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet">
 
 <link rel="stylesheet"
@@ -432,6 +436,7 @@ a {
 
 .riwayat-page .booking-badges {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
 }
@@ -467,6 +472,28 @@ a {
 .riwayat-page .badge-gagal {
     background: #f8e1e1;
     color: #c45c5c;
+}
+
+.riwayat-page .countdown {
+    min-width: 122px;
+    padding: 7px 14px;
+    text-align: center;
+    background: #f8d7d9;
+    color: #b56b6f;
+    border-radius: 8px;
+}
+
+.riwayat-page .countdown span {
+    display: block;
+    font-size: 11px;
+}
+
+.riwayat-page .countdown strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
 .riwayat-page .booking-content {
@@ -1110,6 +1137,13 @@ a {
 
                                 <?php endif; ?>
 
+                                <?php if ($p['sisa'] > 0): ?>
+                                    <div class="countdown" data-sisa="<?= (int)$p['sisa'] ?>">
+                                        <span>sisa waktu</span>
+                                        <strong><?= sprintf('%02d : %02d : %02d', intdiv($p['sisa'], 3600), intdiv($p['sisa'] % 3600, 60), $p['sisa'] % 60) ?></strong>
+                                    </div>
+                                <?php endif; ?>
+
                             </div>
                         </div>
 
@@ -1351,6 +1385,31 @@ filterButtons.forEach(button => {
         }
     });
 });
+</script>
+
+<script>
+/* HITUNG MUNDUR PEMBAYARAN */
+document.querySelectorAll('.countdown').forEach(function (box) {
+    const selesai = Date.now() + Number(box.dataset.sisa) * 1000;
+    const teks = box.querySelector('strong');
+    const dua = n => String(n).padStart(2, '0');
+
+    function jalan() {
+        const sisa = Math.max(0, Math.round((selesai - Date.now()) / 1000));
+        teks.textContent = dua(Math.floor(sisa / 3600)) + ' : '
+            + dua(Math.floor(sisa % 3600 / 60)) + ' : ' + dua(sisa % 60);
+
+        if (sisa === 0) {
+            clearInterval(timer);
+            location.reload(); // server mengubah status jadi Gagal
+        }
+    }
+
+    const timer = setInterval(jalan, 1000);
+});
+
+/* Kalau halaman dibuka lagi lewat tombol Back, ambil waktu terbaru */
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 </script>
 
 <?php include __DIR__ . '/../include_login/footer.php'; ?>

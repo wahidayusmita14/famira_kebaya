@@ -79,3 +79,15 @@ $kolom = $conn->query("SHOW COLUMNS FROM nota LIKE 'jenis_nota'")->fetch_assoc()
 if (!str_contains($kolom['Type'], "'Lunas'")) {
     $conn->query("ALTER TABLE nota MODIFY jenis_nota ENUM('DP 50%','Pelunasan','Lunas') NOT NULL");
 }
+
+// ---------- Batas bayar 24 jam: lewat waktu tanpa pembayaran = pesanan batal (Gagal) ----------
+// waktu_pesan diisi otomatis oleh MySQL saat pesanan baru disimpan
+if ($conn->query("SHOW COLUMNS FROM pemesanan LIKE 'waktu_pesan'")->num_rows === 0) {
+    $conn->query("ALTER TABLE pemesanan ADD COLUMN waktu_pesan TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP");
+}
+$conn->query("UPDATE pemesanan p SET p.status_pemesanan = 'Gagal'
+    WHERE p.status_pemesanan = 'Belum Bayar'
+      AND p.waktu_pesan <= NOW() - INTERVAL 24 HOUR
+      AND NOT EXISTS (SELECT 1 FROM pembayaran b
+                      WHERE b.id_pemesanan = p.id_pemesanan
+                        AND b.status_pembayaran <> 'Belum Bayar')");
