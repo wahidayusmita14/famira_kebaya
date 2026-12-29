@@ -7,6 +7,11 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 $halaman = basename($_SERVER['PHP_SELF'] ?? '');
 ?>
 
+<!-- GOOGLE FONTS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <!-- Bootstrap 5 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -45,9 +50,17 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     align-items: center;
 }
 
-.famira-topbar-left { gap: 9px; }
-.famira-topbar-right { gap: 20px; }
-.famira-social { gap: 12px; }
+.famira-topbar-left {
+    gap: 9px;
+}
+
+.famira-topbar-right {
+    gap: 20px;
+}
+
+.famira-social {
+    gap: 12px;
+}
 
 .famira-topbar a {
     color: #fff;
@@ -92,10 +105,10 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     padding-right: 47px;
 }
 
-/* LOGO */
+/* LOGO - FONT DISESUAIKAN DENGAN SCREENSHOT */
 .famira-logo {
     color: #a52e3e;
-    font-family: var(--font-serif), serif;
+    font-family: 'Cardo', serif !important;
     font-style: italic;
     font-weight: 700;
     font-size: 34px;
@@ -118,12 +131,15 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     padding: 4px 40px 4px 38px;
     border: 1px solid #d99a9a;
     border-radius: 30px;
+    font-family: 'Poppins', sans-serif;
 }
 
 .famira-menu .nav-link {
+    font-family: 'Poppins', sans-serif !important;
     text-decoration: none;
     color: #4F3B14;
     font-size: 20px;
+    font-weight: 400;
     padding: 3px 22px;
     border-radius: 30px;
     white-space: nowrap;
@@ -150,8 +166,24 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
     flex-shrink: 0;
 }
 
-.famira-header .famira-profile,a.famira-profile{width:auto!important;display:inline-flex!important;align-items:center;gap:8px;text-decoration:none}
-.famira-nama{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px Poppins,sans-serif;color:#7a3553}
+.famira-header .famira-profile,
+.famira-header a.famira-profile {
+    width: auto !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.famira-nama {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 500 15px 'Poppins', sans-serif;
+    color: #7a3553;
+}
+
 .famira-profile svg {
     width: 25px;
     height: 25px;
@@ -288,24 +320,29 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
         <nav class="navbar navbar-expand-lg p-0">
             <div class="container-fluid">
 
-                <a href="beranda.php"
-                   class="famira-logo">
+                <a href="beranda.php" class="famira-logo">
                     FAMIRA~KEBAYA
                 </a>
 
                 <div class="d-flex align-items-center gap-3 order-lg-3">
 
                     <!-- IKON PROFIL -->
-                    <?php if (pelangganSudahLogin()): ?><a href="profil_pelanggan.php"
-                       class="famira-profile"
-                       title="<?= htmlspecialchars($namaPelanggan, ENT_QUOTES, 'UTF-8') ?>"
-                       aria-label="Profil pelanggan">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <circle cx="12" cy="7" r="4"/>
-                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>
-                        </svg>
-                        <span class="famira-nama"><?= htmlspecialchars($namaPelanggan, ENT_QUOTES, 'UTF-8') ?></span>
-                    </a><?php else: ?><a href="login.php" style="background:#8f4f6f;color:#fff;border-radius:999px;padding:9px 26px;text-decoration:none;font:600 15px Poppins,sans-serif">Login</a><?php endif; ?>
+                    <?php if (pelangganSudahLogin()): ?>
+                        <a href="profil_pelanggan.php"
+                           class="famira-profile"
+                           title="<?= htmlspecialchars($namaPelanggan, ENT_QUOTES, 'UTF-8') ?>"
+                           aria-label="Profil pelanggan">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="7" r="4"/>
+                                <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>
+                            </svg>
+                            <span class="famira-nama"><?= htmlspecialchars($namaPelanggan, ENT_QUOTES, 'UTF-8') ?></span>
+                        </a>
+                    <?php else: ?>
+                        <a href="login.php" style="background:#8f4f6f;color:#fff;border-radius:999px;padding:9px 26px;text-decoration:none;font:600 15px Poppins,sans-serif">
+                            Login
+                        </a>
+                    <?php endif; ?>
 
                     <button class="navbar-toggler famira-toggler"
                             type="button"
@@ -338,12 +375,14 @@ $halaman = basename($_SERVER['PHP_SELF'] ?? '');
                             </a>
                         </li>
 
-                        <?php if (pelangganSudahLogin()): ?><li class="nav-item">
-                            <a href="riwayat.php"
-                               class="nav-link <?= $halaman === 'riwayat.php' ? 'active' : '' ?>">
-                                Riwayat
-                            </a>
-                        </li><?php endif; ?>
+                        <?php if (pelangganSudahLogin()): ?>
+                            <li class="nav-item">
+                                <a href="riwayat.php"
+                                   class="nav-link <?= $halaman === 'riwayat.php' ? 'active' : '' ?>">
+                                    Riwayat
+                                </a>
+                            </li>
+                        <?php endif; ?>
 
                         <li class="nav-item">
                             <a href="<?= pelangganSudahLogin() ? 'cara_sewa.php' : 'ukuran.php' ?>"
