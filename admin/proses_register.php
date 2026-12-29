@@ -47,12 +47,15 @@ try {
         balas(409, false, "Username sudah dipakai.");
     }
 
-    // role selalu "admin", tidak diambil dari form
+    // Disimpan sebagai "admin" dulu (role tidak diambil dari form)
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $hp   = $no_hp === "" ? null : $no_hp;
     $stmt = $conn->prepare("INSERT INTO admin (username, password, no_hp, role) VALUES (?, ?, ?, 'admin')");
     $stmt->bind_param("sss", $username, $hash, $hp);
     $stmt->execute();
+
+    // Kalau ini pendaftar pertama, otomatis menjadi super admin
+    pastikan_satu_super_admin($conn);
 } catch (mysqli_sql_exception $e) {
     if ($e->getCode() === 1062) {
         balas(409, false, "Username sudah dipakai.");

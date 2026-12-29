@@ -26,6 +26,8 @@ try {
     require_once __DIR__ . "/soft_delete.php";
     pastikan_kolom_soft_delete($conn);
 
+    pastikan_satu_super_admin($conn);   // untuk akun yang sudah terdaftar sebelumnya
+
     $stmt = $conn->prepare("SELECT id_admin, username, password FROM admin WHERE username = ? AND deleted_at IS NULL LIMIT 1");
     $stmt->bind_param("s", $username);
     $stmt->execute();
