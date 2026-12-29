@@ -41,3 +41,8 @@ function pastikan_satu_super_admin($conn) {
     $id = (int) $pemilik["id_admin"];
     $conn->query("UPDATE admin SET role = IF(id_admin = $id, 'super_admin', 'admin')");
 }
+
+// Daftar akun lewat halaman publik hanya boleh saat tabel admin masih kosong (pemasangan pertama)
+function belum_ada_admin($conn) {
+    return (int) $conn->query("SELECT COUNT(*) AS n FROM admin")->fetch_assoc()["n"] === 0;
+}

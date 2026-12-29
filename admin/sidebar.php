@@ -23,6 +23,7 @@ $induk = [
     "detail_transaksi.php" => "kelola_transaksi.php", "edit_transaksi.php" => "kelola_transaksi.php",
     "detail_kebaya.php" => "kelola_kebaya.php", "edit_kebaya.php" => "kelola_kebaya.php", "tambah_kebaya.php" => "kelola_kebaya.php",
     "detail_laporan.php" => "cetak_laporan.php",
+    "tambah_admin.php" => "kelola_user.php",
 ];
 $halaman = $induk[$halaman] ?? $halaman;
 ?>

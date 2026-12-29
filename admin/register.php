@@ -1,3 +1,9 @@
+<?php
+require_once __DIR__ . "/../config.php";
+require_once __DIR__ . "/soft_delete.php";
+// Sudah ada akun: pendaftaran hanya bisa lewat super admin (Kelola User)
+if (!belum_ada_admin($conn)) { header("Location: login.php"); exit; }
+?>
 <!DOCTYPE html>
 <html lang="id" class="pg-auth pg-register">
 <head>
