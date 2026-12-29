@@ -35,6 +35,7 @@ if ($idPelanggan > 0) {
             p.total_harga,
             p.total_dp,
             p.status_pemesanan,
+            p.deleted_at,
 
             d.id_detail,
             d.id_varian,
@@ -133,6 +134,8 @@ if ($idPelanggan > 0) {
                         'pengembalian' => $tanggalKembali,
 
                         'status' => $status,
+
+                        'bisa_edit' => $row['status_pemesanan'] === 'Belum Bayar' && empty($row['deleted_at']),
 
                         'varian' => [],
 
@@ -846,6 +849,12 @@ body {
                                 <a href="detail_pesanan.php?id=<?= urlencode((string)$p['id_db']); ?>">
                                     Lihat Detail
                                 </a>
+
+                                <?php if ($p['bisa_edit']): ?>
+                                    <a href="pemesanan.php?edit=<?= (int)$p['id_db'] ?>">
+                                        <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
+                                    </a>
+                                <?php endif; ?>
 
                                 <?php if (isset($jenisNota[$p['id_db']]) && $p['status'] !== 'gagal'): ?>
 
