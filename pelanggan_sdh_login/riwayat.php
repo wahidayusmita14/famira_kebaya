@@ -133,12 +133,9 @@ if ($idPelanggan > 0) {
                         'tanggal' => $tanggalMulai . ' - ' . $tanggalKembali,
                         'pengembalian' => $tanggalKembali,
                         'status' => $status,
-<<<<<<< HEAD
-=======
 
                         'bisa_edit' => $row['status_pemesanan'] === 'Belum Bayar' && empty($row['deleted_at']),
 
->>>>>>> cfbcf15a958b162038b4e397db7132a5aba47010
                         'varian' => [],
                         'gambar' => '',
                         'total' => (float)$row['total_harga'],
