@@ -593,7 +593,7 @@ body {
 
                         <div>
                             <p class="contact-label">Email Resmi</p>
-                            <p class="contact-value">famiraa213@gmail.com</p>
+                            <p class="contact-value">famiraaa334@gmail.com</p>
                         </div>
                     </a>
 
