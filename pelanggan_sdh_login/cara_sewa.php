@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . '/guard.php';
 require_once __DIR__ . '/../config.php';
@@ -610,6 +611,24 @@ require_once __DIR__ . '/../config.php';
 </div>
 
 <?php include __DIR__ . '/../include_login/footer.php'; ?>
+
+<!-- FONT FOOTER: DISESUAIKAN DENGAN HALAMAN UKURAN -->
+<style>
+.footer .logo {
+    font-family: 'Cardo', serif !important;
+    font-style: italic !important;
+    font-weight: 700 !important;
+    letter-spacing: .5px;
+    text-shadow: 0 4px 4px #FFB9B9;
+    white-space: nowrap;
+}
+
+.footer__tag {
+    font-family: 'Cardo', serif !important;
+    font-style: italic !important;
+    font-weight: 400;
+}
+</style>
 
 </body>
 </html>

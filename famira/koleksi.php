@@ -719,21 +719,6 @@ body.modal-open{overflow: hidden;}
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar__promo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8c-3-5-7-2-4 0M12 8c3-5 7-2 4 0"/></svg>
-    <span>Free Konsultasi dan styling untuk semua penyewaan</span>
-  </div>
-  <div class="topbar__right">
-    <a href="#">Bantuan</a>
-    <div class="topbar__social">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 4v10a3 3 0 1 1-3-3v-2a5 5 0 1 0 5 5V9a6 6 0 0 0 4 1.5v-2A4 4 0 0 1 16 4z"/></svg>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/></svg>
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 8.5v7l6-3.5z"/></svg>
-    </div>
-  </div>
-</div>
-
 <?php $activePage = 'koleksi'; require __DIR__ . '/includes/navbar.php'; ?>
 
 <section class="hero">

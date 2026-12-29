@@ -511,23 +511,24 @@ require_once __DIR__ . '/../config.php';
                 align-items: flex-start;
             }
         }
+
         html,
-body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100%;
-}
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100%;
+        }
 
-.famira-navbar {
-    width: 100%;
-    margin: 0 !important;
-    padding: 0 !important;
-}
+        .famira-navbar {
+            width: 100%;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
 
-.cara-sewa-page {
-    width: 100%;
-    margin: 0;
-}
+        .kontak-page {
+            width: 100%;
+            margin: 0;
+        }
     </style>
 </head>
 
@@ -729,6 +730,22 @@ body {
 </div>
 
 <?php include __DIR__ . '/../include_login/footer.php'; ?>
+
+<style>
+/* MENYAMAKAN FONT LOGO DAN TAGLINE FOOTER */
+.footer .logo {
+    font-family: "Cardo", serif !important;
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-shadow: 0 3px 4px #ffc6c6;
+}
+
+.footer .footer__tag {
+    font-family: "Cardo", serif !important;
+    font-style: italic;
+}
+</style>
 
 </body>
 </html>
