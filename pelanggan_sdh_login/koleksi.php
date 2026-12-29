@@ -6,7 +6,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 // Produk, nama, harga, warna, dan foto berasal dari desain katalog awal.
 // Database hanya dibaca untuk mengambil stok warna/ukuran yang dikelola admin.
 $stokKoleksi = [];
-$sqlStok = "SELECT p.nama_produk, v.id_varian, v.warna, v.ukuran, v.stok_tersedia
+$sqlStok = "SELECT p.nama_produk, v.id_varian, v.warna, v.ukuran, " . SQL_STOK_PELANGGAN . " AS stok_tersedia
             FROM produk p
             LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
             ORDER BY p.id_produk, v.id_varian";
@@ -1470,6 +1470,11 @@ if ($resultStok) {
 .catalog .btn-choose:hover::after{left:130%}
 .catalog .btn-choose:active{transform:translateY(1px) scale(.985)}
 @media(prefers-reduced-motion:reduce){.catalog .card{animation:none}}
+.card__media.is-habis .card__img,.card__media.is-habis:hover .card__img{filter:blur(5px) grayscale(.35);transform:scale(1.06)}
+.kebaya-modal__image.is-habis{filter:blur(5px) grayscale(.35)}
+#modalStock.is-habis{background:#fbdada;color:#a22d3d}
+.kebaya-modal__actions button:disabled{opacity:.45;cursor:not-allowed!important}
+#kebayaModal .kebaya-modal__size:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
 </style>
 </head>
   <body>
@@ -1738,8 +1743,15 @@ if ($resultStok) {
         const rowColor = el("div", "row row--colors");
         rowColor.append(
           el("span", "", `warna : ${p.colors[p.base].label || p.colors[p.base].name}`),
-          el("span", "", `${stockFor(p, p.colors[p.base].name)} stok`),
+          el("span"),
         );
+
+        const tampilSisa = (c) => {
+          const n = stockFor(p, c.name);
+          rowColor.lastChild.textContent = n > 0 ? `${n} stok` : "habis";
+          media.classList.toggle("is-habis", n <= 0);
+        };
+        tampilSisa(p.colors[p.base]);
 
         const swatches = el("div", "swatches");
         swatches.setAttribute("role", "radiogroup");
@@ -1760,7 +1772,7 @@ if ($resultStok) {
                 s.setAttribute("aria-checked", String(k === i)),
               );
             img.alt = `${p.name} warna ${c.name}`;
-            rowColor.lastChild.textContent = `${stockFor(p, c.name)} stok`;
+            tampilSisa(c);
             title.textContent = `${p.name} - ${c.label || c.name}`;
             rowColor.firstChild.textContent = `warna : ${c.label || c.name}`;
             renderSizes(c);
@@ -1837,7 +1849,12 @@ if ($resultStok) {
         photo.src = color.img;
         photo.alt = `${product.name} warna ${label}`;
         const showStock = (n) => {
-          document.getElementById("modalStock").textContent = n > 0 ? `● Tersedia ${n} pcs` : "● Stok habis";
+          const badge = document.getElementById("modalStock");
+          badge.textContent = n > 0 ? `● Tersedia ${n} pcs` : "● Habis";
+          badge.classList.toggle("is-habis", n <= 0);
+          photo.classList.toggle("is-habis", n <= 0);
+          document.getElementById("modalCart").disabled = n <= 0;
+          document.getElementById("modalConfirm").disabled = n <= 0;
         };
         showStock(color.sizes.reduce((s, i) => s + i.stock, 0));
         const colors = document.getElementById("modalColors");

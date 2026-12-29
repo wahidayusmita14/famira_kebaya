@@ -6,7 +6,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 // Produk, nama, harga, warna, dan foto berasal dari desain katalog awal.
 // Database dibaca untuk mengambil stok varian; varian yang belum terdaftar memakai stok sementara 2 pcs.
 $stokKoleksi = [];
-$sqlStok = "SELECT p.nama_produk, v.id_varian, v.warna, v.ukuran, v.stok_tersedia
+$sqlStok = "SELECT p.nama_produk, v.id_varian, v.warna, v.ukuran, " . SQL_STOK_PELANGGAN . " AS stok_tersedia
             FROM produk p
             LEFT JOIN varian_produk v ON v.id_produk = p.id_produk
             ORDER BY p.id_produk, v.id_varian";

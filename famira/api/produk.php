@@ -8,7 +8,12 @@ pastikan_kolom_foto_varian(db());
 
 $rows = db()->query(
     "SELECT p.id_produk, p.nama_produk, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS gambar, p.deskripsi,
-            v.id_varian, v.warna, v.ukuran, v.stok_tersedia
+            v.id_varian, v.warna, v.ukuran,
+            GREATEST(0, CAST(v.stok_total AS SIGNED) - COALESCE((
+                SELECT SUM(d.jumlah) FROM detail_pemesanan d
+                JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
+                WHERE d.id_varian = v.id_varian AND d.status_kebaya <> 'Selesai' AND o.status_pemesanan <> 'Gagal'
+                  AND o.deleted_at IS NULL), 0)) AS stok_tersedia
      FROM produk p
      JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
      WHERE p.deleted_at IS NULL

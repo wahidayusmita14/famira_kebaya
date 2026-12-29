@@ -1,20 +1,5 @@
 <?php
 date_default_timezone_set('Asia/Jakarta');
-
-// ---------- Aturan sewa (ubah angkanya di sini saja untuk sisi server) ----------
-const HARI_SEWA = 3;               // lama sewa standar, sekaligus minimal
-const BIAYA_TAMBAHAN_HARI = 5000;  // biaya tiap hari di atas 3 hari, per transaksi
-
-// Lama sewa dalam hari. Tanggal mulai dan tanggal kembali ikut dihitung (4 s/d 6 = 3 hari)
-function lama_sewa($mulai, $kembali): int {
-    $a = new DateTime(substr((string)$mulai, 0, 10));
-    $b = new DateTime(substr((string)$kembali, 0, 10));
-    return (int)$a->diff($b)->format('%r%a') + 1;
-}
-
-function biaya_tambahan($mulai, $kembali): int {
-    return max(0, lama_sewa($mulai, $kembali) - HARI_SEWA) * BIAYA_TAMBAHAN_HARI;
-}
 require_once __DIR__ . '/famira/api/config.php';
 require_once __DIR__ . '/pelanggan_sdh_login/session_shared/session_shared.php';
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
@@ -24,10 +9,18 @@ pastikan_kolom_soft_delete($conn);
 require_once __DIR__ . '/admin/foto_varian.php';
 pastikan_kolom_foto_varian($conn);
 
+// Stok tersedia = stok total dikurangi kebaya yang sedang dipesan/disewa (sama dengan hitungan halaman admin).
+// Pesanan yang Gagal, dihapus admin, atau kebayanya sudah Selesai (dikembalikan) tidak mengurangi stok.
+const SQL_STOK_PELANGGAN = "GREATEST(0, CAST(v.stok_total AS SIGNED) - COALESCE((
+    SELECT SUM(d.jumlah) FROM detail_pemesanan d
+    JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
+    WHERE d.id_varian = v.id_varian AND d.status_kebaya <> 'Selesai' AND o.status_pemesanan <> 'Gagal'
+      AND o.deleted_at IS NULL), 0))";
+
 // Katalog dari data yang diisi admin. $base = awalan path menuju folder utama.
 function katalog_produk(mysqli $conn, string $base = '../'): array {
     $hex = ['hitam'=>'#000000','putih'=>'#FFFFFF','maroon'=>'#932E2E','merah marun'=>'#932E2E','navy'=>'#38469B','pink'=>'#FFA3A3','hijau muda'=>'#9BE275','hijau tua'=>'#306C37','kuning'=>'#FAF07C','cokelat'=>'#7E5A18'];
-    $q = $conn->query("SELECT p.id_produk, p.nama_produk, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS gambar, p.deskripsi, v.id_varian, v.warna, v.ukuran, v.stok_tersedia
+    $q = $conn->query("SELECT p.id_produk, p.nama_produk, p.harga_sewa, COALESCE(v.gambar, p.gambar) AS gambar, p.deskripsi, v.id_varian, v.warna, v.ukuran, " . SQL_STOK_PELANGGAN . " AS stok_tersedia
         FROM produk p JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
         WHERE p.deleted_at IS NULL ORDER BY p.id_produk, v.id_varian");
     $out = [];
