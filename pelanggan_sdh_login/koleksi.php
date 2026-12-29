@@ -1453,6 +1453,24 @@ if ($resultStok) {
 #kebayaModal .kebaya-modal__quantity>span:last-child{display:flex;flex-direction:column;align-items:center;gap:5px;margin-left:auto;text-align:center}
 #kebayaModal .kebaya-modal__quantity>span:last-child b{display:grid;place-items:center;min-width:36px;height:36px;padding:0 6px;border-radius:9px;background:#ee6687;color:#fff;font-size:15px;font-weight:700;line-height:1;box-shadow:0 3px 7px rgba(238,102,135,.3)}
 </style>
+<style>
+/* Kartu koleksi disamakan dengan halaman sebelum login.
+   Header memuat Bootstrap (juga punya .card dan .row), jadi aturannya dibatasi ke .catalog agar menang. */
+.catalog{font-family:var(--font-main);line-height:normal;color:#4F3B14}
+.catalog .card{display:block;position:static;height:auto;background:#fff;color:inherit;border:1px solid var(--blush);border-radius:20px;animation:cardRise .65s backwards;animation-delay:calc(var(--card-index,0) * 70ms)}
+@keyframes cardRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.catalog .card__name{margin:0;line-height:1.2}
+.catalog .card__price{margin:10px 0 0}
+.catalog .row{flex-wrap:nowrap;margin-left:0;margin-right:0}
+.catalog .row>*{width:auto;max-width:none;flex-shrink:1;margin-top:0;padding:0}
+.catalog .row--colors{margin-top:22px}
+.catalog .swatch[aria-checked="true"]{filter:brightness(.75);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.catalog .btn-choose{position:relative;overflow:hidden;isolation:isolate}
+.catalog .btn-choose::after{content:"";position:absolute;inset:-40% auto -40% -70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);transition:left .65s ease;z-index:-1;pointer-events:none}
+.catalog .btn-choose:hover::after{left:130%}
+.catalog .btn-choose:active{transform:translateY(1px) scale(.985)}
+@media(prefers-reduced-motion:reduce){.catalog .card{animation:none}}
+</style>
 </head>
   <body>
     <?php include __DIR__ . '/../include_login/header.php'; ?>
@@ -1697,10 +1715,11 @@ if ($resultStok) {
         next.src = src;
       }
 
-      function renderCard(p) {
+      function renderCard(p, index) {
         state[p.id] = { color: p.base, size: null };
 
         const card = el("article", "card");
+        card.style.setProperty("--card-index", index);
         const media = el("div", "card__media");
         const img = el("img", "card__img");
         img.src = p.colors[p.base].img;
@@ -1713,7 +1732,7 @@ if ($resultStok) {
         body.append(title);
 
         const price = el("p", "card__price");
-        price.innerHTML = `<b></b> <span>/</span> ${p.days} hari`;
+        price.innerHTML = `<b></b> / ${p.days} hari`;
         price.querySelector("b").textContent = rupiah(p.price);
 
         const rowColor = el("div", "row row--colors");
@@ -1758,6 +1777,8 @@ if ($resultStok) {
             const b = el("button", "size", s);
             b.type = "button";
             b.dataset.size = s;
+            b.disabled = color.sizes.filter(v => v.size === s).every(v => v.stock < 1);
+            b.style.opacity = b.disabled ? ".35" : "";
             b.setAttribute("aria-pressed", "false");
             b.addEventListener("click", () => {
               state[p.id].size = state[p.id].size === s ? null : s;
