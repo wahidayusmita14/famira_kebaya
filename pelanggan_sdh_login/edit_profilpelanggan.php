@@ -249,6 +249,25 @@ $activePage = 'profil';
     min-height: 75px;
     resize: vertical;
 }
+.edit-pw { position: relative; }
+.edit-field .edit-pw input { padding-right: 46px; }
+.edit-pw input::-ms-reveal { display: none; }
+.edit-eye {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #913b52;
+    font-size: 14px;
+    cursor: pointer;
+}
+.edit-eye:hover { background: #fde7eb; }
+.edit-eye:focus-visible { outline: 2px solid #98465f; }
 .edit-help {
     font-size: 10px;
     color: #98717d;
@@ -371,12 +390,20 @@ $activePage = 'profil';
 
                 <div class="edit-field">
                     <label><i class="fa-solid fa-lock" aria-hidden="true"></i>Password baru</label>
-                    <input
-                        type="password"
-                        name="password_baru"
-                        minlength="8"
-                        placeholder="Kosongkan jika tidak ingin mengganti password"
-                    >
+                    <div class="edit-pw">
+                        <input
+                            type="password"
+                            name="password_baru"
+                            id="passwordBaru"
+                            minlength="8"
+                            autocomplete="new-password"
+                            placeholder="Kosongkan jika tidak ingin mengganti password"
+                        >
+                        <button type="button" class="edit-eye" id="lihatPassword"
+                                aria-label="Tampilkan password" title="Tampilkan password">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <div class="edit-help">
                         Isi hanya jika ingin mengganti password.
                         Minimal 8 karakter.
@@ -396,5 +423,16 @@ $activePage = 'profil';
 
     </div>
 </main>
+
+<script>
+document.getElementById('lihatPassword').addEventListener('click', function () {
+    const input = document.getElementById('passwordBaru');
+    const tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    this.querySelector('i').className = 'fa-solid ' + (tampil ? 'fa-eye-slash' : 'fa-eye');
+    this.title = tampil ? 'Sembunyikan password' : 'Tampilkan password';
+    this.setAttribute('aria-label', this.title);
+});
+</script>
 
 <?php include __DIR__ . '/../include_login/footer.php'; ?>
