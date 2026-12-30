@@ -119,6 +119,33 @@ if (!$t) {
     exit;
 }
 
+function hasil_verifikasi_edit($conn, $id_pemesanan, $bayar, $total) {
+    if (!$bayar || (int)$bayar["jumlah_bayar"] <= 0) {
+        return null;
+    }
+
+    $id_bayar = (int)$bayar["id_pembayaran"];
+    $sebelumnya = ambil_satu($conn, "SELECT COALESCE(SUM(jumlah_bayar), 0) AS total
+        FROM pembayaran
+        WHERE id_pemesanan = " . (int)$id_pemesanan . "
+        AND id_pembayaran <> $id_bayar
+        AND status_pembayaran IN ('DP 50%', 'Lunas')");
+    $dibayar = (int)$sebelumnya["total"] + (int)$bayar["jumlah_bayar"];
+    $total = max(0, (int)$total);
+
+    if ($dibayar >= $total) {
+        return ["status" => "Lunas", "dp" => $total];
+    }
+
+    return ["status" => "DP 50%", "dp" => min($dibayar, $total)];
+}
+
+$bayar = ambil_satu($conn, "SELECT id_pembayaran, metode, jenis_pembayaran, jumlah_bayar
+    FROM pembayaran WHERE id_pemesanan = $id ORDER BY id_pembayaran DESC LIMIT 1");
+$hasil_verifikasi = $t["status_pemesanan"] === STATUS_MENUNGGU
+    ? hasil_verifikasi_edit($conn, $id, $bayar, $t["total_harga"])
+    : null;
+
 // ======================================================
 // PROSES SIMPAN (jalan saat tombol "Simpan Perubahan" ditekan)
 // ======================================================
@@ -130,7 +157,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $alamat  = trim($_POST["alamat"] ?? "");
         $mulai   = $_POST["tgl_mulai"] ?? "";
         $kembali = $_POST["tgl_kembali"] ?? "";
-        $status  = $_POST["status"] ?? "";
+        $status  = $t["status_pemesanan"];
         $dp      = (int)($_POST["dp"] ?? 0);
 
         // Cek isian
@@ -234,6 +261,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             mysqli_query($conn, "UPDATE pemesanan SET total_dp = " . (int)ceil($total_baru / 2) . " WHERE id_pemesanan = $id");
         }
 
+        // Status menunggu verifikasi mengikuti pembayaran terakhir yang masuk.
+        if ($status === STATUS_MENUNGGU) {
+            $hasil_verifikasi = hasil_verifikasi_edit($conn, $id, $bayar, $total_baru);
+            if ($hasil_verifikasi) {
+                $status = $hasil_verifikasi["status"];
+                $dp = $hasil_verifikasi["dp"];
+            }
+        }
+
         // 4. Status + DP (setelah total terbaru tersimpan)
         simpan_status($conn, $id, $status, $dp);
 
@@ -269,9 +305,14 @@ $detail = ambil_semua($conn, "SELECT d.*, pr.id_produk, pr.nama_produk, pr.gamba
     WHERE d.id_pemesanan = $id
     ORDER BY d.id_detail");
 
-$bayar = ambil_satu($conn, "SELECT metode FROM pembayaran WHERE id_pemesanan = $id ORDER BY id_pembayaran DESC LIMIT 1");
 $kode  = kode_transaksi($id);
-$sisa  = $t["total_harga"] - $t["total_dp"];
+$dp_tampilan = $hasil_verifikasi
+    ? (int)$hasil_verifikasi["dp"]
+    : (int)$t["total_dp"];
+if ($t["status_pemesanan"] === "Lunas") {
+    $dp_tampilan = (int)$t["total_harga"];
+}
+$sisa = max(0, (int)$t["total_harga"] - $dp_tampilan);
 ?>
 <!doctype html>
 <html lang="id" class="pg-admin pg-trx">
@@ -331,12 +372,13 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
             </div>
 
             <div class="kotak-status">
-              <label for="status">Status Transaksi *</label>
-              <select class="isian" id="status" name="status" required>
-                <?php foreach (["Belum Bayar", "Menunggu Konfirmasi", "DP 50%", "Lunas", "Gagal"] as $s): ?>
-                  <option value="<?= e($s) ?>" <?= $t["status_pemesanan"] === $s ? "selected" : "" ?>><?= e(label_status($s)) ?></option>
-                <?php endforeach; ?>
-              </select>
+              <label for="status">Status Transaksi</label>
+              <div class="status-display">
+                <input class="isian" id="status" type="text" value="<?= e(label_status($t["status_pemesanan"])) ?>" readonly />
+                <?php if ($hasil_verifikasi): ?>
+                  <span class="jenis-bayar"><?= e($hasil_verifikasi["status"]) ?></span>
+                <?php endif; ?>
+              </div>
             </div>
           </div>
         </section>
@@ -403,7 +445,7 @@ $sisa  = $t["total_harga"] - $t["total_dp"];
                   <label for="dp">Uang Muka (DP)</label>
                   <div class="rupiah">
                     <span>Rp</span
-                    ><input class="isian" id="dp" name="dp" type="number" inputmode="numeric" min="0" step="1" value="<?= (int)$t["total_dp"] ?>" />
+                    ><input class="isian" id="dp" name="dp" type="number" inputmode="numeric" min="0" step="1" value="<?= $dp_tampilan ?>" />
                   </div>
                 </div>
                 <div class="field">

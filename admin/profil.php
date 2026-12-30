@@ -28,15 +28,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!hash_equals($_SESSION["token"], $_POST["token"] ?? "")) $pesan = "Sesi form tidak valid. Coba lagi.";
     elseif ($username === "" || strlen($username) > 50)          $pesan = "Username wajib diisi, maksimal 50 karakter.";
     elseif (!preg_match('/^[0-9+\- ]{8,15}$/', $noHp))           $pesan = "No. HP harus 8–15 karakter angka.";
-    elseif ($baru !== "" && strlen($baru) < 8)                   $pesan = "Password baru minimal 8 karakter.";
+    elseif (strlen($baru) < 8)                                   $pesan = "Password baru minimal 8 karakter.";
     elseif (!password_verify($lama, $admin["password"]))         $pesan = "Password saat ini salah.";
     else {
         $lain = cariAdmin($conn, $username);
         if ($lain && $lain["id_admin"] != $admin["id_admin"]) {
             $pesan = "Username sudah dipakai.";
         } else {
-            // Password kosong berarti tidak diganti
-            $hash = $baru === "" ? $admin["password"] : password_hash($baru, PASSWORD_DEFAULT);
+            $hash = password_hash($baru, PASSWORD_DEFAULT);
             $q = $conn->prepare("UPDATE admin SET username = ?, password = ?, no_hp = ? WHERE id_admin = ?");
             $q->bind_param("sssi", $username, $hash, $noHp, $admin["id_admin"]);
             $q->execute();
@@ -102,15 +101,28 @@ unset($_SESSION["pesan"], $_SESSION["sukses"]);
     <h3>⛨ Perubahan Akun</h3>
     <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
     <div class="isian">
-      <label>Username<input name="username" value="<?= e($admin["username"]) ?>" maxlength="50" required></label>
-      <label>Password<span class="field-pw"><input type="password" name="password_baru" placeholder="Kosongkan jika tidak diganti" autocomplete="new-password"><button type="button" class="pw-mata" aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="mata-buka"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><g class="mata-coret"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g></svg></button></span></label>
-      <label>No. HP<input name="no_hp" value="<?= e($admin["no_hp"]) ?>" maxlength="15" required></label>
+      <label>Username<input name="username" maxlength="50" placeholder="Masukkan username baru" autocomplete="off" required></label>
+      <label>Password<span class="field-pw"><input type="password" name="password_baru" placeholder="Masukkan password baru" autocomplete="new-password" minlength="8" required><button type="button" class="pw-mata" aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="mata-buka"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><g class="mata-coret"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g></svg></button></span></label>
+      <label>No. HP<input name="no_hp" placeholder="Masukkan No. HP" maxlength="15" autocomplete="off" required></label>
     </div>
     <div class="simpan">
-      <label>Password saat ini<span class="field-pw"><input type="password" name="password_lama" autocomplete="current-password" required><button type="button" class="pw-mata" aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="mata-buka"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><g class="mata-coret"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g></svg></button></span></label>
-      <button type="submit">Simpan Perubahan</button>
+      <label>Password saat ini<span class="field-pw"><input type="password" name="password_lama" placeholder="Password sebelum diganti" autocomplete="new-password" required><button type="button" class="pw-mata" aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="mata-buka"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><g class="mata-coret"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g></svg></button></span></label>
+      <button type="submit" id="btn-simpan">Simpan Perubahan</button>
     </div>
   </form>
 </main>
+<style>#btn-simpan:disabled { opacity: .5; cursor: not-allowed; }</style>
+<script>
+(function () {
+  var tombol = document.getElementById("btn-simpan");
+  var isian = tombol.form.querySelectorAll("input[required]");
+  function cek() {
+    tombol.disabled = Array.prototype.some.call(isian, function (i) { return i.value.trim() === ""; });
+  }
+  tombol.form.addEventListener("input", cek);
+  window.addEventListener("pageshow", cek);
+  cek();
+})();
+</script>
 </body>
 </html>

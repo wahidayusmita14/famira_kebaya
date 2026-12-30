@@ -39,6 +39,10 @@ try {
     require_once __DIR__ . "/soft_delete.php";
     pastikan_kolom_soft_delete($conn);
 
+    if (!belum_ada_admin($conn)) {
+        balas(403, false, "Akun admin baru hanya bisa dibuat oleh super admin.");
+    }
+
     // Akun yang sudah dihapus (soft delete) tetap memegang username-nya
     $stmt = $conn->prepare("SELECT id_admin FROM admin WHERE username = ? LIMIT 1");
     $stmt->bind_param("s", $username);

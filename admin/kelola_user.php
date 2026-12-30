@@ -312,7 +312,11 @@ function gambar($n) {
 
         <section class="kotak akun-admin">
 
-            <h3>User Admin</h3>
+            <h3 style="display:flex; align-items:center; justify-content:space-between;">
+                User Admin
+                <a href="tambah_admin.php" title="Tambah admin" aria-label="Tambah admin baru"
+                   style="display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#ff559e; color:#fff; font-size:22px; line-height:1; text-decoration:none;">+</a>
+            </h3>
 
             <?php foreach ($daftarAdmin as $a):
 
