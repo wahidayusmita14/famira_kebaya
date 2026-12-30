@@ -219,6 +219,11 @@ function html_nota($conn, $id_nota) {
         }
     }
 
+    // Admin yang menerbitkan nota (tercatat di kolom nota.id_admin)
+    $adm = ambil_satu($conn, "SELECT username, no_hp FROM admin WHERE id_admin = " . (int)$n["id_admin"]);
+    $nama_admin = $adm["username"] ?? "-";
+    $hp_admin   = !empty($adm["no_hp"]) ? $adm["no_hp"] : "-";
+
     $kode    = kode_transaksi($id_pemesanan);
     $no_nota = "NOTA-" . $kode . "-" . $id_bayar;
     $baris   = "";
@@ -239,17 +244,25 @@ function html_nota($conn, $id_nota) {
         . "h1{margin:0;color:#e0307f;font-size:24px}.judul{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e0307f;padding-bottom:12px}"
         . ".jenis{padding:6px 14px;border:2px solid #e0307f;border-radius:8px;color:#e0307f;font-weight:bold}"
         . "table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}th{background:#fde5f1}"
-        . ".r{text-align:right}.warna{display:inline-block;width:20px;height:20px;border-radius:50%;border:1px solid #bbb;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}.total td{font-weight:bold;border-bottom:0}.info td{border:0;padding:3px 0}"
+        . ".r{text-align:right}.warna{display:inline-block;width:20px;height:20px;border-radius:50%;border:1px solid #bbb;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}.total td{font-weight:bold;border-bottom:0}.data{display:flex;justify-content:space-between;gap:20px;margin:12px 0;font-size:13.5px}.data table{width:auto;margin:0;align-self:flex-start}.info td{border:0;padding:3px 0;vertical-align:top}.info td:first-child{white-space:nowrap;padding-right:12px}@media screen and (max-width:520px){.data{flex-direction:column;gap:0}}"
         . "button{padding:10px 20px;background:#e0307f;color:#fff;border:0;border-radius:8px;cursor:pointer}"
         . "@media print{button{display:none}}</style></head><body>"
         . "<div class='judul'><div><h1>FAMIRA KEBAYA</h1><div>Sewa Kebaya</div></div>"
         . "<div class='jenis'>NOTA " . ($jenis === "Lunas" ? "LUNAS" : "DP 50%") . "</div></div>"
-        . "<table class='info'><tr><td>No. Nota</td><td>: " . e($no_nota) . "</td></tr>"
+        // Data nota: gaya "Label : isi", dibagi dua sisi agar tidak terlalu panjang ke bawah
+        . "<div class='data'><table class='info'>"
+        . "<tr><td>No. Nota</td><td>: " . e($no_nota) . "</td></tr>"
         . "<tr><td>Tanggal Terbit</td><td>: " . tgl($tgl_terbit) . "</td></tr>"
+        . "<tr><td>Jam Terbit</td><td>: " . date("H:i:s", strtotime($n["tgl_terbit"] ?? $tgl_terbit)) . " WIB</td></tr>"
         . "<tr><td>ID Transaksi</td><td>: " . $kode . "</td></tr>"
-        . "<tr><td>Pelanggan</td><td>: " . e($p["nama_lengkap"]) . " (" . e($p["no_hp"]) . ")</td></tr>"
+        . "<tr><td>Metode Bayar</td><td>: " . e(ucfirst((string)($pb["metode"] ?? "-"))) . "</td></tr>"
+        . "</table><table class='info'>"
+        . "<tr><td>Pelanggan</td><td>: " . e($p["nama_lengkap"]) . "</td></tr>"
+        . "<tr><td>No. HP</td><td>: " . e($p["no_hp"]) . "</td></tr>"
+        . "<tr><td>Nama Admin</td><td>: " . e($nama_admin) . "</td></tr>"
+        . "<tr><td>No. HP Admin</td><td>: " . e($hp_admin) . "</td></tr>"
         . "<tr><td>Tanggal Sewa</td><td>: " . tgl($p["tgl_mulai_sewa"]) . " s/d " . tgl($p["tgl_pengembalian"]) . "</td></tr>"
-        . "<tr><td>Metode Bayar</td><td>: " . e(ucfirst((string)($pb["metode"] ?? "-"))) . "</td></tr></table>"
+        . "</table></div>"
         . "<table><tr><th>Kebaya</th><th>Warna</th><th>Ukuran</th><th class='r'>Jumlah</th><th class='r'>Harga</th><th class='r'>Subtotal</th></tr>" . $baris
         // Selisih total dengan jumlah subtotal = biaya sewa lebih dari 3 hari
         . (($tambahan = $p["total_harga"] - array_sum(array_column($kebaya, "subtotal"))) > 0
