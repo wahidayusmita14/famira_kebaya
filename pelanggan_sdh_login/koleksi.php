@@ -498,13 +498,6 @@ if ($resultStok) {
         color: #fff;
         border-color: #ffa3a3;
       }
-      .size:disabled {
-        opacity: .35;
-        cursor: not-allowed;
-        transform: none;
-        background: #f7eeee;
-        color: #bda5a5;
-      }
 
       .btn-choose {
         display: block;
@@ -1266,14 +1259,6 @@ if ($resultStok) {
         background: #ff6078;
         color: #fff;
       }
-      .kebaya-modal__size:disabled {
-        opacity: .35;
-        cursor: not-allowed;
-        transform: none;
-        box-shadow: none;
-        background: #f7eeee;
-        color: #bda5a5;
-      }
       .kebaya-modal__quantity {
         margin-top: 28px;
         padding: 14px 0 8px;
@@ -1748,7 +1733,7 @@ if ($resultStok) {
         media.append(img);
 
         const body = el("div", "card__body");
-        const title = el("h2", "card__name", `${p.name} - ${p.colors[p.base].label || p.colors[p.base].name}`);
+        const title = el("h2", "card__name", p.name);
         body.append(title);
 
         const price = el("p", "card__price");
@@ -1788,7 +1773,7 @@ if ($resultStok) {
               );
             img.alt = `${p.name} warna ${c.name}`;
             tampilSisa(c);
-            title.textContent = `${p.name} - ${c.label || c.name}`;
+            title.textContent = p.name;
             rowColor.firstChild.textContent = `warna : ${c.label || c.name}`;
             renderSizes(c);
             swapImage(img, c.img);
@@ -1800,18 +1785,16 @@ if ($resultStok) {
         const sizes = el("div", "sizes");
         function renderSizes(color) {
           state[p.id].size = null;
-          // Semua ukuran selalu ditampilkan. Ukuran yang belum diinput admin
-          // atau stoknya kosong tetap terlihat, tetapi tidak bisa dipilih.
           sizes.replaceChildren(...SIZES.map((s) => {
-            const variant = color.sizes.find(v => normalizeText(v.size) === normalizeText(s));
+            const variants = color.sizes.filter(v => normalizeText(v.size) === normalizeText(s));
+            const stockUkuran = variants.reduce((total, v) => total + Number(v.stock || 0), 0);
             const b = el("button", "size", s);
             b.type = "button";
             b.dataset.size = s;
-            b.disabled = !variant || Number(variant.stock) <= 0;
+            // Semua ukuran selalu ditampilkan; ukuran yang belum diinput atau stoknya habis dinonaktifkan.
+            b.disabled = variants.length === 0 || stockUkuran <= 0;
+            b.title = variants.length === 0 ? "Ukuran belum diinput admin" : (stockUkuran <= 0 ? "Stok habis" : "Pilih ukuran");
             b.style.opacity = b.disabled ? ".35" : "";
-            b.title = b.disabled
-              ? (!variant ? "Ukuran belum tersedia" : "Stok habis")
-              : "Pilih ukuran";
             b.setAttribute("aria-pressed", "false");
             b.addEventListener("click", () => {
               if (b.disabled) return;
@@ -1899,22 +1882,20 @@ if ($resultStok) {
           return b;
         }));
         const sizes = document.getElementById("modalSizes");
-        // Popup juga menampilkan seluruh pilihan ukuran S sampai XXL.
-        sizes.replaceChildren(...SIZES.map((sizeName) => {
-          const variant = color.sizes.find(v => normalizeText(v.size) === normalizeText(sizeName));
-          const b = el("button", "kebaya-modal__size", sizeName);
+        sizes.replaceChildren(...SIZES.map((size) => {
+          const variants = color.sizes.filter(v => normalizeText(v.size) === normalizeText(size));
+          const stockUkuran = variants.reduce((total, v) => total + Number(v.stock || 0), 0);
+          const b = el("button", "kebaya-modal__size", size);
           b.type = "button";
-          b.setAttribute("aria-pressed", "false");
-          b.disabled = !variant || Number(variant.stock) <= 0;
-          b.title = b.disabled
-            ? (!variant ? "Ukuran belum tersedia" : "Stok habis")
-            : "Pilih ukuran";
+          b.setAttribute("aria-pressed", String(activeSize === size));
+          b.disabled = variants.length === 0 || stockUkuran <= 0;
+          b.title = variants.length === 0 ? "Ukuran belum diinput admin" : (stockUkuran <= 0 ? "Stok habis" : "Pilih ukuran");
           b.addEventListener("click", () => {
             if (b.disabled) return;
-            activeSize = sizeName;
+            activeSize = size;
             activeQty = 1;
             document.getElementById("modalQty").textContent = activeQty;
-            showStock(Number(variant.stock));
+            showStock(stockUkuran);
             sizes.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
           });
           return b;

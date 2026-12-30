@@ -721,6 +721,43 @@ body.modal-open{overflow: hidden;}
 #kebayaModal .kebaya-modal__quantity>span:last-child{display:flex;flex-direction:column;align-items:center;gap:5px;margin-left:auto;text-align:center}
 #kebayaModal .kebaya-modal__quantity>span:last-child b{display:grid;place-items:center;min-width:36px;height:36px;padding:0 6px;border-radius:9px;background:#ee6687;color:#fff;font-size:15px;font-weight:700;line-height:1;box-shadow:0 3px 7px rgba(238,102,135,.3)}
 </style>
+<style>
+/* Penyamaan tampilan kartu dengan halaman koleksi publik.
+   Bagian ini hanya mengatur visual dan ukuran; event/fitur login tetap memakai JavaScript asli. */
+.catalog{background:rgba(255,217,217,.33)!important;padding:62px 24px 142px!important;font-family:var(--font-main)!important;line-height:normal!important;color:#4F3B14!important}
+.catalog .grid{max-width:1212px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:64px 56px!important}
+.catalog .card{display:block!important;position:static!important;height:auto!important;min-width:0!important;background:#fff!important;color:inherit!important;border:1px solid var(--blush)!important;border-radius:20px!important;box-shadow:0 4px 4px #FF7F92!important;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease!important;animation:cardRise .65s both;animation-delay:calc(var(--card-index,0) * 70ms)}
+.catalog .card:hover{transform:translateY(-6px)!important;box-shadow:0 14px 26px rgba(255,127,146,.45)!important}
+.catalog .card__media{position:relative!important;overflow:hidden!important;border-radius:20px 20px 0 0!important;aspect-ratio:364/357!important;background:#f4e9e9!important;width:100%!important}
+.catalog .card__img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .28s ease,filter .5s!important}
+.catalog .card__media:hover .card__img{transform:scale(1.07);filter:saturate(1.08) contrast(1.03)}
+.catalog .card__body{padding:19px 21px 22px!important}
+.catalog .card__name{margin:0!important;font:400 24px/1.2 var(--font-serif)!important;color:#000!important}
+.catalog .card__price{margin:10px 0 0!important;color:var(--text-rose)!important;font-family:var(--font-serif)!important;font-size:20px!important}
+.catalog .card__price b{font:600 20px var(--font-main)!important}
+.catalog .row{display:flex!important;justify-content:space-between!important;align-items:center!important;flex-wrap:nowrap!important;margin:0!important;font-size:16px!important;color:var(--rose)!important}
+.catalog .row>*{width:auto!important;max-width:none!important;flex-shrink:1!important;margin-top:0!important;padding:0!important}
+.catalog .row--colors{margin-top:22px!important}
+.catalog .swatches{display:flex!important;gap:9px!important;margin-top:10px!important;min-height:27px!important}
+.catalog .swatch{width:25px!important;height:25px!important;flex:0 0 25px!important;border-radius:50%!important;border:1px solid #ccc!important;padding:0!important;outline:2px solid transparent!important;outline-offset:3px!important;transition:transform .2s,outline-color .2s!important}
+.catalog .swatch:hover{transform:scale(1.15)}
+.catalog .swatch[aria-checked="true"]{outline-color:var(--rose)!important;filter:brightness(.75);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.catalog .divider{height:1px!important;background:var(--blush)!important;margin:20px 0 16px!important}
+.catalog .row--sizes{align-items:flex-start!important}
+.catalog .sizes{display:flex!important;gap:4px!important;flex-wrap:nowrap!important}
+.catalog .size{width:28px!important;height:28px!important;flex:0 0 28px!important;border:1px solid var(--blush)!important;border-radius:5px!important;background:#fff!important;color:#FFA3A3!important;font:600 16px var(--font-main)!important;padding:0!important;transition:background .2s,color .2s,transform .2s!important}
+.catalog .size[data-size="XXL"]{font-size:12px!important}
+.catalog .size:disabled{opacity:.35!important;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
+.catalog .size:hover:not(:disabled){transform:translateY(-2px);border-color:#FFA3A3!important}
+.catalog .size[aria-pressed="true"]{background:#FFA3A3!important;color:#fff!important;border-color:#FFA3A3!important}
+.catalog .btn-choose{display:block!important;width:100%!important;height:42px!important;margin-top:34px!important;border:0!important;border-radius:12px!important;background:var(--rose)!important;color:#fff!important;font:400 24px var(--font-serif)!important;box-shadow:0 2px 0 #B07070!important;transition:background .25s,transform .2s,box-shadow .2s!important}
+.catalog .btn-choose:hover{background:var(--rose-dark)!important;transform:translateY(-3px)!important;box-shadow:0 6px 0 var(--rose-deep),0 12px 18px rgba(122,68,68,.35)!important}
+.catalog .btn-choose:active{transform:translateY(1px)!important;box-shadow:0 1px 0 var(--rose-deep)!important}
+@media(max-width:1100px){.catalog .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:42px 30px!important}}
+@media(max-width:680px){.catalog{padding:40px 16px 80px!important}.catalog .grid{grid-template-columns:1fr!important;max-width:430px!important;gap:30px!important}.catalog .card__body{padding:17px 18px 20px!important}}
+@media(prefers-reduced-motion:reduce){.catalog .card{animation:none!important}}
+</style>
+</style>
 </head>
 <body>
 
@@ -949,7 +986,7 @@ let activeSize = null;
 let activeQty = 1;
 const kebayaModal = document.getElementById('kebayaModal');
 const sizeGuideModal = document.getElementById('sizeGuideModal');
-const ukuranTersedia = (color) => SIZES.filter((s) => color.sizes[s]);   // hanya ukuran yang diinput admin
+const ukuranTersedia = () => SIZES; // Semua ukuran selalu ditampilkan; ukuran tanpa input admin akan disabled
 const byId = (id) => document.getElementById(id);
 const tampilStok = (n) => {
   byId('modalStock').textContent = n > 0 ? `● Tersedia ${n} pcs` : '● Habis';
@@ -960,11 +997,11 @@ const tampilStok = (n) => {
 /* Isi popup mengikuti warna yang dipilih */
 function renderModal() {
   const color = activeProduct.colors[activeColor];
-  byId('modalProductName').textContent = `${activeProduct.name} - ${color.label}`;
+  byId('modalProductName').textContent = activeProduct.name;
   byId('modalProductImage').src = color.img;
   byId('modalProductImage').alt = `${activeProduct.name} warna ${color.label}`;
   byId('modalQty').textContent = activeQty;
-  tampilStok(activeSize ? color.sizes[activeSize].stok : color.stock);
+  tampilStok(activeSize ? Number(color.sizes?.[activeSize]?.stok ?? color.sizes?.[activeSize]?.stock ?? 0) : Number(color.stock ?? 0));
 
   byId('modalColors').replaceChildren(...activeProduct.colors.map((c, i) => {
     const b = el('button', 'kebaya-modal__color'); b.type = 'button'; b.title = c.label;
@@ -974,8 +1011,9 @@ function renderModal() {
     b.addEventListener('click', () => { activeColor = i; activeSize = null; activeQty = 1; renderModal(); });
     return b;
   }));
-  byId('modalSizes').replaceChildren(...ukuranTersedia(color).map((size) => {
-    const n = color.sizes[size].stok;
+  byId('modalSizes').replaceChildren(...ukuranTersedia().map((size) => {
+    const variant = color.sizes?.[size];
+    const n = Number(variant?.stok ?? variant?.stock ?? 0);
     const b = el('button', 'kebaya-modal__size', size); b.type = 'button';
     b.disabled = n < 1; if (b.disabled) b.title = 'Stok habis';
     b.setAttribute('aria-pressed', String(activeSize === size));
@@ -1038,14 +1076,16 @@ function renderCard(p, index) {
     const c = p.colors[i];
     if (img.getAttribute('src')) swapImage(img, c.img); else img.src = c.img;
     img.alt = `${p.name} warna ${c.label}`;
-    name.textContent = `${p.name} - ${c.label}`;
+    name.textContent = p.name;
     label.textContent = `warna : ${c.label}`;
     stok.textContent = c.stock > 0 ? `${c.stock} stok` : 'habis';
     media.classList.toggle('is-habis', c.stock <= 0);
     [...swatches.children].forEach((s, k) => s.setAttribute('aria-checked', String(k === i)));
-    sizes.replaceChildren(...ukuranTersedia(c).map((nama) => {
+    sizes.replaceChildren(...ukuranTersedia().map((nama) => {
       const b = el('button', 'size', nama); b.type = 'button'; b.dataset.size = nama;
-      b.disabled = c.sizes[nama].stok < 1; b.style.opacity = b.disabled ? '.35' : '';
+      const variant = c.sizes?.[nama];
+      const stokUkuran = Number(variant?.stok ?? variant?.stock ?? 0);
+      b.disabled = stokUkuran < 1; b.style.opacity = b.disabled ? '.35' : '';
       b.addEventListener('click', () => [...sizes.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))));
       return b;
     }));
