@@ -216,7 +216,7 @@
                     </svg>
                 </a>
 
-                <a href="https://wa.me/6285700751234"
+                <a href="https://wa.me/6285700754289"
                    target="_blank"
                    rel="noopener noreferrer"
                    aria-label="WhatsApp">
@@ -269,10 +269,10 @@
                         <path d="M6.6 3.5 9.3 3l1.6 4-1.8 1.3a11 11 0 0 0 5.6 5.6L16 12l4 1.6-.5 2.7A2.5 2.5 0 0 1 17 18.5 14.5 14.5 0 0 1 5.5 7 2.5 2.5 0 0 1 6.6 3.5z"/>
                     </svg>
 
-                    <a href="https://wa.me/6285700751234"
+                    <a href="https://wa.me/6285700754289"
                        target="_blank"
                        rel="noopener noreferrer">
-                        +62 857-0075-1234
+                        +62 857-0075-4289
                     </a>
                 </li>
 
