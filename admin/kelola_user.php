@@ -146,6 +146,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 ? "Pelanggan berhasil dihapus."
                 : "Pelanggan tidak ditemukan.";
 
+        } elseif (in_array($_POST["aksi"] ?? "", ["pulihkan_admin", "pulihkan_pelanggan"], true)) {
+
+            // Pulihkan akun terhapus: kosongkan lagi kolom deleted_at (khusus super admin)
+            if (!$isSuper) {
+                $pesan = "Hanya super admin yang boleh memulihkan akun.";
+
+            } else {
+                $sql = $_POST["aksi"] === "pulihkan_admin"
+                    ? "UPDATE admin SET deleted_at = NULL, role = 'admin' WHERE id_admin = ? AND deleted_at IS NOT NULL"
+                    : "UPDATE pelanggan SET deleted_at = NULL WHERE id_pelanggan = ? AND deleted_at IS NOT NULL";
+
+                $q = $conn->prepare($sql);
+                $q->bind_param("i", $id);
+                $q->execute();
+
+                $pesan = $q->affected_rows > 0
+                    ? "Akun berhasil dipulihkan."
+                    : "Akun tidak ditemukan.";
+            }
+
         } else {
             $pesan = "Aksi tidak dikenal.";
         }
@@ -388,6 +408,8 @@ function gambar($n) {
 
             <?php endforeach; ?>
 
+            <button type="button" class="btn" style="width:100%; margin-top:14px; justify-content:center; text-align:center" onclick="document.getElementById('popup-admin').showModal()">Admin Terhapus</button>
+
         </section>
 
         <?php else: ?>
@@ -449,9 +471,15 @@ function gambar($n) {
 
         <section class="kotak data">
 
-            <h3>
-                <?= $isSuper ? "User Pelanggan" : "Data Pelanggan" ?>
-            </h3>
+            <div class="kepala-popup" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <h3>
+                    <?= $isSuper ? "User Pelanggan" : "Data Pelanggan" ?>
+                </h3>
+
+                <?php if ($isSuper): ?>
+                    <button type="button" class="btn" onclick="document.getElementById('popup-pelanggan').showModal()">Pelanggan Terhapus</button>
+                <?php endif; ?>
+            </div>
 
             <form class="cari" method="get">
 
@@ -562,6 +590,80 @@ function gambar($n) {
         </section>
 
     </div>
+
+        <?php if ($isSuper):
+            // Dua popup terpisah: admin terhapus dan pelanggan terhapus
+            $kelompok = [
+                "admin" => ["Admin Terhapus", "FMR%03d", $conn->query("SELECT id_admin AS id, username AS nama, deleted_at
+                    FROM admin WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC")->fetch_all(MYSQLI_ASSOC)],
+                "pelanggan" => ["Pelanggan Terhapus", "A%03d", $conn->query("SELECT id_pelanggan AS id, nama_lengkap AS nama, deleted_at
+                    FROM pelanggan WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC")->fetch_all(MYSQLI_ASSOC)],
+            ];
+        ?>
+
+        <?php foreach ($kelompok as $jenis => [$judul, $formatId, $daftar]): ?>
+
+        <dialog id="popup-<?= $jenis ?>" class="kotak data popup-terhapus" aria-labelledby="judul-<?= $jenis ?>">
+
+            <div class="kepala-popup">
+                <h3 id="judul-<?= $jenis ?>"><?= $judul ?></h3>
+                <form method="dialog"><button class="tutup-popup" aria-label="Tutup">&times;</button></form>
+            </div>
+
+            <div class="gulir">
+                <table>
+                    <tr>
+                        <th>Id</th>
+                        <th>Nama</th>
+                        <th>Dihapus Pada</th>
+                        <th>Action</th>
+                    </tr>
+
+                    <?php foreach ($daftar as $t): ?>
+                        <tr>
+                            <td><?= sprintf($formatId, $t["id"]) ?></td>
+                            <td><?= e($t["nama"]) ?></td>
+                            <td><?= e(date("d-m-Y H:i", strtotime($t["deleted_at"]))) ?></td>
+                            <td>
+                                <form method="post">
+                                    <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
+                                    <input type="hidden" name="aksi" value="pulihkan_<?= $jenis ?>">
+                                    <input type="hidden" name="id" value="<?= (int) $t["id"] ?>">
+                                    <button type="submit" class="btn">Pulihkan</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+
+                    <?php if (!$daftar): ?>
+                        <tr><td colspan="4">Belum ada <?= $jenis ?> yang dihapus.</td></tr>
+                    <?php endif; ?>
+                </table>
+            </div>
+
+        </dialog>
+
+        <?php endforeach; ?>
+
+        <style>
+            .popup-terhapus { margin: auto; width: min(760px, calc(100% - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+            .popup-terhapus::backdrop { background: rgba(90, 40, 60, .45); }
+            .kepala-popup { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+            .popup-terhapus h3 { color: #ff559d; margin: 0 0 12px; }
+            .tutup-popup { border: 0; background: none; color: #ff559d; font-size: 28px; line-height: 1; cursor: pointer; }
+        </style>
+
+        <script>
+            // Klik area gelap di luar popup juga menutupnya (tombol Esc sudah otomatis)
+            document.querySelectorAll(".popup-terhapus").forEach(function (popup) {
+                popup.addEventListener("click", function (e) {
+                    var k = this.getBoundingClientRect();
+                    if (e.target === this && (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom)) this.close();
+                });
+            });
+        </script>
+
+        <?php endif; ?>
 
 </main>
 

@@ -5,7 +5,7 @@ require_method('POST');
 $in = json_body();
 $id = str_field($in, 'identifier');
 $pw = raw_field($in, 'password');
-$s = db()->prepare('SELECT id_pelanggan, nama_lengkap, email, password FROM pelanggan WHERE email = ? OR no_hp = ? LIMIT 1');
+$s = db()->prepare('SELECT id_pelanggan, nama_lengkap, email, password FROM pelanggan WHERE (email = ? OR no_hp = ?) AND deleted_at IS NULL LIMIT 1');
 $s->execute([$id, $id]);
 $u = $s->fetch();
 if (!$u || !password_verify($pw, $u['password'])) respond(['message' => 'Email atau password salah.'], 401);
