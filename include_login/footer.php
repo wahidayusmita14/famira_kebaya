@@ -241,15 +241,27 @@
         </div>
 
         <!-- LAYANAN KAMI -->
-        <div>
-            <h3>Layanan Kami</h3>
-            <ul>
-                <li><a href="koleksi.php">Koleksi terawat</a></li>
-                <li><a href="ukuran.php">Ukuran lengkap</a></li>
-                <li><a href="ukuran.php">Proses mudah</a></li>
-                <li><a href="kontak.php#informasi-kontak">Pelayanan ramah</a></li>
-            </ul>
-        </div>
+<div>
+    <h3>Layanan Kami</h3>
+
+    <ul>
+        <li>
+            <a href="koleksi.php">Koleksi terawat</a>
+        </li>
+
+        <li>
+            <a href="cara_sewa.php">Ukuran lengkap</a>
+        </li>
+
+        <li>
+            <a href="cara_sewa.php">Proses mudah</a>
+        </li>
+
+        <li>
+            <a href="kontak.php#informasi-kontak">Pelayanan ramah</a>
+        </li>
+    </ul>
+</div>
 
         <!-- HUBUNGI KAMI -->
         <div class="contact">
