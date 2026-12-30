@@ -252,7 +252,9 @@
                 <li><a href="koleksi.php">Koleksi terawat</a></li>
                 <li><a href="ukuran.php">Ukuran lengkap</a></li>
                 <li><a href="ukuran.php">Proses mudah</a></li>
-                <li><a href="#informasi-kontak">Pelayanan ramah</a></li>
+                <li>
+            <a href="kontak.php#informasi-kontak">Pelayanan ramah</a>
+        </li>
             </ul>
         </div>
 
