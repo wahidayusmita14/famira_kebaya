@@ -150,7 +150,7 @@ h1{font-size:29px;margin-bottom:20px}
 .footer__tag{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){
-*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+.catalog .card{animation:none!important}
 }
 button,.btn-guide,.btn-login{ -webkit-tap-highlight-color:transparent }
 button:focus-visible,a:focus-visible{outline:3px solid #8F4F6F;outline-offset:3px}
@@ -164,7 +164,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #8F4F6F;outline-offset:3p
 }
 .btn-guide:hover::after,.btn-login:hover::after,.btn-choose:hover::after{left:130%}
 .btn-guide:active,.btn-login:active,.btn-choose:active{transform:translateY(1px) scale(.985)}
-.card{animation:cardRise .65s both;animation-delay:calc(var(--card-index,0) * 70ms)}
+.card{animation:cardRise .65s backwards;animation-delay:calc(var(--card-index,0) * 70ms)}
 @keyframes cardRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){
 }
@@ -189,7 +189,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #8F4F6F;outline-offset:3p
 .footer__inner{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){
-*{transition-duration:.01ms!important;animation:none!important}
+.catalog .card{animation:none!important}
 }
 
 /* Popup: sama dengan halaman pelanggan yang sudah login */
@@ -726,7 +726,7 @@ body.modal-open{overflow: hidden;}
    Bagian ini hanya mengatur visual dan ukuran; event/fitur login tetap memakai JavaScript asli. */
 .catalog{background:rgba(255,217,217,.33)!important;padding:62px 24px 142px!important;font-family:var(--font-main)!important;line-height:normal!important;color:#4F3B14!important}
 .catalog .grid{max-width:1212px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:64px 56px!important}
-.catalog .card{display:block!important;position:static!important;height:auto!important;min-width:0!important;background:#fff!important;color:inherit!important;border:1px solid var(--blush)!important;border-radius:20px!important;box-shadow:0 4px 4px #FF7F92!important;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease!important;animation:cardRise .65s both;animation-delay:calc(var(--card-index,0) * 70ms)}
+.catalog .card{display:block!important;position:static!important;height:auto!important;min-width:0!important;background:#fff!important;color:inherit!important;border:1px solid var(--blush)!important;border-radius:20px!important;box-shadow:0 4px 4px #FF7F92!important;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease!important;animation:cardRise .65s backwards;animation-delay:calc(var(--card-index,0) * 70ms)}
 .catalog .card:hover{transform:translateY(-6px)!important;box-shadow:0 14px 26px rgba(255,127,146,.45)!important}
 .catalog .card__media{position:relative!important;overflow:hidden!important;border-radius:20px 20px 0 0!important;aspect-ratio:364/357!important;background:#f4e9e9!important;width:100%!important}
 .catalog .card__img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .28s ease,filter .5s!important}
