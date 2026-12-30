@@ -110,8 +110,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
         $selesai = $_POST['tanggal_selesai'];
         $d1 = DateTime::createFromFormat('Y-m-d', $mulai);
         $d2 = DateTime::createFromFormat('Y-m-d', $selesai);
-        if (!$d1 || !$d2 || $d2 < $d1) {
-            $pesanError = 'Tanggal pengembalian harus sama atau setelah tanggal mulai sewa.';
+        if (!$d1 || !$d2 || $d2 < $d1 || lama_sewa($mulai, $selesai) < HARI_SEWA) {
+            $pesanError = 'Lama sewa minimal 3 hari. Periksa tanggal mulai dan tanggal pengembalian.';
         } else {
             $ext = strtolower(pathinfo($_FILES['foto_ktp']['name'], PATHINFO_EXTENSION));
             $allowed = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
@@ -216,6 +216,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_pemesanan'])) 
                                 @unlink($uploadDir . $namaFile);
                                 $pesanError = $errorItem;
                             } else {
+                                // Lebih dari 3 hari: tambah biaya per hari (per pesanan), DP dihitung dari total yang sudah ditambah
+                                $totalDatabase += biaya_tambahan($mulai, $selesai);
                                 $dpDatabase = (int)ceil($totalDatabase / 2);
                                 $tglPemesanan = date('Y-m-d H:i:s');
                                 $statusPemesanan = 'Belum Bayar';
@@ -348,6 +350,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
         <div id="itemsList" class="items-list"><div class="empty">Memuat kebaya pilihan...</div></div>
         <div class="summary">
           <div class="summary-row"><span>Jumlah Kebaya</span><strong id="jumlahKebaya">0 pcs</strong></div>
+          <div class="summary-row" id="barisTambahan" style="display:none"><span id="labelTambahan">Biaya tambahan</span><strong id="biayaTambahan">Rp 0</strong></div>
           <div class="summary-row total"><span>Total Harga</span><strong id="totalHarga">Rp 0</strong></div>
           <div class="summary-row"><span>DP (50%)</span><strong id="totalDP">Rp 0</strong></div>
         </div>
@@ -454,14 +457,24 @@ function render(){list.replaceChildren();let qty=0,total=0;
   const remove=document.createElement('button');remove.type='button';remove.className='item-remove';remove.textContent='×';remove.title='Hapus kebaya';remove.onclick=()=>{cart.splice(i,1);save()};
   row.append(img,info,remove);list.append(row);
  });
+ // Biaya hari tambahan, sekali per pesanan (angkanya sama dengan config.php)
+ const ekstra=Math.max(0,lamaSewa()-3), biaya=cart.length?ekstra*5000:0;
+ total+=biaya;
+ document.getElementById('barisTambahan').style.display=biaya?'':'none';
+ document.getElementById('labelTambahan').textContent='Biaya tambahan ('+ekstra+' hari)';
+ document.getElementById('biayaTambahan').textContent=money(biaya);
  const dp=Math.ceil(total/2);document.getElementById('jumlahKebaya').textContent=qty+' pcs';document.getElementById('totalHarga').textContent=money(total);document.getElementById('totalDP').textContent=money(dp);document.getElementById('itemsJson').value=JSON.stringify(cart);document.getElementById('totalHargaInput').value=total;document.getElementById('totalDpInput').value=dp;
 }
 const start=document.getElementById('tanggalMulai'),end=document.getElementById('tanggalSelesai');
 function loadDates(){try{const d=JSON.parse(localStorage.getItem(DATE_KEY)||'{}');if(d.start)start.value=d.start;if(d.end)end.value=d.end;}catch(e){}}
 function storeDates(){localStorage.setItem(DATE_KEY,JSON.stringify({start:start.value,end:end.value}));}
-start.addEventListener('change',()=>{end.min=start.value;if(end.value&&end.value<start.value)end.value='';storeDates()});end.addEventListener('change',storeDates);
+// Lama sewa (hari), tanggal mulai dan kembali ikut dihitung
+function lamaSewa(){const a=document.getElementById('tanggalMulai').value,b=document.getElementById('tanggalSelesai').value;return a&&b?Math.round((Date.parse(b)-Date.parse(a))/86400000)+1:0;}
+// Tanggal kembali paling cepat = hari ke-3; kalau kurang, diisi otomatis
+function aturTanggal(){if(start.value){const d=new Date(start.value+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+2);end.min=d.toISOString().slice(0,10);if(!end.value||end.value<end.min)end.value=end.min;storeDates();}render();}
+start.addEventListener('change',aturTanggal);end.addEventListener('change',aturTanggal);
 document.getElementById('fotoKtp').addEventListener('change',e=>{document.getElementById('fileName').textContent=e.target.files[0]?.name||'Belum ada file dipilih.'});
-document.getElementById('orderForm').addEventListener('submit',e=>{if(!cart.length){e.preventDefault();alert('Keranjang masih kosong.');return;}if(!start.value||!end.value||end.value<start.value){e.preventDefault();alert('Pilih periode sewa yang benar.');return;}storeDates();});
+document.getElementById('orderForm').addEventListener('submit',e=>{if(!cart.length){e.preventDefault();alert('Keranjang masih kosong.');return;}if(lamaSewa()<3){e.preventDefault();alert('Lama sewa minimal 3 hari.');return;}storeDates();});
 
 const paymentMethodModal=document.getElementById('paymentMethodModal');
 const bankTransferModal=document.getElementById('bankTransferModal');
@@ -532,7 +545,7 @@ if(paymentExpiredOnLoad){
  showPaymentModal();
 }
 
-loadDates();render();
+loadDates();aturTanggal();
 </script>
 </body>
 </html>
