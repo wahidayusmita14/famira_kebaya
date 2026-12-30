@@ -266,6 +266,24 @@ foreach ($baris as $b) {
     }
 }
 
+// Urutan: perlu verifikasi & belum bayar paling atas, lalu DP, Lunas (masih disewa), Lunas selesai, Gagal.
+// Dalam kelompok yang sama, pesanan terbaru di atas.
+function prioritas_transaksi($t) {
+    $s = $t["info"]["status_pemesanan"];
+    if ($s === STATUS_MENUNGGU) return 0;
+    if ($s === "Belum Bayar")   return 1;
+    if ($s === "DP 50%")        return 2;
+    if ($s === "Lunas")         return bisa_selesai_transaksi($t["info"], $t["detail"]) ? 3 : 4;
+    return 5;
+}
+uksort($transaksi, function ($a, $b) use ($transaksi) {
+    return [prioritas_transaksi($transaksi[$a]), $b] <=> [prioritas_transaksi($transaksi[$b]), $a];
+});
+
+$jumlah_status = array_count_values(array_map(function ($t) {
+    return $t["info"]["status_pemesanan"];
+}, $transaksi));
+
 // ---------- 3. Nota terakhir tiap transaksi ----------
 $nota = [];
 $daftar_nota = ambil_semua($conn, "SELECT pb.id_pemesanan, n.id_nota, n.jenis_nota, n.file_nota
@@ -330,6 +348,14 @@ foreach ($daftar_nota as $n) {
         </article>
       </section>
 
+      <!-- Filter status -->
+      <div class="filter-status" role="group" aria-label="Filter status pembayaran">
+        <button type="button" data-filter="" aria-pressed="true">Semua <b><?= count($transaksi) ?></b></button>
+        <?php foreach ([STATUS_MENUNGGU, "Belum Bayar", "DP 50%", "Lunas", "Gagal"] as $s): ?>
+        <button type="button" data-filter="<?= e($s) ?>" aria-pressed="false"><?= e(label_status($s)) ?> <b><?= (int)($jumlah_status[$s] ?? 0) ?></b></button>
+        <?php endforeach; ?>
+      </div>
+
       <!-- Tabel transaksi -->
       <section class="tabel-kartu">
         <div
@@ -338,7 +364,7 @@ foreach ($daftar_nota as $n) {
           role="region"
           aria-label="Tabel transaksi, geser ke samping untuk melihat kolom lainnya"
         >
-          <table class="tabel">
+          <table class="tabel tabel-ringkas">
             <thead>
               <tr>
                 <th>Id<br />Transaksi</th>
@@ -361,6 +387,7 @@ foreach ($daftar_nota as $n) {
               <?php if (count($transaksi) === 0): ?>
                 <tr><td colspan="14">Belum ada transaksi.</td></tr>
               <?php endif; ?>
+              <tr class="kosong" hidden><td colspan="14">Tidak ada transaksi dengan status ini.</td></tr>
 
               <?php foreach ($transaksi as $id => $t): ?>
                 <?php
@@ -377,7 +404,7 @@ foreach ($daftar_nota as $n) {
                   $baris_kebaya = count($detail) > 0 ? $detail : [null];
                 ?>
                 <?php foreach ($baris_kebaya as $i => $k): ?>
-                <tr>
+                <tr data-status="<?= e($info["status_pemesanan"]) ?>" class="<?= ["Lunas" => "baris-lunas", "DP 50%" => "baris-dp"][$info["status_pemesanan"]] ?? "" ?>">
                   <?php if ($i === 0): ?>
                   <td rowspan="<?= $jml_baris ?>" class="kode"><?= $kode ?></td>
                   <td rowspan="<?= $jml_baris ?>" class="kiri"><?= e($info["nama_lengkap"]) ?></td>
@@ -415,11 +442,11 @@ foreach ($daftar_nota as $n) {
 
                   <?php if ($i === 0): ?>
                   <td rowspan="<?= $jml_baris ?>" class="nowrap"><?= rupiah($info["total_harga"]) ?></td>
-                  <td rowspan="<?= $jml_baris ?>" class="nowrap"><?= tgl($info["tgl_mulai_sewa"]) ?></td>
-                  <td rowspan="<?= $jml_baris ?>" class="nowrap"><?= tgl($info["tgl_pengembalian"]) ?></td>
+                  <td rowspan="<?= $jml_baris ?>" class="tgl"><?= tgl($info["tgl_mulai_sewa"]) ?></td>
+                  <td rowspan="<?= $jml_baris ?>" class="tgl"><?= tgl($info["tgl_pengembalian"]) ?></td>
                   <td rowspan="<?= $jml_baris ?>">
                     <!-- Status pembayaran hanya ditampilkan (diubah lewat halaman Edit) -->
-                    <span class="badge <?= kelas_badge_bayar($info["status_pemesanan"]) ?>"><?= e(label_status($info["status_pemesanan"])) ?></span>
+                    <span class="badge <?= [STATUS_MENUNGGU => "s-verifikasi", "Belum Bayar" => "s-belum", "Lunas" => "s-lunas", "Gagal" => "s-gagal"][$info["status_pemesanan"]] ?? "s-dp" ?>"><?= e(label_status($info["status_pemesanan"])) ?></span>
                   </td>
                   <td rowspan="<?= $jml_baris ?>">
                     <?php foreach (array_slice($nota_ini, -1) as $n): // hanya nota terbaru ?>
@@ -467,6 +494,22 @@ foreach ($daftar_nota as $n) {
           </table>
         </div>
       </section>
+      <script>
+        // Filter baris tabel berdasarkan status pembayaran
+        document.querySelector(".filter-status").addEventListener("click", function (ev) {
+          var tombol = ev.target.closest("button");
+          if (!tombol) return;
+          var pilih = tombol.dataset.filter, tampil = 0;
+          this.querySelectorAll("button").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === tombol);
+          });
+          document.querySelectorAll(".tabel-ringkas tr[data-status]").forEach(function (tr) {
+            tr.hidden = pilih !== "" && tr.dataset.status !== pilih;
+            if (!tr.hidden) tampil++;
+          });
+          document.querySelector(".tabel-ringkas .kosong").hidden = tampil > 0;
+        });
+      </script>
     </main>
 
     <!-- Popup "Konfirmasi Data": muncul di tengah halaman, latar jadi lebih gelap -->

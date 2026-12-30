@@ -3341,3 +3341,43 @@
     transition: none !important;
   }
 }
+/* ===== Kelola Transaksi: tabel ringkas + filter status ===== */
+:where(.pg-trx) .filter-status { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+:where(.pg-trx) .filter-status button {
+  padding: 6px 14px; border: 1px solid var(--garis); border-radius: 20px;
+  background: #fff; color: var(--pink-tua); font: inherit; font-size: 13px; cursor: pointer;
+}
+:where(.pg-trx) .filter-status button[aria-pressed="true"] { background: var(--pink-tua); border-color: var(--pink-tua); color: #fff; }
+@media screen and (min-width: 901px) { :where(.pg-trx) main { padding-left: 16px; padding-right: 16px; } }
+:where(.pg-trx) .tabel.tabel-ringkas { min-width: 920px; }
+:where(.pg-trx) .tabel-ringkas th { padding: 8px 3px; background: #e26a9e; font-size: 11px; white-space: normal; }
+:where(.pg-trx) .tabel-ringkas td { padding: 6px 3px; font-size: 11px; line-height: 1.35; }
+:where(.pg-trx) .tabel-ringkas .kode { font-size: 11.5px; }
+:where(.pg-trx) .tabel-ringkas .tgl { min-width: 54px; }
+:where(.pg-trx) .tabel-ringkas img { width: 46px; height: 34px; border-radius: 6px; }
+:where(.pg-trx) .tabel-ringkas img.foto-kebaya { width: 40px; height: 48px; }
+:where(.pg-trx) .tabel-ringkas .badge { padding: 3px 6px; font-size: 10.5px; white-space: normal; }
+:where(.pg-trx) .tabel-ringkas .nota { flex-direction: column; gap: 2px; padding: 4px 5px; font-size: 10px; border-radius: 8px; }
+:where(.pg-trx) .tabel-ringkas .ikon { width: 14px; height: 14px; }
+:where(.pg-trx) .tabel-ringkas .aksi { grid-template-columns: repeat(2, 26px); gap: 4px; }
+:where(.pg-trx) .tabel-ringkas .btn-ikon { width: 26px; height: 26px; border-radius: 7px; }
+:where(.pg-trx) .badge.s-verifikasi { background: #ffe9b8; border-color: #e0a100; color: #7a5200; }
+:where(.pg-trx) .badge.s-belum { background: #ffe0e5; border-color: #d43b51; color: #a81f35; }
+:where(.pg-trx) .badge.s-dp { background: #fbe9f1; border-color: var(--pink); color: var(--pink-tua); }
+:where(.pg-trx) .badge.s-lunas { background: #2f7d22; border-color: #2f7d22; color: #fff; }
+:where(.pg-trx) .badge.s-gagal { background: #eee; border-color: #bbb; color: #555; }
+:where(.pg-trx) .tabel-ringkas tbody tr.baris-lunas td { background: #e3f7dd; border-color: #bfe5b5; }
+
+/* Isi tabel lebih lega: sampai kolom Status terlihat, Nota dan seterusnya digeser */
+:where(.pg-trx) .tabel.tabel-ringkas { width: calc(100% + 270px); min-width: 1300px; }
+:where(.pg-trx) .tabel-ringkas th { padding: 10px 6px; font-size: 12.5px; }
+:where(.pg-trx) .tabel-ringkas td { padding: 10px 6px; font-size: 13px; }
+:where(.pg-trx) .tabel-ringkas .kode { font-size: 14px; }
+:where(.pg-trx) .tabel-ringkas img { width: 58px; height: 42px; }
+:where(.pg-trx) .tabel-ringkas img.foto-kebaya { width: 52px; height: 62px; }
+:where(.pg-trx) .tabel-ringkas .badge { padding: 5px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+:where(.pg-trx) .tabel-ringkas .nota { font-size: 12px; }
+:where(.pg-trx) .tabel-ringkas .aksi { grid-template-columns: repeat(2, 30px); gap: 6px; }
+:where(.pg-trx) .tabel-ringkas .btn-ikon { width: 30px; height: 30px; }
+:where(.pg-trx) .tabel-ringkas tbody tr.baris-dp td { background: #e1f1ff; border-color: #bcdcf5; }
+:where(.pg-trx) .badge.s-dp { background: #1f6fb2; border-color: #1f6fb2; color: #fff; }
