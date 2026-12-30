@@ -328,29 +328,61 @@ body::after {
 
       <!-- Tampilan lupa password -->
       <div class="forgot-panel" id="forgotPanel" hidden>
-        <h1 class="card__title">Forgot Password</h1>
-        <p class="card__subtitle">Masukkan email akunmu. Kami akan mengirimkan pemberitahuan ke email tersebut.</p>
+        <h1 class="card__title">Lupa Password</h1>
+        <p class="card__subtitle">Buat password baru untuk akunmu</p>
 
         <form id="forgotForm" action="auth/forgot_password.php" method="post" novalidate>
           <div class="field">
             <label class="field__label" for="forgotEmail">Email</label>
             <div class="field__box">
-              <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/>
-              </svg>
+              <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/></svg>
               <input class="field__input" type="email" id="forgotEmail" name="email"
                      placeholder="Masukkan email terdaftar" autocomplete="email" required>
             </div>
             <p class="field__error" id="forgotEmailError" role="alert"></p>
           </div>
+          <div class="field">
+            <label class="field__label" for="forgotHp">No HP</label>
+            <div class="field__box">
+              <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg>
+              <input class="field__input" type="tel" id="forgotHp" name="no_hp"
+                     placeholder="Masukkan no HP terdaftar" autocomplete="tel" inputmode="tel" required>
+            </div>
+            <p class="field__error" id="forgotHpError" role="alert"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="forgotPassword">Password Baru</label>
+            <div class="field__box">
+              <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+              <input class="field__input" type="password" id="forgotPassword" name="password"
+                     placeholder="Minimal 8 karakter" autocomplete="new-password" minlength="8" maxlength="72" required>
+              <button class="field__toggle" type="button" data-target="forgotPassword" aria-label="Tampilkan password" aria-pressed="false">
+                <svg class="mata-buka" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/></svg>
+                <svg class="mata-coret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><path d="M4 4l16 16"/></svg>
+              </button>
+            </div>
+            <p class="field__error" id="forgotPasswordError" role="alert"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="forgotRepeat">Ulangi Password Baru</label>
+            <div class="field__box">
+              <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+              <input class="field__input" type="password" id="forgotRepeat" name="ulangi"
+                     placeholder="Minimal 8 karakter" autocomplete="new-password" minlength="8" maxlength="72" required>
+              <button class="field__toggle" type="button" data-target="forgotRepeat" aria-label="Tampilkan password" aria-pressed="false">
+                <svg class="mata-buka" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/></svg>
+                <svg class="mata-coret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><path d="M4 4l16 16"/></svg>
+              </button>
+            </div>
+            <p class="field__error" id="forgotRepeatError" role="alert"></p>
+          </div>
 
-          <p class="form-message" id="forgotMessage" role="status" aria-live="polite"></p>
+          <p class="form-message" id="forgotMessage" role="alert"></p>
           <div class="forgot-actions">
-            <button class="btn" type="submit" id="forgotSubmitBtn">Kirim ke Email</button>
+            <button class="btn" type="submit" id="forgotSubmitBtn">Simpan Password</button>
             <button class="btn-secondary" type="button" id="backToLogin">Kembali ke Login</button>
           </div>
         </form>
-        <p class="forgot-note">Setelah proses selesai, kamu bisa kembali ke form login.</p>
       </div>
     </section>
 
@@ -373,17 +405,35 @@ body::after {
   const backToLogin = document.getElementById('backToLogin');
   const forgotForm = document.getElementById('forgotForm');
   const forgotEmail = document.getElementById('forgotEmail');
-  const forgotEmailError = document.getElementById('forgotEmailError');
   const forgotMessage = document.getElementById('forgotMessage');
   const forgotSubmitBtn = document.getElementById('forgotSubmitBtn');
+  const forgotInputs = [...forgotForm.querySelectorAll('.field__input')];
+  const forgotToggles = [...forgotForm.querySelectorAll('.field__toggle')];
+
+  const aturMata = (tombol, terlihat) => {
+    document.getElementById(tombol.dataset.target).type = terlihat ? 'text' : 'password';
+    tombol.setAttribute('aria-pressed', String(terlihat));
+    tombol.setAttribute('aria-label', terlihat ? 'Sembunyikan password' : 'Tampilkan password');
+    tombol.querySelector('.mata-buka').toggleAttribute('hidden', !terlihat);
+    tombol.querySelector('.mata-coret').toggleAttribute('hidden', terlihat);
+  };
+  forgotToggles.forEach((tombol) => tombol.addEventListener('click', () =>
+    aturMata(tombol, tombol.getAttribute('aria-pressed') !== 'true')));
+  forgotInputs.forEach((input) => input.addEventListener('input', () => setError(input, '')));
+
+  const resetForgot = () => {
+    forgotForm.reset();
+    forgotInputs.forEach((input) => setError(input, ''));
+    forgotToggles.forEach((tombol) => aturMata(tombol, false));
+    forgotMessage.textContent = '';
+  };
 
   showForgotPassword.addEventListener('click', (event) => {
     event.preventDefault();
+    resetForgot();
     loginPanel.hidden = true;
     forgotPanel.hidden = false;
     forgotEmail.value = identifier.value.includes('@') ? identifier.value.trim() : '';
-    forgotMessage.textContent = '';
-    forgotEmailError.textContent = '';
     forgotEmail.focus();
   });
 
@@ -397,36 +447,41 @@ body::after {
   forgotForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     forgotMessage.textContent = '';
-    forgotEmailError.textContent = '';
 
-    const email = forgotEmail.value.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      forgotEmailError.textContent = 'Masukkan alamat email yang valid.';
-      return;
-    }
+    const [email, hp, baru, ulang] = forgotInputs;
+    const cek = [
+      [email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? '' : 'Masukkan alamat email yang valid.'],
+      [hp, hp.value.trim() ? '' : 'No HP wajib diisi.'],
+      [baru, baru.value.length >= 8 ? '' : 'Password baru minimal 8 karakter.'],
+      [ulang, ulang.value && ulang.value === baru.value ? '' : 'Ulangi password tidak sama.'],
+    ];
+    cek.forEach(([input, pesan]) => setError(input, pesan));
+    if (cek.some(([, pesan]) => pesan)) return;
 
     forgotSubmitBtn.disabled = true;
-    forgotSubmitBtn.textContent = 'Mengirim...';
+    forgotSubmitBtn.textContent = 'Menyimpan...';
 
     try {
       const response = await fetch(forgotForm.action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
+        body: JSON.stringify({
+          email: email.value.trim(),
+          no_hp: hp.value.trim(),
+          password: baru.value,
+          ulangi: ulang.value,
+        }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.message || 'Email belum berhasil dikirim. Coba lagi.');
+      if (!response.ok || !data.redirect) {
+        throw new Error(data.message || 'Password belum tersimpan. Coba lagi.');
       }
-
-      forgotMessage.textContent = data.message || 'Jika email terdaftar, pemberitahuan akan dikirim ke email tersebut.';
-      forgotMessage.style.color = 'var(--primary)';
+      window.location.href = data.redirect;
     } catch (error) {
       forgotMessage.textContent = error.message || 'Terjadi kesalahan. Coba lagi.';
-      forgotMessage.style.color = 'var(--accent)';
     } finally {
       forgotSubmitBtn.disabled = false;
-      forgotSubmitBtn.textContent = 'Kirim ke Email';
+      forgotSubmitBtn.textContent = 'Simpan Password';
     }
   });
 
