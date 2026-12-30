@@ -1,5 +1,20 @@
 <?php
 date_default_timezone_set('Asia/Jakarta');
+
+// ---------- Aturan sewa ----------
+const HARI_SEWA = 3;               // lama sewa standar, sekaligus minimal
+const BIAYA_TAMBAHAN_HARI = 5000;  // per hari di atas 3 hari, dihitung per pesanan (bukan per kebaya)
+
+// Lama sewa dalam hari. Tanggal mulai dan tanggal kembali ikut dihitung (4 s/d 6 = 3 hari)
+function lama_sewa($mulai, $kembali): int {
+    $a = new DateTime(substr((string)$mulai, 0, 10));
+    $b = new DateTime(substr((string)$kembali, 0, 10));
+    return (int)$a->diff($b)->format('%r%a') + 1;
+}
+
+function biaya_tambahan($mulai, $kembali): int {
+    return max(0, lama_sewa($mulai, $kembali) - HARI_SEWA) * BIAYA_TAMBAHAN_HARI;
+}
 require_once __DIR__ . '/famira/api/config.php';
 require_once __DIR__ . '/pelanggan_sdh_login/session_shared/session_shared.php';
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
