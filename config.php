@@ -60,6 +60,29 @@ function katalog_produk(mysqli $conn, string $base = '../'): array {
     return array_values($out);
 }
 
+// Koleksi populer di beranda: paling banyak disewa bulan ini (aturan sama dengan "Kebaya Terlaris" di
+// dashboard admin). Sisa tempat diisi menurut total sewa sepanjang waktu, lalu produk terbaru.
+function koleksi_populer(mysqli $conn, int $batas = 5): array {
+    $kunci = fn($nama) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $nama)));
+    $q = $conn->query("SELECT p.nama_produk,
+            SUM(IF(YEAR(o.tgl_pemesanan) = YEAR(CURDATE()) AND MONTH(o.tgl_pemesanan) = MONTH(CURDATE()), d.jumlah, 0)) AS bulan_ini,
+            SUM(d.jumlah) AS total
+        FROM detail_pemesanan d
+        JOIN pemesanan o     ON o.id_pemesanan = d.id_pemesanan
+        JOIN varian_produk v ON v.id_varian = d.id_varian
+        JOIN produk p        ON p.id_produk = v.id_produk
+        WHERE o.status_pemesanan IN ('DP 50%', 'Lunas') AND o.deleted_at IS NULL AND p.deleted_at IS NULL
+        GROUP BY p.id_produk, p.nama_produk");
+    $sewa = [];
+    foreach ($q as $r) {
+        $k = $kunci($r['nama_produk']);
+        $sewa[$k] = [($sewa[$k][0] ?? 0) + (int)$r['bulan_ini'], ($sewa[$k][1] ?? 0) + (int)$r['total']];
+    }
+    $produk = katalog_produk($conn);
+    usort($produk, fn($a, $b) => [...($sewa[$kunci($b['name'])] ?? [0, 0]), $b['id']] <=> [...($sewa[$kunci($a['name'])] ?? [0, 0]), $a['id']]);
+    return array_slice($produk, 0, $batas);
+}
+
 $conn->query("CREATE TABLE IF NOT EXISTS testimoni (id_testimoni INT AUTO_INCREMENT PRIMARY KEY, id_pemesanan INT NOT NULL UNIQUE, rating TINYINT NOT NULL, komentar VARCHAR(500) NOT NULL, dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (id_pemesanan) REFERENCES pemesanan(id_pemesanan) ON DELETE CASCADE) ENGINE=InnoDB");
 
 function daftar_testimoni(mysqli $conn): array {
