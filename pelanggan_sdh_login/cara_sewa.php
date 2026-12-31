@@ -503,7 +503,8 @@ require_once __DIR__ . '/../config.php';
                         <div>
                             <h3 class="step__title">Pembayaran</h3>
                             <p class="step__text">
-                                Lakukan pembayaran sesuai total biaya penyewaan. Pesanan diproses setelah pembayaran dikonfirmasi.
+                                Lakukan pembayaran dengan memilih bayar lunas atau DP minimal 50% dari total harga kebaya.
+                                 Nominal DP akan dihitung secara otomatis oleh sistem berdasarkan total biaya sewa.
                             </p>
                         </div>
                     </li>
