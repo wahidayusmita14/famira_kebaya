@@ -3381,3 +3381,6 @@
 :where(.pg-trx) .tabel-ringkas .btn-ikon { width: 30px; height: 30px; }
 :where(.pg-trx) .tabel-ringkas tbody tr.baris-dp td { background: #e1f1ff; border-color: #bcdcf5; }
 :where(.pg-trx) .badge.s-dp { background: #1f6fb2; border-color: #1f6fb2; color: #fff; }
+
+:where(.pg-trx) .badge.s-belum { background: #c75300; border-color: #c75300; color: #fff; }
+:where(.pg-trx) .badge.s-gagal { background: #c62828; border-color: #c62828; color: #fff; }
