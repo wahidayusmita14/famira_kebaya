@@ -34,6 +34,7 @@ if ($bisa && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csr
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pembayaran</title>
 <link href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:32px 16px;background:#ffe4e4;color:#5c3147;font:14px/1.5 Poppins,sans-serif}
@@ -92,6 +93,20 @@ h2{margin:14px 0 6px}
 .kirim{margin-top:12px;padding:11px}
 .no{margin-top:10px;padding:9px}
 @media(max-width:760px){.isi{grid-template-columns:1fr}}
+/* popup rekening transfer */
+.rek{width:min(100% - 32px,540px);max-height:90vh;padding:22px 24px;border:1px solid #f3c3cd;border-radius:16px;background:#fff8f9;color:#5c3147}
+.rek::backdrop{background:rgba(55,28,36,.45)}
+.rek h2{margin:0;font-size:22px}
+.rek p{margin:4px 0 14px}
+.rek ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rek li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #f3c3cd;border-radius:12px;background:#fff}
+.rek li b{min-width:100px;color:#34558b}
+.rek li span{flex:1;min-width:0}
+.salin{flex:none;min-width:72px;padding:7px 12px;border:1px solid #e6a9bb;border-radius:30px;background:#fff0f2;color:#94406a;font:600 12px Poppins,sans-serif;cursor:pointer}
+.salin.ok{border-color:#b9ddc0;background:#edf8ef;color:#36724b}
+.rek .catatan{margin:14px 0 0;font-size:12px;color:#9b7486}
+.rek .kirim{margin-top:14px}
+@media(max-width:420px){.rek li{flex-wrap:wrap}.rek li span{order:3;flex-basis:100%}.rek li b{flex:1}}
 </style></head><body><main>
 <header><div><small>Pembayaran pesanan</small><h1>FMR-<?= str_pad($id, 6, '0', STR_PAD_LEFT) ?></h1></div>
 <span class="status"><?= htmlspecialchars($o['status_pemesanan']) ?></span></header>
@@ -130,18 +145,57 @@ if ($tambahan > 0): ?><p><span>Termasuk biaya tambahan hari</span><span><?= $rp(
 </div>
 <h2>Metode pembayaran</h2>
 <div class="pilih">
-<label><input type="radio" name="metode" value="transfer" checked><span>Transfer bank<small>Unggah bukti transfer</small></span></label>
+<label><input type="radio" name="metode" value="transfer" checked><span>Transfer bank<small>Lihat rekening, lalu unggah bukti</small></span></label>
 <label><input type="radio" name="metode" value="cash"><span>Tunai di toko<small>Bayar langsung di toko</small></span></label>
 </div>
 <label class="upload" id="boxBukti">Bukti transfer (JPG atau PNG, maksimal 4 MB)
 <input type="file" name="bukti" id="bukti" accept="image/jpeg,image/png" required></label>
 <button class="kirim">Kirim pembayaran</button>
 </form>
+<dialog class="rek" id="popupRek" aria-labelledby="judulRek">
+<h2 id="judulRek">Transfer bank</h2>
+<p>Nominal transfer: <b id="nominalRek"></b></p>
+<ul>
+<li><b><i class="fa-solid fa-building-columns" aria-hidden="true"></i> BCA</b><span>0000000000 (CONTOH)</span><button type="button" class="salin" data-salin="0000000000" aria-label="Salin nomor BCA">Salin</button></li>
+<li><b><i class="fa-solid fa-wallet" aria-hidden="true"></i> DANA</b><span>0812 0000 0000 (CONTOH)</span><button type="button" class="salin" data-salin="081200000000" aria-label="Salin nomor DANA">Salin</button></li>
+<li><b><i class="fa-solid fa-building-columns" aria-hidden="true"></i> BRI</b><span>1111111111 (CONTOH)</span><button type="button" class="salin" data-salin="1111111111" aria-label="Salin nomor BRI">Salin</button></li>
+<li><b><i class="fa-solid fa-building-columns" aria-hidden="true"></i> mandiri</b><span>2222222222 (CONTOH)</span><button type="button" class="salin" data-salin="2222222222" aria-label="Salin nomor mandiri">Salin</button></li>
+</ul>
+<p class="catatan">Nomor rekening di atas hanya contoh untuk tampilan tugas, bukan rekening aktif. Jangan melakukan transfer ke nomor tersebut.</p>
+<button type="button" class="kirim" id="tutupRek">Tutup dan unggah bukti</button>
+</dialog>
 <script>
 document.querySelectorAll('input[name=metode]').forEach(r => r.addEventListener('change', () => {
   const tunai = r.value === 'cash';
   document.getElementById('boxBukti').hidden = tunai;
   document.getElementById('bukti').required = !tunai;
+}));
+
+// Popup rekening. Pakai "click" karena Transfer bank sudah terpilih sejak awal.
+const popup = document.getElementById('popupRek');
+document.querySelector('input[name=metode][value=transfer]').addEventListener('click', () => {
+  if (popup.open) return;
+  document.getElementById('nominalRek').textContent =
+    document.querySelector('input[name=pilihan]:checked + span small').textContent;
+  popup.showModal();
+});
+document.getElementById('tutupRek').addEventListener('click', () => popup.close());
+popup.addEventListener('click', e => {
+  const k = popup.getBoundingClientRect();
+  if (e.target === popup && (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom)) popup.close();
+});
+popup.querySelectorAll('.salin').forEach(b => b.addEventListener('click', async () => {
+  const nomor = b.dataset.salin;
+  let berhasil = false;
+  try { await navigator.clipboard.writeText(nomor); berhasil = true; }
+  catch (e) { // cadangan jika situs dibuka tanpa HTTPS
+    const t = document.createElement('textarea');
+    t.value = nomor; popup.appendChild(t); t.select();
+    berhasil = document.execCommand('copy'); t.remove();
+  }
+  b.textContent = berhasil ? 'Tersalin' : 'Gagal';
+  b.classList.toggle('ok', berhasil);
+  setTimeout(() => { b.textContent = 'Salin'; b.classList.remove('ok'); }, 1500);
 }));
 </script>
 <?php else: ?><p class="info"><?= $menunggu ? 'Pembayaran sedang menunggu konfirmasi admin.' : 'Tidak ada tagihan yang perlu dibayar.' ?></p><?php endif; ?>
