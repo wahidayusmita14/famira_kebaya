@@ -243,7 +243,7 @@ const STEPS = [
   { title: 'Pilih Model, Warna & Ukuran', text: 'Cek ketersediaan stok warna dan ukuran favoritmu langsung melalui katalog.' },
   { title: 'Tentukan Tenggat Acara',      text: 'Durasi sewa standar adalah 3 hari (H-1 pengambilan, hari H acara, H+1 pengembalian).' },
   { title: 'Fitting & Pengambilan',       text: 'Konsultasikan ukuran dan lakukan fitting. Penyesuaian jahitan sementara dapat dibicarakan dengan tim kami.' },
-  { title: 'Pembayaran',                  text: 'Lakukan pembayaran sesuai total biaya penyewaan. Pesanan diproses setelah pembayaran dikonfirmasi.' },
+  { title: 'Pembayaran',                  text: 'Lakukan pembayaran dengan memilih bayar lunas atau DP minimal 50% dari total harga kebaya. Nominal DP akan dihitung secara otomatis oleh sistem berdasarkan total biaya sewa.' },
   { title: 'Pengambilan',                 text: 'Kebaya dapat diambil sesuai jadwal yang telah disepakati. Pastikan kondisi dan kelengkapan kebaya sebelum dibawa.' },
 ];
 const SIZES = [
