@@ -1,7 +1,7 @@
 <?php
 // DESKRIPSI: tulis "Nama Kebaya" => "kalimatnya". Nama sama dengan nama file, tanpa angka urutan.
 $deskripsi = [
-    'Kebaya Brokat Marun' => 'Brokat marun berpadu selendang, bros, dan taburan mutiara.',
+    'Kebaya Brokat Maroon' => 'Brokat marun berpadu selendang, bros, dan taburan mutiara.',
     'Kebaya Bordir Pink'  => 'Bordir bunga, bros mawar, dan lengan bertingkat yang manis.',
     'Kebaya Payet Navy' => 'Payet dan rumbai manik dengan potongan bawah yang anggun.',
     'Kebaya Modern Hitam' => 'Kerah tegak dengan untaian kristal keemasan.',
