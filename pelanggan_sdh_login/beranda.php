@@ -1483,6 +1483,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
       .testi-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000; width: max-content; max-width: 90vw; padding: 14px 24px; border-radius: 40px; background: #94406a; color: #fff; font: 500 15px var(--font-main); box-shadow: 0 8px 22px rgba(80, 20, 50, 0.3); text-align: center; }
 </style>
   <style>.pop{cursor:default}</style>
+<style>/* Koleksi Populer rata tengah, maksimal 5 kartu */.pop-grid{display:flex;flex-wrap:wrap;justify-content:center}.pop-grid>.pop{width:calc((100% - 64px)/5)}@media(max-width:1100px){.pop-grid>.pop{width:calc((100% - 32px)/3)}}@media(max-width:760px){.pop-grid>.pop{width:calc((100% - 16px)/2)}}</style>
 <style>.color,.modal__color,.kebaya-modal__color{width:34px!important;height:34px!important;min-width:0!important;padding:4px!important;border-radius:50%!important;flex:none}.color i,.modal__dot,.kebaya-modal__dot{display:block!important;width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;border:1px solid #0003}</style>
 <style>.g{overflow:visible}.g__in{position:absolute;inset:0;overflow:hidden;border-radius:inherit}.g--frame .g__in{border-radius:9px}</style>
 </head>
@@ -1892,13 +1893,14 @@ if (!TESTIMONIALS.length) document.getElementById("testiGrid").textContent = "Be
       }
 
       /* ---------- Koleksi populer ---------- */
+      const POPULAR = <?= json_encode(koleksi_populer($conn), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
       const popGrid = $("popGrid");
-      PRODUCTS.forEach((p, i) => {
+      POPULAR.forEach((p, i) => {
         const b = el('div', 'pop reveal');
         b.style.setProperty("--d", `${i * 0.08}s`);
         const media = el("span", "pop__media shine");
         const img = el("img");
-        img.src = p.colors[p.base].img;
+        img.src = p.img;
         img.alt = p.name;
         img.loading = "lazy";
         media.append(img);
