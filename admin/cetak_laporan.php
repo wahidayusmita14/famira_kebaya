@@ -16,7 +16,7 @@ pastikan_kolom_soft_delete($conn);
    1. PENGATURAN
    ===================================================================== */
 
-const BATAS_MENIPIS = 5;   // total stok 1 sampai angka ini = menipis, 0 = habis
+const BATAS_MENIPIS = 2;   // stok tersedia 1 sampai angka ini = menipis, 0 = habis
 
 // Folder yang dicari untuk foto kebaya (dilihat dari folder admin), diperiksa berurutan.
 // Kalau foto kalian ada di folder lain, tambahkan di sini.
@@ -146,13 +146,16 @@ try {
     $galat[] = "terlaris";
 }
 
-/* Stok menipis & habis (varian_produk, dijumlah per produk) */
+/* Stok menipis & habis: per varian, rumus stok tersedia sama dengan halaman Kelola Kebaya */
 try {
     $menipis = $habis = 0;
-    $hasil = $conn->query("SELECT COALESCE(SUM(v.stok_total), 0) AS total
-                           FROM produk p LEFT JOIN varian_produk v ON v.id_produk = p.id_produk AND v.deleted_at IS NULL
-                           WHERE p.deleted_at IS NULL
-                           GROUP BY p.id_produk");
+    $hasil = $conn->query("SELECT GREATEST(0, v.stok_total - COALESCE((
+                               SELECT SUM(d.jumlah) FROM detail_pemesanan d
+                               JOIN pemesanan o ON o.id_pemesanan = d.id_pemesanan
+                               WHERE d.id_varian = v.id_varian AND d.status_kebaya <> 'Selesai'
+                                 AND o.status_pemesanan <> 'Gagal' AND o.deleted_at IS NULL), 0)) AS total
+                           FROM varian_produk v
+                           WHERE v.deleted_at IS NULL");
     foreach ($hasil as $r) {
         if ($r["total"] <= 0) {
             $habis++;
