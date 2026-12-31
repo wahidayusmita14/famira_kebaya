@@ -320,10 +320,25 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
 .countdown{display:flex;gap:5px}
 .countdown span{min-width:31px;padding:5px 4px;text-align:center;border-radius:5px;background:#ffe1e4;color:#8f4f5d;font-weight:600;font-size:12px}
 .proof-upload{max-width:360px;margin:15px auto 0;text-align:center}
-.proof-drop{display:block;padding:18px 12px;border:1px dashed #d995a2;border-radius:8px;background:#ffe9e9;color:#a16a75;cursor:pointer;font-size:11px}
-.proof-drop input{display:none}
+.proof-upload-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;text-align:left}
+.proof-upload-title{font-size:11px;font-weight:600;color:#914d70}
+.proof-upload-status{padding:4px 9px;border-radius:20px;background:#ffe9ef;color:#a16a75;font-size:9px;font-weight:600;white-space:nowrap}
+.proof-drop{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 12px;border:1.5px dashed #d995a2;border-radius:8px;background:#fff1f4;color:#a16a75;cursor:pointer;font-size:11px;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.proof-drop:hover{border-color:#b45d7b;background:#ffe8ee;box-shadow:0 3px 10px rgba(148,64,106,.08)}
+.proof-upload-icon{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:50%;background:#f9dce5;color:#94406a;font-size:17px;font-weight:600}
+.proof-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.proof-file-preview{display:none;align-items:center;gap:8px;margin-top:7px;padding:7px 9px;border:1px solid #a9d9b8;border-radius:8px;background:#f1faf3;text-align:left}
+.proof-file-preview.active{display:flex}
+.proof-file-preview img{width:36px;height:36px;flex:none;object-fit:cover;border-radius:5px;background:#fff;border:1px solid #c9e5d0}
+.proof-file-info{flex:1;min-width:0}
+.proof-file-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#286b40;font-size:10px}
+.proof-file-info small{display:block;margin-top:2px;color:#648d70;font-size:9px}
+.proof-file-check{display:grid;place-items:center;width:21px;height:21px;flex:none;border-radius:50%;background:#d8f1df;color:#238344;font-size:13px;font-weight:700}
+.proof-file-name{display:block;font-size:9px;color:#9b737b;margin-top:6px}
+.proof-upload.has-file .proof-upload-status{background:#dff3e5;color:#27834a}
+.proof-upload.has-file .proof-drop{border-color:#8fc99e;background:#f0faf3;color:#34764b}
+.proof-upload.has-file .proof-upload-icon{background:#dff3e5;color:#27834a}
 .proof-submit{width:100%;margin-top:7px;border:0;border-radius:6px;padding:9px;background:linear-gradient(90deg,#c48181,#e76f84);color:white;font-size:11px;cursor:pointer}
-.proof-file-name{display:block;font-size:10px;color:#9b737b;margin-top:6px}
 .payment-expired{padding:13px 15px;margin:12px 0;border-radius:10px;background:#ffe4e4;border:1px solid #e5a5a5;color:#a22d3d;font-size:12px;font-weight:600;text-align:center}.proof-upload[hidden]{display:none!important}
 .payment-success{padding:10px 12px;background:#edf8ef;color:#36724b;border-radius:8px;font-size:11px;margin:12px 0}
 .pay-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.pay-type-option{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #efd6da;border-radius:9px;background:#fff;cursor:pointer;color:#80505d}.pay-type-option:has(input:checked){border-color:#bd8589;background:#fff0f2}.pay-type-option input{accent-color:#914d70}.pay-type-option strong,.pay-type-option small{display:block}.pay-type-option strong{font-size:12px}.pay-type-option small{font-size:10px;color:#a77b80;margin-top:3px}
@@ -421,10 +436,21 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
     <?php endif; ?>
     <form class="proof-upload" id="proofUploadForm" method="post" enctype="multipart/form-data" <?php if ($pembayaranKedaluwarsa): ?>hidden<?php endif; ?>>
       <input type="hidden" name="pilihan_pembayaran" id="pilihanPembayaranInput" value="dp">
-      <label class="proof-drop" for="buktiPembayaran">Klik untuk upload bukti pembayaran
+      <div class="proof-upload-head">
+        <span class="proof-upload-title">Bukti Pembayaran</span>
+        <span class="proof-upload-status" id="proofUploadStatus">Belum ada file</span>
+      </div>
+      <label class="proof-drop" for="buktiPembayaran">
+        <span class="proof-upload-icon" id="proofUploadIcon">↑</span>
+        <span id="proofUploadText">Klik untuk upload bukti pembayaran</span>
         <input type="file" id="buktiPembayaran" name="bukti_pembayaran" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
       </label>
-      <span class="proof-file-name" id="proofFileName">JPG, PNG, WEBP, atau PDF (maks. 5 MB)</span>
+      <div class="proof-file-preview" id="proofFilePreview">
+        <img id="proofImagePreview" alt="Pratinjau bukti pembayaran" hidden>
+        <span class="proof-file-info"><strong id="proofFileName">Nama file</strong><small id="proofFileSize">File siap dikirim</small></span>
+        <span class="proof-file-check">✓</span>
+      </div>
+      <span class="proof-file-name">Format JPG, PNG, WEBP, atau PDF · Maksimal 5 MB</span>
       <button class="proof-submit" type="submit" name="upload_bukti_pembayaran">Kirim bukti pembayaran</button>
     </form>
   </section>
@@ -498,7 +524,31 @@ document.getElementById('labelNominalLunas').textContent=moneyPayment(pendingTot
 document.querySelectorAll('input[name="pilihan_pembayaran_ui"]').forEach(r=>r.addEventListener('change',updatePaymentChoice));
 updatePaymentChoice();
 document.getElementById('chooseCash').addEventListener('click',()=>{closePaymentModals();alert('Metode bayar di tempat dipilih. Silakan konfirmasi langsung kepada pihak Famira Kebaya.');location.href='riwayat.php';});
-document.getElementById('buktiPembayaran').addEventListener('change',e=>{document.getElementById('proofFileName').textContent=e.target.files[0]?.name||'JPG, PNG, WEBP, atau PDF (maks. 5 MB)';});
+const proofInput=document.getElementById('buktiPembayaran');
+const proofForm=document.getElementById('proofUploadForm');
+const proofStatus=document.getElementById('proofUploadStatus');
+const proofText=document.getElementById('proofUploadText');
+const proofPreview=document.getElementById('proofFilePreview');
+const proofImage=document.getElementById('proofImagePreview');
+const proofName=document.getElementById('proofFileName');
+const proofSize=document.getElementById('proofFileSize');
+let proofObjectUrl=null;
+proofInput.addEventListener('change',()=>{
+ const file=proofInput.files && proofInput.files[0];
+ if(!file){proofForm.classList.remove('has-file');proofPreview.classList.remove('active');proofStatus.textContent='Belum ada file';proofText.textContent='Klik untuk upload bukti pembayaran';return;}
+ const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
+ if(!allowed.includes(file.type) || file.size>5*1024*1024){
+   alert('File harus JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB.');
+   proofInput.value='';proofForm.classList.remove('has-file');proofPreview.classList.remove('active');
+   proofStatus.textContent='Belum ada file';proofText.textContent='Klik untuk upload bukti pembayaran';return;
+ }
+ proofForm.classList.add('has-file');proofPreview.classList.add('active');
+ proofStatus.textContent='✓ File terpilih';proofText.textContent='Bukti pembayaran berhasil dipilih';
+ proofName.textContent=file.name;proofSize.textContent=(file.size/1024).toFixed(0)+' KB · Siap dikirim';
+ if(proofObjectUrl)URL.revokeObjectURL(proofObjectUrl);
+ if(file.type.startsWith('image/')){proofObjectUrl=URL.createObjectURL(file);proofImage.src=proofObjectUrl;proofImage.hidden=false;}
+ else{proofImage.removeAttribute('src');proofImage.hidden=true;}
+});
 async function copyBankNumber(button){
  const value=button.dataset.copy||'';
  try{
