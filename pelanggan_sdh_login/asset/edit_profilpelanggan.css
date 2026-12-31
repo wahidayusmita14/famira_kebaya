@@ -1,0 +1,157 @@
+.edit-field label i { width: 18px; margin-right: 8px; text-align: center; color: #913b52; }
+.edit-page {
+    min-height: 530px;
+    padding: 35px 16px 45px;
+    background: linear-gradient(135deg,#fff0f1 0%,#ffe0e5 55%,#ffd6dc 100%);
+    font-family: 'Plus Jakarta Sans',sans-serif;
+}
+.edit-container {
+    max-width: 650px;
+    margin: auto;
+}
+.edit-title {
+    text-align: center;
+    color: #78364c;
+    font-family: 'Playfair Display',serif;
+    font-size: 30px;
+    margin: 5px 0 28px;
+}
+.edit-title:before,
+.edit-title:after {
+    content: "";
+    display: inline-block;
+    width: 65px;
+    height: 1px;
+    background: #b77b8d;
+    vertical-align: middle;
+    margin: 0 15px;
+}
+.edit-card {
+    background: rgba(255,255,255,.78);
+    border: 1px solid #f3d0d8;
+    border-radius: 13px;
+    padding: 28px 35px;
+    box-shadow: 0 5px 18px #8e496812;
+}
+.edit-card h3 {
+    text-align: center;
+    font-size: 15px;
+    color: #873d56;
+    font-weight: 700;
+    margin: 0 0 22px;
+}
+.edit-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #fff0f2;
+    color: #8e354d;
+    font-size: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 22px;
+}
+.edit-field {
+    margin-bottom: 15px;
+}
+.edit-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #704251;
+    margin-bottom: 7px;
+}
+.edit-field input,
+.edit-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e8c4ce;
+    background: #fffafa;
+    border-radius: 7px;
+    padding: 11px 13px;
+    color: #633b49;
+    font-size: 13px;
+    outline: none;
+}
+.edit-field input:focus,
+.edit-field textarea:focus {
+    border-color: #98465f;
+    box-shadow: 0 0 0 3px #98465f18;
+}
+.edit-field textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+.edit-pw { position: relative; }
+.edit-field .edit-pw input { padding-right: 46px; }
+.edit-pw input::-ms-reveal { display: none; }
+.edit-eye {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #913b52;
+    font-size: 14px;
+    cursor: pointer;
+}
+.edit-eye:hover { background: #fde7eb; }
+.edit-eye:focus-visible { outline: 2px solid #98465f; }
+.edit-help {
+    font-size: 10px;
+    color: #98717d;
+    margin-top: 5px;
+}
+.edit-error {
+    background: #ffe6e8;
+    color: #a12d42;
+    padding: 11px 13px;
+    border-radius: 7px;
+    margin-bottom: 17px;
+    font-size: 12px;
+}
+.edit-submit {
+    display: block;
+    margin: 23px auto 0;
+    border: 0;
+    border-radius: 30px;
+    padding: 11px 35px;
+    background: #df8292;
+    color: white;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+.edit-submit:hover {
+    background: #913b52;
+}
+.edit-back {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    color: #8e4968;
+    font-size: 12px;
+    text-decoration: none;
+}
+.edit-back:hover {
+    color: #713047;
+}
+@media(max-width:600px) {
+    .edit-card {
+        padding: 23px 18px;
+    }
+    .edit-title {
+        font-size: 25px;
+    }
+    .edit-title:before,
+    .edit-title:after {
+        width: 25px;
+        margin: 0 8px;
+    }
+}

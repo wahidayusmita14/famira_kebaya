@@ -1,0 +1,12 @@
+    .footer .logo {
+        font-family: "Cardo", serif !important;
+        font-style: italic;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-shadow: 0 3px 4px #ffc6c6;
+    }
+
+    .footer .footer__tag {
+        font-family: "Cardo", serif !important;
+        font-style: italic;
+    }
