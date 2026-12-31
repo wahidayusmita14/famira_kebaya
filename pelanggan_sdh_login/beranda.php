@@ -1582,14 +1582,7 @@ $namaPelanggan = $_SESSION['nama_pelanggan'] ?? 'Pelanggan';
         </div>
       </section>
 
-      <section class="gallery" aria-labelledby="galTitle">
-        <h2 class="gallery__title" id="galTitle">GALERI KEBAYA</h2>
-        <span class="gallery__label" aria-hidden="true">Galeri Kebaya</span>
-        <div class="collage" id="collage"></div>
-        <a class="btn-ghost gallery__cta shine" href="koleksi.php"
-          >Jelajahi Koleksi</a
-        >
-      </section>
+      <?php require __DIR__ . '/../famira/includes/galeri.php'; ?>
 
       <section class="testi" aria-labelledby="testiTitle">
         <h2 class="section-title" id="testiTitle">Apa Kata Mereka</h2>
@@ -1935,36 +1928,6 @@ if (!TESTIMONIALS.length) document.getElementById("testiGrid").textContent = "Be
         });
         item.append(q, a);
         $("faqList").append(item);
-      });
-
-      /* ---------- Galeri ---------- */
-      const collage = $("collage");
-      GALLERY.forEach((col) => {
-        const c = el("div", "col");
-        col.forEach(([pid, ci, cls, h, over]) => {
-          const g = el("div", `g ${cls}`);
-          g.style.height = `${h}px`;
-          const img = el("img");
-          img.src = byId(pid).colors[ci].img;
-          img.alt = `${byId(pid).name} ${byId(pid).colors[ci].name}`;
-          img.loading = "lazy";
-          const inner = el("div", "g__in shine"); inner.append(img); g.append(inner);
-          if (over) {
-            const o = el("div", "g__over");
-            const oi = el("img");
-            oi.src = byId(over[0]).colors[over[1]].img;
-            oi.alt = "";
-            oi.style.cssText = "width:100%;height:100%;object-fit:cover";
-            o.append(oi);
-            o.style.cssText =
-              cls.includes("g--frame") && over[0] === "kutubaru"
-                ? "left:-3px;bottom:36px"
-                : "right:-3px;top:40%";
-            g.append(o);
-          }
-          c.append(g);
-        });
-        collage.append(c);
       });
 
       /* ---------- Testimoni ---------- */
